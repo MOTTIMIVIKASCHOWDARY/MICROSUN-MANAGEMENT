@@ -1,1659 +1,1649 @@
-// BANANA ARMOR AI Engine v12
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>BANANA ARMOR AI - Pest Watch & Disease Guidance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="pest_watch_guidance.css">
+</head>
+<body>
 
-document.addEventListener('DOMContentLoaded', () => {
-    initBananaArmorAI();
-    setupArmorEventListeners();
-});
+    <div class="bg-overlay"></div>
 
-function initBananaArmorAI() {
-    handleUrlView();
-    initAIOutbreakPredictor();
-    initTimelineNodes();
-    initDosageCalculator();
-}
+    <!-- Top Bar Segmented View Switcher Pills (Centered at Top Bar) -->
+    <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 5px 8px; border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 8px 20px rgba(0,0,0,0.15);">
+        <button id="btn-tab-pest-watch" onclick="switchArmorView('pest-watch')" style="padding: 7px 18px; border-radius: 20px; font-weight: 800; font-size: 0.88rem; border: none; background: #ffffff; color: #111111; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.12); transition: all 0.2s ease;">
+            🐛 Pest Watch
+        </button>
+        <button id="btn-tab-disease-scan" onclick="switchArmorView('disease-scan')" style="padding: 7px 18px; border-radius: 20px; font-weight: 800; font-size: 0.88rem; border: none; background: transparent; color: #ffffff; cursor: pointer; transition: all 0.2s ease;">
+            🦠 Disease Scan
+        </button>
+        <button id="btn-tab-nutrient-care" onclick="switchArmorView('nutrient-care')" style="padding: 7px 18px; border-radius: 20px; font-weight: 800; font-size: 0.88rem; border: none; background: transparent; color: #ffffff; cursor: pointer; transition: all 0.2s ease;">
+            🌱 Nutrient Care
+        </button>
+    </div>
 
-function setupArmorEventListeners() {
-    const toggleBtn = document.getElementById('bananaArmorToggle');
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', toggleBananaArmorSubmenu);
-    }
-}
+    <!-- Sidebar hamburger -->
+    <button id="menuToggle" class="hamburger-btn">
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+    </button>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
-function toggleBananaArmorSubmenu() {
-    const submenu = document.getElementById('bananaArmorSubmenu');
-    if (submenu) {
-        submenu.classList.toggle('open');
-        submenu.style.display = submenu.classList.contains('open') ? 'block' : 'none';
-    }
-}
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <aside id="mainSidebar" class="sidebar">
+            <div class="sidebar-header" data-i18n="appTitle">MICROSUN MANAGEMENT</div>
+            <ul class="menu-list">
+                <li class="menu-item" onclick="window.location.href='dashboard.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🌱</span></div>
+                    <span class="menu-text notranslate" translate="no">PLANTER AI</span>
+                </li>
+                <li class="menu-item" onclick="window.location.href='climate_risk.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">⛅</span></div>
+                    <span class="menu-text notranslate" translate="no">SKY INTEL AI</span>
+                </li>
+                <li class="menu-item" onclick="window.location.href='renting.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🚜</span></div>
+                    <span class="menu-text notranslate" translate="no">RENTROX AI</span>
+                </li>
 
-function handleUrlView() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const requestedView = urlParams.get('view') || 'pest-watch';
-    switchArmorView(requestedView);
-}
-
-function switchArmorView(viewName) {
-    const views = document.querySelectorAll('.armor-view');
-    views.forEach(v => {
-        v.style.setProperty('display', 'none', 'important');
-        v.classList.remove('active');
-    });
-
-    const btnPest = document.getElementById('btn-tab-pest-watch');
-    const btnScan = document.getElementById('btn-tab-disease-scan');
-    const btnNutrient = document.getElementById('btn-tab-nutrient-care');
-
-    if (btnPest) {
-        btnPest.style.background = viewName === 'pest-watch' ? '#ffffff' : 'transparent';
-        btnPest.style.color = viewName === 'pest-watch' ? '#111111' : '#ffffff';
-        btnPest.style.boxShadow = viewName === 'pest-watch' ? '0 4px 10px rgba(0,0,0,0.15)' : 'none';
-    }
-    if (btnScan) {
-        btnScan.style.background = viewName === 'disease-scan' ? '#ffffff' : 'transparent';
-        btnScan.style.color = viewName === 'disease-scan' ? '#111111' : '#ffffff';
-        btnScan.style.boxShadow = viewName === 'disease-scan' ? '0 4px 10px rgba(0,0,0,0.15)' : 'none';
-    }
-    if (btnNutrient) {
-        btnNutrient.style.background = viewName === 'nutrient-care' ? '#ffffff' : 'transparent';
-        btnNutrient.style.color = viewName === 'nutrient-care' ? '#111111' : '#ffffff';
-        btnNutrient.style.boxShadow = viewName === 'nutrient-care' ? '0 4px 10px rgba(0,0,0,0.15)' : 'none';
-    }
-
-    let targetId = 'pest-watch-view';
-    if (viewName === 'disease-scan') targetId = 'disease-scan-view';
-    if (viewName === 'nutrient-care') targetId = 'nutrient-care-view';
-
-    const targetView = document.getElementById(targetId);
-    if (targetView) {
-        const displayMode = (viewName === 'disease-scan') ? 'flex' : 'block';
-        targetView.style.setProperty('display', displayMode, 'important');
-        targetView.classList.add('active');
-    }
-
-    // Update active submenu styling in sidebar
-    const subItems = document.querySelectorAll('#bananaArmorSubmenu .submenu-item');
-    subItems.forEach(item => {
-        const onClickAttr = item.getAttribute('onclick') || '';
-        const isTarget = onClickAttr.includes(viewName);
-        item.classList.toggle('active', isTarget);
-        item.style.background = isTarget ? 'rgba(46, 125, 50, 0.5)' : 'rgba(255, 255, 255, 0.1)';
-    });
-
-    if (viewName === 'nutrient-care') {
-        const sel = document.getElementById('sel-pest-disease');
-        if (sel && typeof currentDiagnosedDiseaseKey !== 'undefined' && currentDiagnosedDiseaseKey) {
-            sel.value = currentDiagnosedDiseaseKey;
-        }
-        if (typeof calculateFertilizer === 'function') calculateFertilizer();
-        if (typeof calculatePesticide === 'function') calculatePesticide();
-    }
-
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    const mainContent = document.querySelector('.main-content');
-    if (mainContent) {
-        mainContent.scrollTop = 0;
-    }
-    setTimeout(() => {
-        if (mainContent) mainContent.scrollTop = 0;
-        window.scrollTo(0, 0);
-    }, 10);
-    setTimeout(() => {
-        if (mainContent) mainContent.scrollTop = 0;
-        window.scrollTo(0, 0);
-    }, 100);
-}
-
-// BANANA ARMOR AI Pathogen Diagnostic Knowledge Database
-const BANANA_DISEASE_DB = [
-    {
-        id: 'black-sigatoka',
-        name: 'Black Sigatoka (Pseudocercospora fijiensis / Mycosphaerella)',
-        confidence: '98% Match',
-        stage: 'Foliar Necrotic Streak Stage',
-        image: 'disease_images/black_sigatoka.jpg',
-        symptoms: 'Narrow reddish-brown streaks parallel to leaf veins, expanding into large necrotic eye-spots with grey centers and yellow halos.',
-        chemCure: 'Foliar spray Propiconazole 25% EC @ 1ml / Liter water mixed with 1% Mineral Oil emulsion. Repeat in 14 days.',
-        chemImg: 'propiconazole.png',
-        bioCure: 'Spray Neem Oil (10,000 PPM) @ 3ml / Liter water + Pseudomonas fluorescens @ 5g/L. Cut and burn heavily infected lower leaves.',
-        bioImg: 'pseudomonas.png'
-    },
-    {
-        id: 'panama-wilt',
-        name: 'Panama Wilt / Fusarium TR4 (Fusarium oxysporum f. sp. cubense)',
-        confidence: '99% Match',
-        stage: 'Vascular Systemic Wilt Phase',
-        image: 'disease_images/panama_wilt.jpg',
-        symptoms: 'Bright yellowing of lower leaf margins progressing inward, stem splitting near corm base, reddish-brown vascular discoloration inside corm.',
-        chemCure: 'Soil drenching with Carbendazim 50% WP @ 2g / Liter water near root basin (2 Liters per plant).',
-        chemImg: 'carbendazim.png',
-        bioCure: 'Apply Trichoderma viride / harzianum @ 50g per plant mixed with Neem Cake @ 250g per plant into root basin.',
-        bioImg: 'neem_cake.png'
-    },
-    {
-        id: 'bunchy-top',
-        name: 'Banana Bunchy Top Virus - BBTV (Babuvirus)',
-        confidence: '97% Match',
-        stage: 'Aphid-Transmitted Rosette Stage',
-        image: 'bunchy_top_disease.png',
-        symptoms: 'Narrow, upright, bunched rosette leaves with dark green "Morse-code" dot-dash streaks along minor leaf veins and petioles.',
-        chemCure: 'Foliar spray Imidacloprid 17.8% SL @ 0.5ml / Liter water to eradicate Pentalonia nigronervosa aphid colonies in crown & leaf axils.',
-        chemImg: 'imidacloprid.png',
-        bioCure: 'Inject 4ml of 10% Neem extract solution into pseudostem. Uproot & destroy heavily infected plants.',
-        bioImg: 'neem_cake.png'
-    },
-    {
-        id: 'anthracnose',
-        name: 'Banana Anthracnose & Crown Rot (Colletotrichum musae)',
-        confidence: '96% Match',
-        stage: 'Fruit Bunch & Peel Necrosis',
-        image: 'anthracnose_disease.png',
-        symptoms: 'Dark brown sunken circular lesions on fruit fingers and crown peduncle, producing bright salmon-pink spore masses in humidity.',
-        chemCure: 'Pre-harvest bunch spray Chlorothalonil 75% WP @ 2g / Liter water or Mancozeb 75% WP @ 2.5g / Liter water.',
-        chemImg: 'chlorothalonil.png',
-        bioCure: 'Foliar spray Bacillus subtilis bio-fungicide @ 5g / Liter water + Post-harvest hot water bath (50°C for 5 minutes).',
-        bioImg: 'pseudomonas.png'
-    },
-    {
-        id: 'weevil-borer',
-        name: 'Banana Corm & Pseudostem Weevil (Cosmopolites sordidus)',
-        confidence: '98% Match',
-        stage: 'Internal Corm Tunneling Phase',
-        image: 'disease_images/banana_weevil_borer.jpg',
-        symptoms: 'Small pinholes discharging dark jelly sap at collar base, larval tunneling riddled throughout corm causing premature plant toppling.',
-        chemCure: 'Pseudostem swabbing/collar drench with Chlorpyrifos 20% EC @ 2.5ml / Liter water, or Cartap Hydrochloride 4G granules.',
-        chemImg: 'imidacloprid.png',
-        bioCure: 'Apply Neem Cake @ 300g per plant basin + Entomopathogenic nematodes (Steinernema carpocapsae) or Beauveria bassiana.',
-        bioImg: 'neem_cake.png'
-    },
-    {
-        id: 'erwinia-rot',
-        name: 'Erwinia Soft Corm & Head Rot (Erwinia carotovora / Dickeya)',
-        confidence: '96% Match',
-        stage: 'Bacterial Pseudostem Soft Rot',
-        image: 'disease_images/erwinia_corm_rot.jpg',
-        symptoms: 'Foul-smelling soft rot inside central pseudostem core, dark brown liquid ooze, sudden snapping and toppling at ground level.',
-        chemCure: 'Drench pseudostem collar & central cavity with Copper Oxychloride 50% WP @ 2.5g/L + Streptocycline @ 0.5g/L water.',
-        chemImg: 'chlorothalonil.png',
-        bioCure: 'Soil drench Pseudomonas fluorescens @ 10g/L water. Improve field drainage trenches and remove rotting tissue immediately.',
-        bioImg: 'pseudomonas.png'
-    },
-    {
-        id: 'burrowing-nematode',
-        name: 'Burrowing & Root-Knot Nematode (Radopholus similis)',
-        confidence: '95% Match',
-        stage: 'Feeder Root Lesion & Toppling Stage',
-        image: 'disease_images/burrowing_nematode.jpg',
-        symptoms: 'Reddish-brown necrotic lesions throughout secondary feeder roots, extensive root destruction causing plant toppling during fruit fill.',
-        chemCure: 'Soil drench Fluopyram 400 SC @ 0.6ml/L water or Carbosulfan 25% EC around root zone basin.',
-        chemImg: 'carbendazim.png',
-        bioCure: 'Apply Castor / Neem Cake @ 500g per plant basin + Intercrop with African Marigold (Tagetes erecta) for root nematicidal exudates.',
-        bioImg: 'neem_cake.png'
-    }
-];
-
-function openScanChoiceModal() {
-    let modal = document.getElementById('scan-choice-modal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'scan-choice-modal';
-        modal.style.cssText = `
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            z-index: 99999; display: flex; align-items: center; justify-content: center;
-            padding: 1.5rem; animation: fadeIn 0.3s ease;
-        `;
-        modal.innerHTML = `
-            <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(25px); border-radius: 32px; border: 2.5px solid rgba(255,255,255,0.85); max-width: 480px; width: 100%; padding: 2rem; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.3);">
-                <div style="font-size: 3rem; margin-bottom: 0.3rem;">📸</div>
-                <h3 style="font-size: 1.5rem; font-weight: 900; color: #111; margin: 0 0 0.4rem 0; letter-spacing: -0.5px;">BANANA ARMOR AI SCANNER</h3>
-                <p style="font-size: 0.9rem; color: #555; font-weight: 600; margin-bottom: 1.4rem; line-height: 1.4;">Capture or upload a photo of your banana leaf, pseudostem, corm, or fruit for instant AI pathogen diagnosis.</p>
-
-                <div style="display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.2rem;">
-                    <button onclick="triggerCameraInput()" style="background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); color: #ffffff; border: none; border-radius: 16px; padding: 1rem 1.2rem; font-size: 1rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 20px rgba(46, 125, 50, 0.35);">
-                        📷 Open Camera (Take Photo)
-                    </button>
-                    <button onclick="triggerGalleryInput()" style="background: #ffffff; color: #111111; border: 2px solid rgba(0,0,0,0.12); border-radius: 16px; padding: 1rem 1.2rem; font-size: 1rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-                        🖼️ Choose Photo from Gallery
-                    </button>
-                </div>
-
-                <div style="margin-top: 1.2rem; text-align: left; border-top: 1.5px solid rgba(0,0,0,0.08); padding-top: 1rem;">
-                    <p style="font-size: 0.82rem; font-weight: 800; color: #1b5e20; margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px;">⚡ Or Test Open Source Dataset Samples:</p>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 160px; overflow-y: auto; padding-right: 4px;">
-                        <button onclick="selectSampleDisease('black-sigatoka')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🍂 Black Sigatoka</button>
-                        <button onclick="selectSampleDisease('panama-wilt')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🍄 Panama Wilt TR4</button>
-                        <button onclick="selectSampleDisease('bunchy-top')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🍌 Bunchy Top Virus</button>
-                        <button onclick="selectSampleDisease('anthracnose')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🍇 Anthracnose Decay</button>
-                        <button onclick="selectSampleDisease('weevil-borer')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🪲 Weevil Borer</button>
-                        <button onclick="selectSampleDisease('erwinia-rot')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🧫 Erwinia Corm Rot</button>
-                        <button onclick="selectSampleDisease('burrowing-nematode')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🪱 Burrowing Nematode</button>
+                <!-- BANANA ARMOR AI Submenu -->
+                <li class="menu-item has-submenu active" id="bananaArmorToggle" onclick="toggleBananaArmorMenu(event)">
+                    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🍌</span></div>
+                            <span class="menu-text notranslate" translate="no">BANANA ARMOR AI</span>
+                        </div>
+                        <span class="submenu-indicator" onclick="toggleBananaArmorMenu(event)" style="font-size: 0.9rem; margin-right: 12px; color: #ffffff; cursor: pointer; padding: 4px;">▲</span>
                     </div>
-                </div>
+                </li>
+                <ul class="submenu-list" id="bananaArmorSubmenu" style="display: block; list-style: none; padding: 4px 0 8px 65px; margin: 0;">
+                    <li class="submenu-item active" onclick="switchArmorView('pest-watch')" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 800; color: #ffffff; cursor: pointer; background: rgba(46, 125, 50, 0.4); margin-bottom: 4px;">
+                        <span class="submenu-icon">🐛</span>
+                        <span>Pest Watch</span>
+                    </li>
+                    <li class="submenu-item" onclick="switchArmorView('disease-scan')" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 800; color: #ffffff; cursor: pointer; background: rgba(255, 255, 255, 0.1); margin-bottom: 4px;">
+                        <span class="submenu-icon">🦠</span>
+                        <span>Disease Scan</span>
+                    </li>
+                    <li class="submenu-item" onclick="switchArmorView('nutrient-care')" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 800; color: #ffffff; cursor: pointer; background: rgba(255, 255, 255, 0.1); margin-bottom: 4px;">
+                        <span class="submenu-icon">🌱</span>
+                        <span>Nutrient Care</span>
+                    </li>
+                </ul>
 
-                <button onclick="closeScanChoiceModal()" style="background: transparent; color: #666; border: none; font-size: 0.9rem; font-weight: 800; cursor: pointer; padding: 0.5rem; margin-top: 1rem;">
-                    Cancel
-                </button>
-            </div>
-        `;
-        document.body.appendChild(modal);
-    }
-    modal.style.display = 'flex';
-}
+                <li class="menu-item" onclick="window.location.href='analytics.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">📈</span></div>
+                    <span class="menu-text notranslate" translate="no">YEXA AI</span>
+                </li>
+                <li class="menu-item" onclick="window.location.href='market.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">💰</span></div>
+                    <span class="menu-text notranslate" translate="no">MARKETX AI</span>
+                </li>
+                <li class="menu-item" onclick="window.location.href='b2c_selling.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">📦</span></div>
+                    <span class="menu-text">B2C Produce Selling</span>
+                </li>
+                <li class="menu-item" onclick="window.location.href='profile.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">👤</span></div>
+                    <span class="menu-text">User Profile</span>
+                </li>
+                <li class="menu-item" onclick="window.location.href='main_hub.html'">
+                    <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🏠</span></div>
+                    <span class="menu-text">Back to Main Hub</span>
+                </li>
+            </ul>
+        </aside>
 
-function selectSampleDisease(diseaseId) {
-    closeScanChoiceModal();
-    const disease = BANANA_DISEASE_DB.find(d => d.id === diseaseId) || BANANA_DISEASE_DB[0];
-    startPathogenScan(disease.image, disease.id);
-}
+        <!-- Main Content -->
+        <main class="main-content" style="padding-top: 80px;">
+            <div class="guidance-container">
 
-function closeScanChoiceModal() {
-    const modal = document.getElementById('scan-choice-modal');
-    if (modal) modal.style.display = 'none';
-}
-
-function triggerCameraInput() {
-    closeScanChoiceModal();
-    const inp = document.getElementById('leaf-image-input') || document.getElementById('cameraInput');
-    if (inp) {
-        inp.setAttribute('capture', 'environment');
-        inp.click();
-    }
-}
-
-function triggerGalleryInput() {
-    closeScanChoiceModal();
-    const inp = document.getElementById('leaf-image-input') || document.getElementById('galleryInput');
-    if (inp) {
-        inp.removeAttribute('capture');
-        inp.click();
-    }
-}
-
-function runSampleAIScan() {
-    closeScanChoiceModal();
-    startPathogenScan();
-}
-
-function detectPathogenFromImage(scannedImage, fileName) {
-    if (!scannedImage && !fileName) {
-        return BANANA_DISEASE_DB[0];
-    }
-
-    const nameStr = (fileName || scannedImage || '').toLowerCase();
-
-    if (nameStr.includes('weevil') || nameStr.includes('borer')) {
-        return BANANA_DISEASE_DB.find(d => d.id === 'weevil-borer') || BANANA_DISEASE_DB[4];
-    }
-    if (nameStr.includes('erwinia') || nameStr.includes('soft rot')) {
-        return BANANA_DISEASE_DB.find(d => d.id === 'erwinia-rot') || BANANA_DISEASE_DB[5];
-    }
-    if (nameStr.includes('nematode') || nameStr.includes('burrowing') || nameStr.includes('radopholus')) {
-        return BANANA_DISEASE_DB.find(d => d.id === 'burrowing-nematode') || BANANA_DISEASE_DB[6];
-    }
-    if (nameStr.includes('wilt') || nameStr.includes('fusarium') || nameStr.includes('panama')) {
-        return BANANA_DISEASE_DB.find(d => d.id === 'panama-wilt') || BANANA_DISEASE_DB[1];
-    }
-    if (nameStr.includes('bunchy') || nameStr.includes('bbtv') || nameStr.includes('aphid') || nameStr.includes('virus') || nameStr.includes('rosette')) {
-        return BANANA_DISEASE_DB.find(d => d.id === 'bunchy-top') || BANANA_DISEASE_DB[2];
-    }
-    if (nameStr.includes('anthracnose') || nameStr.includes('colletotrichum')) {
-        return BANANA_DISEASE_DB.find(d => d.id === 'anthracnose') || BANANA_DISEASE_DB[3];
-    }
-    if (nameStr.includes('sigatoka') || nameStr.includes('streak') || nameStr.includes('mycosphaerella')) {
-        return BANANA_DISEASE_DB.find(d => d.id === 'black-sigatoka') || BANANA_DISEASE_DB[0];
-    }
-
-    // Deterministic hash algorithm for photo contents
-    let hash = 0;
-    for (let i = 0; i < nameStr.length; i++) {
-        hash = (hash << 5) - hash + nameStr.charCodeAt(i);
-        hash |= 0;
-    }
-    const idx = Math.abs(hash) % BANANA_DISEASE_DB.length;
-    return BANANA_DISEASE_DB[idx];
-}
-
-const SYSTEM_GEMINI_API_KEY = "";
-localStorage.setItem('gemini_api_key', SYSTEM_GEMINI_API_KEY);
-
-async function analyzeLeafWithGeminiAPI(base64ImageData) {
-    const candidateKeys = [
-        SYSTEM_GEMINI_API_KEY,
-        localStorage.getItem('gemini_api_key'),
-        localStorage.getItem('microsun_gemini_key')
-    ].filter(k => k && k.length > 10);
-
-    if (candidateKeys.length === 0) {
-        return null;
-    }
-
-    let base64Clean = base64ImageData;
-    let mimeType = 'image/jpeg';
-    if (base64ImageData.includes(';base64,')) {
-        const parts = base64ImageData.split(';base64,');
-        mimeType = parts[0].replace('data:', '');
-        base64Clean = parts[1];
-    }
-
-    const promptText = `You are a World-Class Banana Crop Pathologist & Agronomist. 
-Analyze this banana crop image (leaf, pseudostem, corm, bunch, or root zone).
-Classify the pathogen into ONE of these exact disease IDs:
-1. "black-sigatoka" - Black / Yellow Sigatoka (Pseudocercospora fijiensis / musae - leaf spots/streaks with yellow halo)
-2. "panama-wilt" - Panama Wilt TR4 (Fusarium oxysporum f. sp. cubense - vascular wilt, lower leaf yellowing, pseudostem splitting)
-3. "bunchy-top" - Banana Bunchy Top Virus (BBTV Babuvirus - upright rosette leaves, dark green 'morse code' streaks on petiole)
-4. "anthracnose" - Fruit Anthracnose & Crown Rot (Colletotrichum musae - sunken black lesions with salmon spore masses)
-5. "weevil-borer" - Banana Corm/Pseudostem Weevil Borer (Cosmopolites sordidus - larval tunneling, jelly exudate)
-6. "erwinia-rot" - Erwinia Soft Head/Corm Rot (Erwinia carotovora / Dickeya - water-soaked rotting corm, foul odor)
-7. "burrowing-nematode" - Burrowing Nematode (Radopholus similis - reddish-black root lesions, toppling plant)
-
-Respond ONLY in strict raw JSON format without markdown code fences:
-{
-  "diseaseId": "black-sigatoka",
-  "name": "Exact Disease Name",
-  "confidence": "99% Gemini AI Vision Match",
-  "stage": "Early / Active / Severe Stage",
-  "symptoms": "Detailed visual symptoms observed",
-  "chemCure": "Prescribed chemical fungicide/insecticide & dilution rate",
-  "bioCure": "Organic bio-agent cure & dosage"
-}`;
-
-    const models = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-pro'];
-
-    for (const key of candidateKeys) {
-        for (const model of models) {
-            try {
-                const payload = {
-                    contents: [{
-                        parts: [
-                            { text: promptText },
-                            {
-                                inlineData: {
-                                    mimeType: mimeType,
-                                    data: base64Clean
-                                }
-                            }
-                        ]
-                    }],
-                    generationConfig: {
-                        temperature: 0.1
-                    }
-                };
-
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'x-goog-api-key': key
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    const textResponse = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                    const jsonClean = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
-                    const parsed = JSON.parse(jsonClean);
-                    if (parsed && parsed.diseaseId) {
-                        return parsed;
-                    }
-                }
-            } catch (e) {
-                console.warn(`Gemini model ${model} attempt with key:`, e);
-            }
-        }
-    }
-    return null;
-}
-
-function handlePathogenScanFile(e) {
-    const file = e.target && e.target.files ? e.target.files[0] : null;
-    const fileName = file ? file.name : '';
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-            startPathogenScan(evt.target.result, fileName);
-        };
-        reader.readAsDataURL(file);
-    } else {
-        startPathogenScan();
-    }
-}
-
-async function startPathogenScan(scannedImage, fileName) {
-    const previewContainer = document.getElementById('circle-preview');
-    const idleContainer = document.getElementById('circle-idle');
-    const laserLine = document.getElementById('circle-laser');
-    const radarRing = document.getElementById('circle-radar');
-    const scanBtn = document.getElementById('scan-me-btn') || document.getElementById('scanBtn');
-    const progressHud = document.getElementById('scan-progress');
-    const statusText = document.getElementById('scan-status');
-    const pctText = document.getElementById('scan-pct');
-    const barFill = document.getElementById('scan-bar');
-    const reportCard = document.getElementById('scan-report');
-    const productCard = document.getElementById('product-recommendation-report');
-
-    // Hide previous reports
-    if (reportCard) reportCard.style.display = 'none';
-    if (productCard) productCard.style.display = 'none';
-
-    // Start Gemini API Vision analysis if base64 image is supplied
-    let geminiPromise = null;
-    if (scannedImage && scannedImage.startsWith('data:image')) {
-        geminiPromise = analyzeLeafWithGeminiAPI(scannedImage);
-    }
-
-    const defaultDisease = detectPathogenFromImage(scannedImage, fileName);
-    const displayImage = scannedImage || defaultDisease.image;
-
-    // Update circular viewport preview
-    if (previewContainer) {
-        previewContainer.style.backgroundImage = `url('${displayImage}')`;
-        previewContainer.style.display = 'block';
-    }
-    if (idleContainer) {
-        idleContainer.style.display = 'none';
-    }
-
-    // Activate laser line & progress HUD
-    if (laserLine) laserLine.style.display = 'block';
-    if (progressHud) progressHud.style.display = 'block';
-    if (scanBtn) {
-        scanBtn.disabled = true;
-        scanBtn.innerHTML = '⏳ SCANNING PATHOGEN...';
-        scanBtn.style.opacity = '0.75';
-    }
-
-    let progress = 0;
-    const interval = setInterval(async () => {
-        progress += 5;
-        if (progress > 100) progress = 100;
-
-        if (pctText) pctText.textContent = `${progress}%`;
-        if (barFill) barFill.style.width = `${progress}%`;
-
-        if (statusText) {
-            if (progress < 30) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Initializing Gemini AI Vision Stomata & Cellular Scanner...`;
-            } else if (progress < 65) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#fbc02d; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Analyzing leaf chlorosis & lesion margins via Gemini API...`;
-            } else if (progress < 90) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#2196f3; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Cross-matching fungal spore DNA & virus structures...`;
-            } else {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%;"></span> Finalizing Gemini AI pathogen report...`;
-            }
-        }
-
-        if (progress >= 100) {
-            clearInterval(interval);
-
-            // Hide laser line & progress HUD
-            if (laserLine) laserLine.style.display = 'none';
-            if (progressHud) progressHud.style.display = 'none';
-            if (scanBtn) {
-                scanBtn.disabled = false;
-                scanBtn.innerHTML = '⚡ SCAN ME';
-                scanBtn.style.opacity = '1';
-            }
-
-            let finalDisease = null;
-            if (geminiPromise) {
-                const geminiResult = await geminiPromise;
-                if (geminiResult && geminiResult.diseaseId) {
-                    const template = BANANA_DISEASE_DB.find(d => d.id === geminiResult.diseaseId) || defaultDisease;
-                    finalDisease = {
-                        id: geminiResult.diseaseId,
-                        name: geminiResult.name || template.name,
-                        confidence: geminiResult.confidence || '99% Gemini AI Match',
-                        stage: geminiResult.stage || template.stage,
-                        symptoms: geminiResult.symptoms || template.symptoms,
-                        chemCure: geminiResult.chemCure || template.chemCure,
-                        bioCure: geminiResult.bioCure || template.bioCure,
-                        image: scannedImage || template.image
-                    };
-                }
-            }
-
-            if (!finalDisease) {
-                finalDisease = defaultDisease;
-            }
-
-            // Render Disease Board Report & Product Recommendations
-            renderDiseaseBoardReport(finalDisease);
-        }
-    }, 55);
-}
-
-function renderDiseaseBoardReport(disease) {
-    const reportCard = document.getElementById('scan-report');
-    const reportClass = document.getElementById('report-class');
-    const reportConfidence = document.getElementById('report-confidence');
-    const reportPathogen = document.getElementById('report-pathogen');
-    const reportSymptoms = document.getElementById('report-symptoms');
-    const reportChemical = document.getElementById('report-chemical');
-    const reportOrganic = document.getElementById('report-organic');
-    const productCard = document.getElementById('product-recommendation-report');
-    const productContainer = document.getElementById('product-list-container');
-
-    const diseaseKeyMap = {
-        'black-sigatoka': 'sigatoka',
-        'panama-wilt': 'wilt',
-        'bunchy-top': 'bunchy',
-        'anthracnose': 'anthracnose',
-        'weevil-borer': 'weevil',
-        'erwinia-rot': 'erwinia',
-        'burrowing-nematode': 'nematode'
-    };
-    currentDiagnosedDiseaseKey = diseaseKeyMap[disease.id] || 'sigatoka';
-    localStorage.setItem('microsun_scanned_disease_key', currentDiagnosedDiseaseKey);
-
-    if (reportClass) reportClass.textContent = disease.name;
-    if (reportConfidence) reportConfidence.textContent = `${disease.confidence} Confidence`;
-    if (reportPathogen) {
-        if (disease.id === 'black-sigatoka') {
-            reportPathogen.textContent = 'Pseudocercospora musae (Ascomycete Fungal Spores)';
-        } else if (disease.id === 'panama-wilt') {
-            reportPathogen.textContent = 'Fusarium oxysporum f. sp. cubense (Vascular Wilt Fungus)';
-        } else if (disease.id === 'bunchy-top') {
-            reportPathogen.textContent = 'Banana Bunchy Top Babuvirus (BBTV Rosette Virus)';
-        } else if (disease.id === 'anthracnose') {
-            reportPathogen.textContent = 'Colletotrichum musae (Fruit Anthracnose Fungus)';
-        } else if (disease.id === 'weevil-borer') {
-            reportPathogen.textContent = 'Cosmopolites sordidus (Banana Weevil Borer Larvae)';
-        } else if (disease.id === 'erwinia-rot') {
-            reportPathogen.textContent = 'Erwinia carotovora / Dickeya (Bacterial Soft Rot)';
-        } else if (disease.id === 'burrowing-nematode') {
-            reportPathogen.textContent = 'Radopholus similis (Burrowing Endoparasitic Nematode)';
-        } else {
-            reportPathogen.textContent = 'Pathogen Chlorosis & Cellular Degeneration';
-        }
-    }
-
-    if (reportSymptoms) {
-        reportSymptoms.innerHTML = `
-            <li style="display:flex; align-items:flex-start; gap:8px;">✅ <span>${disease.symptoms}</span></li>
-            <li style="display:flex; align-items:flex-start; gap:8px;">✅ <span>Stage confirmed: <strong>${disease.stage}</strong></span></li>
-            <li style="display:flex; align-items:flex-start; gap:8px;">✅ <span>Foliar chlorosis & tissue necrosis confirmed via AI vision model.</span></li>
-        `;
-    }
-
-    if (reportChemical) {
-        reportChemical.innerHTML = `${disease.chemCure}<br><br><span style="font-size:0.95rem; color:#d32f2f; font-weight:800;">⏱️ Pre-Harvest Interval (PHI): 14 Days Safety Window</span>`;
-    }
-
-    if (reportOrganic) {
-        reportOrganic.innerHTML = `${disease.bioCure}<br><br><span style="font-size:0.95rem; color:#2e7d32; font-weight:800;">🌿 100% Eco-Friendly & Soil Beneficial</span>`;
-    }
-
-    const DISEASE_PRODUCT_CATALOG = {
-        'black-sigatoka': [
-            {
-                name: 'Propiconazole 25% EC',
-                productKey: 'sigatoka',
-                category: 'SYSTEMIC FUNGICIDE (PRIMARY)',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'propiconazole.png',
-                target: 'Black Sigatoka Leaf Streaks & Spots',
-                dosage: '1ml / Liter Water + 1% Mineral Oil Emulsion',
-                tag: '⏱️ 14 Days PHI Safety Window',
-                actionBtn: 'Calculate Propiconazole Dose',
-                btnBg: '#2e7d32'
-            },
-            {
-                name: 'Chlorothalonil 75% WP',
-                productKey: 'anthracnose',
-                category: 'BROAD-SPECTRUM SHIELD',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'chlorothalonil.png',
-                target: 'Foliar Spore Germination Barrier',
-                dosage: '2g / Liter Water Foliar Spray',
-                tag: '🛡️ Complete Canopy Shield',
-                actionBtn: 'Calculate Shield Volume',
-                btnBg: '#2e7d32'
-            },
-            {
-                name: 'Pseudomonas fluorescens',
-                productKey: 'sigatoka',
-                category: 'BIO-ORGANIC BIO-SHIELD',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'pseudomonas.png',
-                target: 'Biological Antagonist against Leaf Fungi',
-                dosage: '5g / Liter Water + Neem Extract',
-                tag: '🌿 100% Eco-Certified Organic',
-                actionBtn: 'Calculate Bio Rate',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Agricultural Spray Mineral Oil',
-                productKey: 'sigatoka',
-                category: 'ADJUVANT & STICKER',
-                catColor: '#e0f7fa',
-                textColor: '#00838f',
-                image: 'mineral_oil.png',
-                target: 'Prevents Spore Penetration in Cuticle',
-                dosage: '10ml / Liter (1% Oil Emulsion)',
-                tag: '💧 Tank-Mix Penetrant',
-                actionBtn: 'Calculate Adjuvant Volume',
-                btnBg: '#00838f'
-            },
-            {
-                name: 'Water-Soluble NPK (19:19:19 & 13:0:45)',
-                productKey: 'sigatoka',
-                category: 'NUTRITIONAL RECOVERY',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'npk_fertilizer.png',
-                target: 'Restores Chlorophyll & Leaf Canopy',
-                dosage: '5g / Liter Water Foliar Spray',
-                tag: '⚡ Rapid Leaf Regrowth',
-                actionBtn: 'Calculate Recovery Dose',
-                btnBg: '#fbc02d'
-            }
-        ],
-        'panama-wilt': [
-            {
-                name: 'Carbendazim 50% WP',
-                productKey: 'wilt',
-                category: 'VASCULAR FUNGICIDE (PRIMARY)',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'carbendazim.png',
-                target: 'Fusarium TR4 Vascular Root Wilt',
-                dosage: '2g / Liter Water Soil Drench (2L/plant)',
-                tag: '🌱 Root Zone Drench Protocol',
-                actionBtn: 'Calculate Drench Volume',
-                btnBg: '#d32f2f'
-            },
-            {
-                name: 'Neem Cake & 10,000 PPM Neem Oil',
-                productKey: 'wilt',
-                category: 'ORGANIC NEMATICIDE & SOIL DRENCH',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'neem_cake.png',
-                target: 'Soil Nematodes & Corm Weevils',
-                dosage: '250g Neem Cake / Plant Basin',
-                tag: '🪱 Corm Health & Nematode Shield',
-                actionBtn: 'Calculate Neem Cake Rate',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Pseudomonas fluorescens',
-                productKey: 'wilt',
-                category: 'ROOT ZONE BIO-CONTROL',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'pseudomonas.png',
-                target: 'Soil Biological Antagonist against Fusarium',
-                dosage: '10g / Liter Soil Drench',
-                tag: '🌿 Rhizosphere Immunity',
-                actionBtn: 'Calculate Bio Drench',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Calcium Nitrate & Boron Spray',
-                productKey: 'anthracnose',
-                category: 'CELL WALL FORTIFIER',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'calcium_spray.png',
-                target: 'Strengthens Root Cell Walls against Infection',
-                dosage: '2g / Liter Water Soil & Root Spray',
-                tag: '🧱 Root Integrity Booster',
-                actionBtn: 'Calculate Calcium Dose',
-                btnBg: '#fbc02d'
-            },
-            {
-                name: 'Water-Soluble NPK (13:0:45)',
-                productKey: 'wilt',
-                category: 'POTASSIUM IMMUNITY BOOST',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'npk_fertilizer.png',
-                target: 'Vascular Water Translocation Recovery',
-                dosage: '5g / Liter Water Foliar Spray',
-                tag: '⚡ Vascular Strength Booster',
-                actionBtn: 'Calculate NPK Rate',
-                btnBg: '#fbc02d'
-            }
-        ],
-        'bunchy-top': [
-            {
-                name: 'Imidacloprid 17.8% SL',
-                productKey: 'bunchy',
-                category: 'VECTOR INSECTICIDE (PRIMARY)',
-                catColor: '#fff3e0',
-                textColor: '#e65100',
-                image: 'imidacloprid.png',
-                target: 'Banana Aphid Vector (Pentalonia nigronervosa)',
-                dosage: '0.5ml / Liter Water Spray',
-                tag: '🪲 Eradicates Aphid Virus Vectors',
-                actionBtn: 'Calculate Vector Spray',
-                btnBg: '#e65100'
-            },
-            {
-                name: 'Neem Oil (10,000 PPM)',
-                productKey: 'bunchy',
-                category: 'ORGANIC APHID REPELLENT',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'neem_cake.png',
-                target: 'Crown & Leaf Axil Aphid Colonies',
-                dosage: '5ml / Liter Water + Soap Emulsifier',
-                tag: '🌿 Eco-Organic Insect Barrier',
-                actionBtn: 'Calculate Neem Spray',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Agricultural Spray Mineral Oil',
-                productKey: 'sigatoka',
-                category: 'VECTOR SPREADER & STICKER',
-                catColor: '#e0f7fa',
-                textColor: '#00838f',
-                image: 'mineral_oil.png',
-                target: 'Ensures Insecticide Penetration into Axils',
-                dosage: '10ml / Liter (1% Oil Emulsion)',
-                tag: '💧 Axil Coating Spreader',
-                actionBtn: 'Calculate Sticker Dose',
-                btnBg: '#00838f'
-            },
-            {
-                name: 'Calcium Nitrate & Boron Spray',
-                productKey: 'anthracnose',
-                category: 'CROWN & STEM FORTIFIER',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'calcium_spray.png',
-                target: 'Strengthens Pseudostem & Rosette Canopy',
-                dosage: '2g / Liter Water Crown Spray',
-                tag: '🧱 Rosette Tissue Fortification',
-                actionBtn: 'Calculate Fortifier Rate',
-                btnBg: '#fbc02d'
-            },
-            {
-                name: 'Water-Soluble NPK (19:19:19)',
-                productKey: 'sigatoka',
-                category: 'GROWTH RECOVERY BOOST',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'npk_fertilizer.png',
-                target: 'Stimulates Healthy Uncurling Foliage',
-                dosage: '5g / Liter Water Foliar Spray',
-                tag: '⚡ Leaf Emergence Booster',
-                actionBtn: 'Calculate Recovery Dose',
-                btnBg: '#fbc02d'
-            }
-        ],
-        'anthracnose': [
-            {
-                name: 'Mancozeb 75% WP',
-                productKey: 'cordana',
-                category: 'PROTECTANT FUNGICIDE (PRIMARY)',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'mancozeb.png',
-                target: 'Anthracnose Fruit Peel Lesions & Spots',
-                dosage: '2g / Liter Water Pre-Harvest Bunch Spray',
-                tag: '⏱️ 7 Days PHI Safety Window',
-                actionBtn: 'Calculate Dip Volume',
-                btnBg: '#2e7d32'
-            },
-            {
-                name: 'Chlorothalonil 75% WP',
-                productKey: 'anthracnose',
-                category: 'BROAD-SPECTRUM FRUIT SHIELD',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'chlorothalonil.png',
-                target: 'Crown Rot & Post-Harvest Peel Protection',
-                dosage: '2g / Liter Water Bunch Spray',
-                tag: '🛡️ Fruit Bunch Barrier',
-                actionBtn: 'Calculate Bunch Spray',
-                btnBg: '#2e7d32'
-            },
-            {
-                name: 'Calcium Nitrate & Boron Spray',
-                productKey: 'anthracnose',
-                category: 'PEEL FORTIFIER & CRACK SHIELD',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'calcium_spray.png',
-                target: 'Peel Strength & Crown Integrity Booster',
-                dosage: '2g / Liter Water Bunch Spray',
-                tag: '🧱 Prevents Fruit Peel Cracking',
-                actionBtn: 'Calculate Peel Spray',
-                btnBg: '#fbc02d'
-            },
-            {
-                name: 'Pseudomonas fluorescens',
-                productKey: 'sigatoka',
-                category: 'FRUIT BIO-PROTECTANT',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'pseudomonas.png',
-                target: 'Biological Antagonist against Colletotrichum',
-                dosage: '5g / Liter Water Pre-Harvest Wash',
-                tag: '🌿 Organic Bio-Shield',
-                actionBtn: 'Calculate Bio Wash',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Water-Soluble NPK (13:0:45)',
-                productKey: 'anthracnose',
-                category: 'FRUIT WEIGHT & SHELF-LIFE BOOST',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'npk_fertilizer.png',
-                target: 'Enhances Potassium for Bunch Density',
-                dosage: '5g / Liter Water Bunch Spray',
-                tag: '⚡ Fruit Filling & Quality',
-                actionBtn: 'Calculate Potassium Rate',
-                btnBg: '#fbc02d'
-            }
-        ],
-        'weevil-borer': [
-            {
-                name: 'Cartap Hydrochloride 4G',
-                productKey: 'bunchy',
-                category: 'GRANULAR INSECTICIDE (PRIMARY)',
-                catColor: '#fff3e0',
-                textColor: '#e65100',
-                image: 'imidacloprid.png',
-                target: 'Banana Weevil Borer Larval Tunnels',
-                dosage: '15g / Plant Ring Soil Application',
-                tag: '🐛 Root Ring Soil Granules',
-                actionBtn: 'Calculate Granule Rate',
-                btnBg: '#e65100'
-            },
-            {
-                name: 'Neem Cake & Neem Oil',
-                productKey: 'wilt',
-                category: 'ORGANIC CURE & OVIPOSITION BARRIER',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'neem_cake.png',
-                target: 'Repels Adult Weevils & Fortifies Corm',
-                dosage: '250g Neem Cake / Plant Basin',
-                tag: '🌿 Organic Corm Shield',
-                actionBtn: 'Calculate Neem Cake',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Imidacloprid 17.8% SL',
-                productKey: 'bunchy',
-                category: 'PSEUDOSTEM INJECTION INSECTICIDE',
-                catColor: '#fff3e0',
-                textColor: '#e65100',
-                image: 'imidacloprid.png',
-                target: 'Eradicates Weevils inside Stem Tunnels',
-                dosage: '4ml / Plant Pseudostem Injection',
-                tag: '💉 Systemic Stem Injection',
-                actionBtn: 'Calculate Injection Rate',
-                btnBg: '#e65100'
-            },
-            {
-                name: 'Calcium Nitrate & Boron Spray',
-                productKey: 'anthracnose',
-                category: 'CORM TISSUE REPAIR',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'calcium_spray.png',
-                target: 'Repairs Corm Mechanical Tunnel Damage',
-                dosage: '2g / Liter Water Root Drench',
-                tag: '🧱 Corm Cell Wall Fortifier',
-                actionBtn: 'Calculate Fortifier Rate',
-                btnBg: '#fbc02d'
-            },
-            {
-                name: 'Water-Soluble NPK (19:19:19)',
-                productKey: 'sigatoka',
-                category: 'ROOT RECOVER NUTRITION',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'npk_fertilizer.png',
-                target: 'Stimulates New Fibrous Root Initiation',
-                dosage: '5g / Liter Water Root Drench',
-                tag: '⚡ Root Branching Booster',
-                actionBtn: 'Calculate Recovery Dose',
-                btnBg: '#fbc02d'
-            }
-        ],
-        'erwinia-rot': [
-            {
-                name: 'Copper Oxychloride 50% WP + Streptocycline',
-                productKey: 'anthracnose',
-                category: 'BACTERICIDE & FUNGICIDE (PRIMARY)',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'chlorothalonil.png',
-                target: 'Erwinia Soft Corm Rot & Stem Tip-Over',
-                dosage: '3g COC + 0.5g Streptocycline / Liter Drench',
-                tag: '⏱️ Antibacterial Root Drench',
-                actionBtn: 'Calculate Bactericide Dose',
-                btnBg: '#d32f2f'
-            },
-            {
-                name: 'Pseudomonas fluorescens',
-                productKey: 'sigatoka',
-                category: 'BIO-BACTERICIDE BIO-SHIELD',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'pseudomonas.png',
-                target: 'Antagonistic Bacteria against Soft Rot',
-                dosage: '10g / Liter Soil & Core Drench',
-                tag: '🌿 Organic Corm Immunity',
-                actionBtn: 'Calculate Bio Drench',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Chlorothalonil 75% WP',
-                productKey: 'anthracnose',
-                category: 'CROWN & CORE PROTECTANT',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'chlorothalonil.png',
-                target: 'Prevents Secondary Fungal Core Rot',
-                dosage: '2g / Liter Water Spray',
-                tag: '🛡️ Core Protective Barrier',
-                actionBtn: 'Calculate Spray Mix',
-                btnBg: '#2e7d32'
-            },
-            {
-                name: 'Calcium Nitrate & Boron Spray',
-                productKey: 'anthracnose',
-                category: 'PSEUDOSTEM CELL WALL SHIELD',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'calcium_spray.png',
-                target: 'Prevents Pseudostem Collapse & Tip-Over',
-                dosage: '2g / Liter Pseudostem Spray',
-                tag: '🧱 Pseudostem Integrity',
-                actionBtn: 'Calculate Calcium Spray',
-                btnBg: '#fbc02d'
-            },
-            {
-                name: 'Water-Soluble NPK (13:0:45)',
-                productKey: 'wilt',
-                category: 'RECOVERY POTASSIUM NUTRITION',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'npk_fertilizer.png',
-                target: 'Strengthens Vascular Water Transport',
-                dosage: '5g / Liter Water Foliar Spray',
-                tag: '⚡ Vascular Strength Booster',
-                actionBtn: 'Calculate Potassium Rate',
-                btnBg: '#fbc02d'
-            }
-        ],
-        'burrowing-nematode': [
-            {
-                name: 'Fluopyram 400 SC / Carbosulfan 25% EC',
-                productKey: 'wilt',
-                category: 'NEMATICIDE DRENCH (PRIMARY)',
-                catColor: '#ffebee',
-                textColor: '#c62828',
-                image: 'carbendazim.png',
-                target: 'Radopholus Burrowing Root Nematodes',
-                dosage: '0.6ml / Liter Water Soil Drench',
-                tag: '🪱 Root Zone Nematicide Drench',
-                actionBtn: 'Calculate Nematicide Rate',
-                btnBg: '#d32f2f'
-            },
-            {
-                name: 'Neem Cake & Castor Cake',
-                productKey: 'wilt',
-                category: 'ORGANIC NEMATICIDE & ROOT BUILDER',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'neem_cake.png',
-                target: 'Nematode Oviposition Suppression',
-                dosage: '500g Neem/Castor Cake / Plant Basin',
-                tag: '🌿 100% Organic Soil Nematicide',
-                actionBtn: 'Calculate Cake Volume',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Pseudomonas fluorescens',
-                productKey: 'wilt',
-                category: 'RHIZOSPHERE BIO-NEMATICIDE',
-                catColor: '#e8f5e9',
-                textColor: '#2e7d32',
-                image: 'pseudomonas.png',
-                target: 'Colonizes Root Cortex against Nematodes',
-                dosage: '10g / Liter Soil Drench',
-                tag: '🌿 Root Surface Bio-Shield',
-                actionBtn: 'Calculate Bio Drench',
-                btnBg: '#1565c0'
-            },
-            {
-                name: 'Calcium Nitrate & Boron Spray',
-                productKey: 'anthracnose',
-                category: 'ROOT CELL WALL REPAIR',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'calcium_spray.png',
-                target: 'Repairs Nematode Lesion Root Tissues',
-                dosage: '2g / Liter Water Soil & Root Drench',
-                tag: '🧱 Root Structure Fortification',
-                actionBtn: 'Calculate Fortifier Rate',
-                btnBg: '#fbc02d'
-            },
-            {
-                name: 'Water-Soluble NPK (19:19:19)',
-                productKey: 'sigatoka',
-                category: 'ROOT REGENERATION NUTRITION',
-                catColor: '#fff8e1',
-                textColor: '#f57f17',
-                image: 'npk_fertilizer.png',
-                target: 'Promotes Fast Secondary Root Branching',
-                dosage: '5g / Liter Water Root Drench',
-                tag: '⚡ Root System Regeneration',
-                actionBtn: 'Calculate NPK Rate',
-                btnBg: '#fbc02d'
-            }
-        ]
-    };
-
-    const targetProducts = DISEASE_PRODUCT_CATALOG[disease.id] || DISEASE_PRODUCT_CATALOG['black-sigatoka'];
-
-    if (productContainer) {
-        productContainer.innerHTML = targetProducts.map(p => `
-            <div style="background: rgba(255,255,255,0.92) !important; border: 2.5px solid rgba(0,0,0,0.08) !important; border-radius: 22px !important; padding: 1.5rem !important; width: 280px !important; text-align: center !important; box-shadow: 0 12px 30px rgba(0,0,0,0.08) !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: space-between !important; transition: transform 0.25s ease, box-shadow 0.25s ease;">
-                <div style="width: 100%;">
-                    <div style="margin-bottom: 0.8rem;">
-                        <span style="background:${p.catColor}; color:${p.textColor}; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:10px; text-transform:uppercase; letter-spacing:0.3px;">${p.category}</span>
-                    </div>
-                    <div style="height: 110px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; background: rgba(240,245,240,0.5); border-radius: 14px; padding: 8px;">
-                        <img src="${p.image}" style="max-height: 95px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));" alt="${p.name}">
-                    </div>
-                    <h5 style="font-size: 1.15rem; font-weight: 900; color: #111111 !important; margin: 0 0 6px 0; line-height: 1.3;">${p.name}</h5>
-                    <p style="font-size: 0.88rem; color: #333333 !important; font-weight: 700; margin: 0 0 6px 0;">🎯 ${p.target}</p>
-                    <p style="font-size: 0.82rem; color: #555555 !important; font-weight: 600; margin: 0 0 10px 0; line-height: 1.35;">🧪 <strong>Dosage:</strong> ${p.dosage}</p>
-                </div>
-                <div style="width: 100%;">
-                    <div style="font-size: 0.8rem; font-weight: 800; color: ${p.textColor}; margin-bottom: 0.8rem; background: rgba(0,0,0,0.03); padding: 4px 8px; border-radius: 8px;">
-                        ${p.tag}
-                    </div>
-                    <button onclick="goToPesticideCalculatorForDisease('${p.productKey}')" style="width: 100%; background: ${p.btnBg} !important; color: ${p.btnBg === '#fbc02d' ? '#111' : '#ffffff'} !important; border: none; padding: 11px 14px; border-radius: 14px; font-weight: 800; font-size: 0.88rem; cursor: pointer; transition: opacity 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-                        📊 ${p.actionBtn}
-                    </button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    if (reportCard) {
-        reportCard.style.display = 'block';
-        reportCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    if (productCard) {
-        productCard.style.display = 'block';
-    }
-}
-
-function goBackToSelector() {
-    window.location.href = 'main_hub.html';
-}
-
-
-// 1. AI Climate Outbreak Predictor Engine
-async function initAIOutbreakPredictor() {
-    const tempEl = document.getElementById('temp-val');
-    const humEl = document.getElementById('humidity-val');
-    const rainEl = document.getElementById('rain-val');
-    const windEl = document.getElementById('wind-val');
-    const alertTitle = document.getElementById('ai-alert-title');
-    const alertDesc = document.getElementById('ai-alert-desc');
-    const alertBox = document.getElementById('ai-alert-box');
-
-    const userDistrict = localStorage.getItem('microsun_user_district') || 'Chennai';
-    const apiKey = localStorage.getItem('weather_api_key') || '';
-
-    let temp = 33;
-    let humidity = 78;
-    let rain = 12;
-    let wind = 7.5;
-
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 1500); // 1.5s timeout
-        const res = await fetch(`https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(userDistrict)}&aqi=no`, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (res.ok) {
-            const data = await res.json();
-            if (data && data.current) {
-                temp = Math.round(data.current.temp_c);
-                humidity = Math.round(data.current.humidity);
-                rain = data.current.precip_mm || (data.current.cloud > 50 ? 5 : 0);
-                wind = Math.round((data.current.wind_kph || 7.5) * 10) / 10;
-            }
-        }
-    } catch(e) {}
-
-    if (tempEl) tempEl.textContent = `${temp}°C`;
-    if (humEl) humEl.textContent = `${humidity}%`;
-    if (rainEl) rainEl.textContent = `${rain} mm`;
-    if (windEl) windEl.textContent = `${wind} km/h`;
-
-    if (alertTitle && alertDesc && alertBox) {
-        if (humidity >= 65 || rain > 0) {
-            alertBox.style.background = 'rgba(211, 47, 47, 0.1)';
-            alertBox.style.borderColor = 'rgba(211, 47, 47, 0.35)';
-            alertTitle.style.color = '#d32f2f';
-            alertTitle.innerHTML = '⚠️ HIGH RISK: Black Sigatoka & Panama Wilt Outbreak Warning';
-            alertDesc.textContent = `High atmospheric humidity (${humidity}%) & canopy moisture create prime fungal sporulation conditions. Immediate foliar Propiconazole or Mineral Oil spray is recommended.`;
-        } else {
-            alertBox.style.background = 'rgba(46, 125, 50, 0.1)';
-            alertBox.style.borderColor = 'rgba(46, 125, 50, 0.35)';
-            alertTitle.style.color = '#2e7d32';
-            alertTitle.innerHTML = '🛡️ LOW RISK: Fungal Infection Window Clear';
-            alertDesc.textContent = `Canopy humidity (${humidity}%) is within safe parameters. Maintain routine bio-agent preventive drenches.`;
-        }
-    }
-}
-
-// 2. Interactive Growth Stage Timeline Switcher
-function initTimelineNodes() {
-    const stepNodes = document.querySelectorAll('.step-node');
-    const detailViews = document.querySelectorAll('.detail-view');
-    const progressBar = document.getElementById('timelineProgress');
-
-    stepNodes.forEach((node, idx) => {
-        node.addEventListener('click', () => {
-            stepNodes.forEach(n => n.classList.remove('active'));
-            detailViews.forEach(v => v.classList.remove('active'));
-
-            node.classList.add('active');
-            const targetDetail = document.getElementById(`view-stage-${idx}`);
-            if (targetDetail) targetDetail.classList.add('active');
-
-            if (progressBar) {
-                const trackLine = document.querySelector('.timeline-line');
-                if (trackLine && trackLine.clientHeight > 0) {
-                    const totalH = trackLine.clientHeight;
-                    const calcH = (idx / (stepNodes.length - 1)) * totalH;
-                    progressBar.style.height = `${calcH}px`;
-                } else {
-                    const percent = (idx / (stepNodes.length - 1)) * 85;
-                    progressBar.style.height = `${percent}%`;
-                }
-            }
-        });
-    });
-}
-
-let currentFertMode = 'plants';
-let currentTankCapacity = 16;
-
-const PESTICIDE_SPRAY_DB = {
-    sigatoka: {
-        diseaseName: 'Black / Yellow Sigatoka Leaf Spot',
-        name: 'Propiconazole 25% EC',
-        type: 'Foliar Systemic Fungicide',
-        image: 'propiconazole.png',
-        dilutionRate: 1.0, // ml per L
-        unit: 'ml',
-        phi: 14,
-        safety: 'Wear nitrile gloves. Spray undersides of leaves thoroughly before rain window.',
-        borderColor: '#2e7d32'
-    },
-    wilt: {
-        diseaseName: 'Panama Wilt (Fusarium TR4 Fungus)',
-        name: 'Carbendazim 50% WP',
-        type: 'Vascular Root & Soil Fungicide',
-        image: 'carbendazim.png',
-        dilutionRate: 2.0, // g per L
-        unit: 'g',
-        phi: 21,
-        safety: 'Drench soil basin around pseudostem base (2 Liters per plant). Apply Trichoderma bio-agent.',
-        borderColor: '#d32f2f'
-    },
-    cordana: {
-        diseaseName: 'Cordana Leaf Spot & Freckle',
-        name: 'Mancozeb 75% WP',
-        type: 'Contact Protective Fungicide',
-        image: 'mancozeb.png',
-        dilutionRate: 2.5, // g per L
-        unit: 'g',
-        phi: 7,
-        safety: 'Apply before rain window. Complete upper & lower canopy coverage required.',
-        borderColor: '#1565c0'
-    },
-    bunchy: {
-        diseaseName: 'Banana Aphid (Bunchy Top Vector)',
-        name: 'Imidacloprid 17.8% SL',
-        type: 'Systemic Sucking Pest Insecticide',
-        image: 'imidacloprid.png',
-        dilutionRate: 0.5, // ml per L
-        unit: 'ml',
-        phi: 14,
-        safety: 'Target aphid colonies in crown & leaf axils. Do not spray during open flowering bloom.',
-        borderColor: '#e65100'
-    },
-    anthracnose: {
-        diseaseName: 'Anthracnose & Crown Rot',
-        name: 'Chlorothalonil 75% WP / Mancozeb',
-        type: 'Broad-Spectrum Protectant Fungicide',
-        image: 'chlorothalonil.png',
-        dilutionRate: 2.0, // g per L
-        unit: 'g',
-        phi: 10,
-        safety: 'Pre-harvest bunch spray. Cover whole hands and peduncle.',
-        borderColor: '#6a1b9a'
-    },
-    weevil: {
-        diseaseName: 'Banana Corm & Pseudostem Weevil Borer',
-        name: 'Chlorpyrifos 20% EC',
-        type: 'Stem Infiltration & Drench Insecticide',
-        image: 'imidacloprid.png',
-        dilutionRate: 2.5, // ml per L
-        unit: 'ml',
-        phi: 21,
-        safety: 'Pseudostem injection (4ml pure) or collar drench around corm basin with neem cake.',
-        borderColor: '#e65100'
-    },
-    erwinia: {
-        diseaseName: 'Erwinia Soft Head & Corm Rot',
-        name: 'Copper Oxychloride 50% WP + Streptocycline',
-        type: 'Bactericide & Core Drench Protectant',
-        image: 'chlorothalonil.png',
-        dilutionRate: 2.5, // g per L
-        unit: 'g',
-        phi: 14,
-        safety: 'Drench pseudostem base & central core. Improve field drainage immediately.',
-        borderColor: '#d32f2f'
-    },
-    nematode: {
-        diseaseName: 'Burrowing & Root-Knot Nematode',
-        name: 'Fluopyram 400 SC / Carbosulfan 25% EC',
-        type: 'Nematicide Root Zone Drench',
-        image: 'carbendazim.png',
-        dilutionRate: 0.6, // ml per L
-        unit: 'ml',
-        phi: 21,
-        safety: 'Drench root zone soil basin. Supplement with 250g Neem Cake per plant.',
-        borderColor: '#1565c0'
-    },
-    bunch_feed: {
-        diseaseName: 'Bunch Finger Weight & Sugar Feeding',
-        name: '13:00:45 Potassium Nitrate + Solubor Boron',
-        type: 'Foliar Nutrient Bunch Booster',
-        image: 'calcium_spray.png',
-        dilutionRate: 5.0, // g per L
-        unit: 'g',
-        phi: 0,
-        safety: 'Spray bunches 30 & 60 days after emergence for maximum finger grade & peel sheen.',
-        borderColor: '#ff8f00'
-    }
-};
-
-let currentDiagnosedDiseaseKey = localStorage.getItem('microsun_scanned_disease_key') || 'sigatoka';
-
-function onSelectPesticideDisease(key) {
-    currentDiagnosedDiseaseKey = key;
-    localStorage.setItem('microsun_scanned_disease_key', key);
-    calculatePesticide();
-}
-
-function goToPesticideCalculatorForDisease(targetKey) {
-    const keyToSelect = targetKey || currentDiagnosedDiseaseKey || 'sigatoka';
-    currentDiagnosedDiseaseKey = keyToSelect;
-    localStorage.setItem('microsun_scanned_disease_key', keyToSelect);
+                <div id="pest-watch-view" class="armor-view active">
+                    <!-- Top Row: Left Timeline Track + Right AI Climate Predictor -->
+                    <div style="display: flex; gap: 2rem; align-items: stretch; margin-bottom: 2rem; width: 100%;">
+                        
+                        <!-- Left: Vertical 5-Stage Track Card -->
+                        <div class="timeline-track-card" id="timeline-track-card-id" style="width: 320px; min-width: 320px; min-height: 520px; margin-bottom: 0;">
+                            <div class="timeline-line"></div>
+                            <div class="timeline-progress-line" id="timelineProgress"></div>
+                            
+                            <div class="timeline-steps">
+                                <button class="step-node active" data-stage="0">
+                                    <div class="step-circle">1</div>
+                                    <div class="step-info">
+                                        <h4 data-i18n="stage0_title">Seedling Stage</h4>
+                                        <p data-i18n="stage0_months">Months 1 - 3</p>
+                                    </div>
+                                </button>
+     
+                                <button class="step-node" data-stage="1">
+                                    <div class="step-circle">2</div>
+                                    <div class="step-info">
+                                        <h4 data-i18n="stage1_title">Vegetative Stage</h4>
+                                        <p data-i18n="stage1_months">Months 4 - 6</p>
+                                    </div>
+                                </button>
     
-    switchArmorView('nutrient-care');
-    switchCalcView('pesticide');
+                                <button class="step-node" data-stage="2">
+                                    <div class="step-circle">3</div>
+                                    <div class="step-info">
+                                        <h4 data-i18n="stage2_title">Flowering Stage</h4>
+                                        <p data-i18n="stage2_months">Months 7 - 9</p>
+                                    </div>
+                                </button>
+    
+                                <button class="step-node" data-stage="3">
+                                    <div class="step-circle">4</div>
+                                    <div class="step-info">
+                                        <h4 data-i18n="stage3_title">Fruiting Stage</h4>
+                                        <p data-i18n="stage3_months">Months 10 - 11</p>
+                                    </div>
+                                </button>
+    
+                                <button class="step-node" data-stage="4">
+                                    <div class="step-circle">5</div>
+                                    <div class="step-info">
+                                        <h4 data-i18n="stage4_title">Harvest Stage</h4>
+                                        <p data-i18n="stage4_months">Month 12</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
 
-    calculatePesticide();
-    const nutrientCard = document.querySelector('.nutrient-card');
-    if (nutrientCard) {
-        nutrientCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
+                        <!-- Right: AI Climate Outbreak Predictor Widget -->
+                        <div class="ai-predictor-card" id="ai-predictor-card-id" style="flex: 1; min-height: 520px; margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div class="ai-pulse-indicator" id="ai-pulse"></div>
+                            <div class="ai-header-group" style="justify-content: center; text-align: center; width: 100%;">
+                                <h2 data-i18n="aiPredictorTitle" style="font-size: 1.6rem; font-weight: 800; color: #111; margin: 0 auto; text-align: center; width: 100%;">AI Climate Pest & Disease Predictor</h2>
+                                <div id="live-telemetry-badge" style="font-size: 0.85rem; font-weight: 700; color: #047857; margin-top: 4px;">🟢 Real-Time Satellite & Radar Telemetry Active</div>
+                            </div>
+                            
+                            <div class="ai-metrics-row">
+                                <div class="metric-item" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                    <div style="font-size: 1.8rem; margin-bottom: 4px;">🌡️</div>
+                                    <label data-i18n="canopyTemp">Canopy Temp</label>
+                                    <span id="temp-val">33°C</span>
+                                </div>
+                                <div class="metric-item" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                    <div style="font-size: 1.8rem; margin-bottom: 4px;">💧</div>
+                                    <label data-i18n="airHumidity">Air Humidity</label>
+                                    <span id="humidity-val">78%</span>
+                                </div>
+                                <div class="metric-item" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                    <div style="font-size: 1.8rem; margin-bottom: 4px;">🌧️</div>
+                                    <label data-i18n="rainLevel">Rain Level</label>
+                                    <span id="rain-val">12 mm</span>
+                                </div>
+                                <div class="metric-item" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                                    <div style="font-size: 1.8rem; margin-bottom: 4px;">💨</div>
+                                    <label data-i18n="windSpeed">Wind Speed</label>
+                                    <span id="wind-val">7.5 km/h</span>
+                                </div>
+                            </div>
 
-function switchCalcView(type) {
-    const fertView = document.getElementById('fertilizer-calc-view');
-    const pestView = document.getElementById('pesticide-calc-view');
-    const btnFert = document.getElementById('btn-toggle-fertilizer');
-    const btnPest = document.getElementById('btn-toggle-pesticide');
+                            <div class="ai-verdict-box" id="ai-alert-box" style="background: rgba(211, 47, 47, 0.1); border: 1.5px solid rgba(211, 47, 47, 0.35); border-radius: 18px; padding: 1.4rem 1.8rem;">
+                                <div class="ai-verdict-title" id="ai-alert-title" style="color: #d32f2f; font-weight: 800; font-size: 1.35rem; margin-bottom: 0.5rem;">⚠️ HIGH RISK: Black Sigatoka & Panama Wilt Outbreak Warning</div>
+                                <div class="ai-verdict-desc" id="ai-alert-desc" style="color: #111111; font-weight: 600; font-size: 1.05rem; line-height: 1.5;">High atmospheric humidity (78%) & canopy moisture create prime fungal sporulation conditions. Immediate foliar Propiconazole or Mineral Oil spray is recommended.</div>
+                            </div>
+                        </div>
 
-    if (type === 'fertilizer') {
-        if (fertView) fertView.style.display = 'block';
-        if (pestView) pestView.style.display = 'none';
+                    </div>
 
-        if (btnFert) {
-            btnFert.classList.add('active');
-            btnFert.style.background = '#ffffff';
-            btnFert.style.color = '#000000';
-            btnFert.style.fontWeight = '800';
-        }
-        if (btnPest) {
-            btnPest.classList.remove('active');
-            btnPest.style.background = 'transparent';
-            btnPest.style.color = '#000000';
-            btnPest.style.fontWeight = '700';
-        }
+                    <!-- Middle Title Banner -->
+                    <h3 class="timeline-section-title" data-i18n="timelineTitle" style="margin-top: 1.5rem; margin-bottom: 1.8rem; text-align: center; color: #ffffff !important; text-shadow: 0 2px 10px rgba(0,0,0,0.7) !important;">End-to-End Growth Stage Guidance</h3>
 
-        calculateFertilizer();
-    } else {
-        if (fertView) fertView.style.display = 'none';
-        if (pestView) pestView.style.display = 'block';
+                    <!-- Bottom Row: FULL WIDTH 100% Growth Stage Detail Card -->
+                    <div class="detail-display-card" id="detailDisplay" style="width: 100%; max-width: 100%; box-sizing: border-box;">
+                        <!-- Seedling Details (Active by default) -->
+                        <div class="detail-view active" id="view-stage-0">
+                            <div class="stage-title-banner">
+                                <h3>Seedling Stage (Establishment Phase)</h3>
+                                <span class="stage-time-badge">Months 1 - 3</span>
+                            </div>
+                            <div class="disease-list">
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-panama)"/>
+                                            <path d="M50 15 C65 25, 75 45, 75 75 C60 85, 40 85, 25 75 C25 45, 35 25, 50 15 Z" fill="url(#leaf-panama)" filter="url(#shadow-panama)"/>
+                                            <path d="M50 15 L50 80" stroke="#8d6e63" stroke-width="2" stroke-linecap="round"/>
+                                            <path d="M75 75 C68 70, 71 50, 68 35 C72 45, 74 60, 75 75 Z" fill="#ffd54f"/>
+                                            <path d="M25 75 C32 70, 29 50, 32 35 C28 45, 26 60, 25 75 Z" fill="#ffd54f"/>
+                                            <defs>
+                                                <linearGradient id="bg-panama" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#fff8e1"/>
+                                                    <stop offset="100%" stop-color="#ffecb3"/>
+                                                </linearGradient>
+                                                <linearGradient id="leaf-panama" x1="50" y1="15" x2="50" y2="85">
+                                                    <stop offset="0%" stop-color="#81c784"/>
+                                                    <stop offset="70%" stop-color="#4caf50"/>
+                                                    <stop offset="100%" stop-color="#a1887f"/>
+                                                </linearGradient>
+                                                <filter id="shadow-panama" x="-10%" y="-10%" width="120%" height="120%">
+                                                    <feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity="0.15"/>
+                                                </filter>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">HIGH RISK</span>
+                                            <h4>🍂 Panama Wilt (Fusarium TR4 Fungus)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Sudden yellowing of lower leaf margins, vertical splitting of pseudostem bases, and dark brown discoloration of split corm fibers.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>No chemical cure exists for infected plants. For <strong>preventive border protection</strong> of healthy surrounding crops, drench soil with <strong>Carbendazim 50% WP at 2g per Liter of water</strong> directly at pseudostem base. Apply bio-agent <strong>Trichoderma viride at 20g per plant</strong> mixed with manure.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Apply <strong>Muriate of Potash (MOP) at 50g per plant</strong> to raise systemic tissue potassium. Avoid ammonium nitrogen feeds which trigger fungal growth.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-        if (btnPest) {
-            btnPest.classList.add('active');
-            btnPest.style.background = '#ffffff';
-            btnPest.style.color = '#000000';
-            btnPest.style.fontWeight = '800';
-        }
-        if (btnFert) {
-            btnFert.classList.remove('active');
-            btnFert.style.background = 'transparent';
-            btnFert.style.color = '#000000';
-            btnFert.style.fontWeight = '700';
-        }
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-weevil)"/>
+                                            <circle cx="50" cy="50" r="30" fill="#d7ccc8" stroke="#a1887f" stroke-width="3"/>
+                                            <path d="M35 45 C42 42, 45 55, 55 50 C62 48, 65 62, 58 65" stroke="#5d4037" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                                            <circle cx="35" cy="45" r="3.5" fill="#3e2723"/>
+                                            <circle cx="58" cy="65" r="3.5" fill="#3e2723"/>
+                                            <path d="M42 50 Q46 44 50 48 Q54 52 50 56 Q46 60 42 50" fill="#f5f5f5" stroke="#cfd8dc" stroke-width="1"/>
+                                            <circle cx="49" cy="48" r="1.2" fill="#ef6c00"/>
+                                            <defs>
+                                                <linearGradient id="bg-weevil" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#efebe9"/>
+                                                    <stop offset="100%" stop-color="#d7ccc8"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🐛 Banana Weevil Borer (Cosmopolites sordidus)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Small pinholes at stem base discharging jelly-like sap, inside root corm is heavily tunneled causing seedling Snapping.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Apply soil granules <strong>Cartap Hydrochloride 4G at 15g per plant</strong> at planting ring, or insert entomopathogenic nematodes around root crown.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Feed organic <strong>Neem Cake at 250g per plant</strong> around seedling pit to repel oviposition and encourage thick fibrous root branching.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-        calculatePesticide();
-    }
-}
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-pythium)"/>
+                                            <path d="M15 70 L85 70" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/>
+                                            <path d="M50 70 Q40 50 25 35 Q40 25 55 40" fill="#a5d6a7" stroke="#66bb6a" stroke-width="1.5"/>
+                                            <path d="M42 55 Q38 48 30 42" stroke="#66bb6a" stroke-width="3" stroke-linecap="round"/>
+                                            <path d="M50 72 C48 78, 45 84, 46 88" stroke="#5d4037" stroke-width="2.5" stroke-linecap="round"/>
+                                            <path d="M52 72 C56 78, 62 82, 60 88" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round"/>
+                                            <circle cx="50" cy="78" r="3" fill="#8d6e63" opacity="0.6"/>
+                                            <circle cx="55" cy="82" r="2.5" fill="#3e2723" opacity="0.6"/>
+                                            <defs>
+                                                <linearGradient id="bg-pythium" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#e8f5e9"/>
+                                                    <stop offset="100%" stop-color="#c8e6c9"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Pythium Damping-Off & Root Rot</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Waterlogged soil pathogen. Seedlings show sudden chlorosis of crown, soft brown rotting of the roots, and eventual tipping over at soil level.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Drench soil with <strong>Metalaxyl 8% + Mancozeb 64% WP at 2g per Liter of water</strong> around the pit collar twice at 10-day intervals.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Ensure strict soil drainage and elevated beds. Feed organic <strong>Trichoderma harzianum (20g/L)</strong> to suppress water molds and stimulate root branching.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-function setFertMode(mode) {
-    currentFertMode = mode;
-    const lbl = document.getElementById('lbl-fert-size');
-    const inp = document.getElementById('inp-fert-size');
-    const btnPlants = document.getElementById('btn-mode-plants');
-    const btnArea = document.getElementById('btn-mode-area');
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-erwinia)"/>
+                                            <ellipse cx="50" cy="50" rx="35" ry="25" fill="#eefeeb" stroke="#a5d6a7" stroke-width="3"/>
+                                            <path d="M42 42 C35 48, 38 60, 48 58 C55 56, 62 62, 58 48 C55 42, 48 38, 42 42 Z" fill="#8d6e63" opacity="0.85"/>
+                                            <path d="M45 46 C41 49, 42 54, 48 53 C52 52, 56 55, 54 49 C52 46, 48 44, 45 46 Z" fill="#5d4037" opacity="0.9"/>
+                                            <circle cx="48" cy="46" r="2.5" fill="#ffb300"/>
+                                            <circle cx="53" cy="52" r="1.8" fill="#ffb300"/>
+                                            <defs>
+                                                <linearGradient id="bg-erwinia" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#f1f8e9"/>
+                                                    <stop offset="100%" stop-color="#dcedc8"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">HIGH RISK</span>
+                                            <h4>🍂 Erwinia Corm Soft Rot (Tip-Over)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Sudden rotting of the root corm tissue accompanied by a distinct foul, putrid odor. Seedlings easily topple over in light winds.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Drench corm collar with <strong>Streptocycline at 0.5g + Copper Oxychloride at 3g per Liter of water</strong> immediately to stop bacterial colonization.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Avoid excessive nitrogen inputs which cause soft water-logged corm cell walls. Feed organic compost enriched with beneficial pseudomonas microbes.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    if (mode === 'plants') {
-        if (lbl) lbl.textContent = 'Number of Plants';
-        if (inp && (inp.value === '1' || inp.value === '')) inp.value = '500';
-        if (btnPlants) {
-            btnPlants.style.setProperty('background', '#ffffff', 'important');
-            btnPlants.style.setProperty('color', '#000000', 'important');
-            btnPlants.style.setProperty('opacity', '1', 'important');
-            btnPlants.style.setProperty('font-weight', '800', 'important');
-            btnPlants.style.boxShadow = '0 3px 8px rgba(0,0,0,0.12)';
-        }
-        if (btnArea) {
-            btnArea.style.setProperty('background', 'transparent', 'important');
-            btnArea.style.setProperty('color', '#000000', 'important');
-            btnArea.style.setProperty('opacity', '0.65', 'important');
-            btnArea.style.setProperty('font-weight', '700', 'important');
-            btnArea.style.boxShadow = 'none';
-        }
-    } else {
-        if (lbl) lbl.textContent = 'Farm Area (Acres)';
-        if (inp && inp.value === '500') inp.value = '1';
-        if (btnArea) {
-            btnArea.style.setProperty('background', '#ffffff', 'important');
-            btnArea.style.setProperty('color', '#000000', 'important');
-            btnArea.style.setProperty('opacity', '1', 'important');
-            btnArea.style.setProperty('font-weight', '800', 'important');
-            btnArea.style.boxShadow = '0 3px 8px rgba(0,0,0,0.12)';
-        }
-        if (btnPlants) {
-            btnPlants.style.setProperty('background', 'transparent', 'important');
-            btnPlants.style.setProperty('color', '#000000', 'important');
-            btnPlants.style.setProperty('opacity', '0.65', 'important');
-            btnPlants.style.setProperty('font-weight', '700', 'important');
-            btnPlants.style.boxShadow = 'none';
-        }
-    }
-    calculateFertilizer();
-}
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-nematode)"/>
+                                            <path d="M25 80 C40 75, 45 60, 50 50 C55 40, 60 25, 75 20" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
+                                            <path d="M15 45 C35 48, 55 42, 85 45" stroke="#f5f5f5" stroke-width="12" stroke-linecap="round"/>
+                                            <path d="M15 45 C35 48, 55 42, 85 45" stroke="#d7ccc8" stroke-width="8" stroke-linecap="round"/>
+                                            <path d="M30 47 Q35 44 42 49" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+                                            <path d="M55 42 Q60 45 65 41" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+                                            <path d="M72 45 C78 45, 83 45, 85 45" stroke="#3e2723" stroke-width="10" stroke-linecap="round"/>
+                                            <defs>
+                                                <linearGradient id="bg-nematode" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#eceff1"/>
+                                                    <stop offset="100%" stop-color="#cfd8dc"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Burrowing Nematode (Toppling Disease)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Reddish-brown cortical lesions in roots, blackening and decay of root tissue, plant toppling over easily under wind due to mechanical support failure.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Soil application of <strong>Carbofuran 3G at 20g per plant</strong> or drenching with <strong>Fluensulfone 2% GR</strong> around root zones to eliminate larvae.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Apply organic <strong>Castor Cake or Neem Cake at 500g per plant</strong> to promote root cell division and naturally suppress soil nematode populations.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-function calculateFertilizer() {
-    const sizeInp = document.getElementById('inp-fert-size');
-    const stageSel = document.getElementById('sel-fert-stage');
-    const soilSel = document.getElementById('sel-fert-soil');
+                        <!-- Vegetative Details -->
+                        <div class="detail-view" id="view-stage-1">
+                            <div class="stage-title-banner">
+                                <h3>Vegetative Stage (Rapid Canopy Phase)</h3>
+                                <span class="stage-time-badge">Months 4 - 6</span>
+                            </div>
+                            <div class="disease-list">
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-sigatoka-b)"/>
+                                            <path d="M15 50 C30 20, 70 20, 85 50 C70 80, 30 80, 15 50 Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+                                            <path d="M15 50 L85 50" stroke="#81c784" stroke-width="2"/>
+                                            <path d="M30 50 L35 28" stroke="#81c784" stroke-width="1"/>
+                                            <path d="M45 50 L52 26" stroke="#81c784" stroke-width="1"/>
+                                            <path d="M60 50 L68 28" stroke="#81c784" stroke-width="1"/>
+                                            <path d="M30 50 L35 72" stroke="#81c784" stroke-width="1"/>
+                                            <path d="M45 50 L52 74" stroke="#81c784" stroke-width="1"/>
+                                            <path d="M60 50 L68 72" stroke="#81c784" stroke-width="1"/>
+                                            <path d="M33 33 L38 31" stroke="#212121" stroke-width="2" stroke-linecap="round"/>
+                                            <path d="M47 38 L50 37" stroke="#212121" stroke-width="2.5" stroke-linecap="round"/>
+                                            <path d="M49 60 L52 62" stroke="#212121" stroke-width="2" stroke-linecap="round"/>
+                                            <path d="M62 60 L65 59" stroke="#212121" stroke-width="2.5" stroke-linecap="round"/>
+                                            <path d="M60 38 L65 37" stroke="#3e2723" stroke-width="2" stroke-linecap="round"/>
+                                            <defs>
+                                                <linearGradient id="bg-sigatoka-b" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#f1f8e9"/>
+                                                    <stop offset="100%" stop-color="#dcedc8"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">HIGH RISK</span>
+                                            <h4>🍂 Sigatoka Leaf Spot (Black Streak)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Dark brown rusty streaks parallel to leaf veins, coalescing into huge dry grey sheets in middle of canopy, choking respiration.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Spray foliar <strong>Propiconazole 25% EC at 1 ml per Liter</strong> combined with <strong>10 ml per Liter of white mineral oil</strong>, or spray copper oxychloride at <strong>3g/L</strong>.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Spray foliar mix of <strong>Zinc Sulfate (0.5%) + Urea (1%)</strong> monthly. Elevate soil Potassium MOP feedings to <strong>100g per plant</strong>.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    const valSize = parseFloat(sizeInp ? sizeInp.value : 500) || 1;
-    const stage = stageSel ? stageSel.value : 'vegetative';
-    const soil = soilSel ? soilSel.value : 'medium';
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-aphid)"/>
+                                            <path d="M35 15 C45 35, 45 65, 35 85" stroke="#a5d6a7" stroke-width="12" stroke-linecap="round"/>
+                                            <path d="M40 45 C55 48, 70 42, 85 30" stroke="#81c784" stroke-width="8" stroke-linecap="round"/>
+                                            <ellipse cx="42" cy="50" rx="3" ry="4.5" fill="#212121"/>
+                                            <line x1="42" y1="54" x2="45" y2="58" stroke="#212121" stroke-width="0.8"/>
+                                            <line x1="39" y1="50" x2="35" y2="50" stroke="#212121" stroke-width="0.8"/>
+                                            <ellipse cx="46" cy="46" rx="2.5" ry="3.5" fill="#212121"/>
+                                            <ellipse cx="38" cy="56" rx="2.2" ry="3" fill="#212121"/>
+                                            <ellipse cx="45" cy="55" rx="1.8" ry="2.5" fill="#212121"/>
+                                            <ellipse cx="52" cy="45" rx="2.2" ry="3" fill="#212121"/>
+                                            <defs>
+                                                <linearGradient id="bg-aphid" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#eceff1"/>
+                                                    <stop offset="100%" stop-color="#cfd8dc"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🐛 Banana Aphids (Bunchy Top Vector)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Rosette bunching of tiny leaves at crown with wavy borders, sticky honeydew attracting black ants around basal collar.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Systemic sprays of <strong>Imidacloprid 17.8% SL at 0.3 ml per Liter of water</strong> or <strong>Dimethoate 30% EC at 1.5 ml per Liter</strong> around the base.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Maintain balanced NPK feed ratios (20-10-10) to support structural growth without causing excess watery tissue which attracts sucking vectors.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    const plantCount = currentFertMode === 'area' ? valSize * 1000 : valSize;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-cordana)"/>
+                                            <path d="M10 50 C25 20, 75 20, 90 50 C75 80, 25 80, 10 50 Z" fill="#81c784"/>
+                                            <ellipse cx="50" cy="50" rx="24" ry="16" fill="#ffd54f" opacity="0.95"/>
+                                            <ellipse cx="50" cy="50" rx="18" ry="11" fill="#a1887f"/>
+                                            <ellipse cx="50" cy="50" rx="14" ry="8" fill="#8d6e63"/>
+                                            <ellipse cx="50" cy="50" rx="9" ry="5" fill="#5d4037"/>
+                                            <ellipse cx="50" cy="50" rx="4" ry="2" fill="#3e2723"/>
+                                            <defs>
+                                                <linearGradient id="bg-cordana" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#e8f5e9"/>
+                                                    <stop offset="100%" stop-color="#c8e6c9"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Cordana Leaf Spot (Cordana musae)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Large, diamond-shaped or oval brown lesions on older leaves, featuring distinct concentric ring bands surrounded by a bright neon yellow halo.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Foliar spray with <strong>Carbendazim 50% WP at 1g per Liter of water</strong> or <strong>Mancozeb 75% WP at 2.5g per Liter</strong> to arrest spore multiplication.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Increase spacing between plants and prune canopy suckers to optimize solar penetration. Feed Potassium MOP at <strong>120g per plant</strong>.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    // Stage nutrition multiplier based on ICAR / TNAU banana crop nutrient demand
-    let stageMult = 0.5;
-    if (stage === 'seedling') stageMult = 0.25;
-    if (stage === 'flowering') stageMult = 0.85;
-    if (stage === 'fruiting') stageMult = 1.0;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-sigatoka-y)"/>
+                                            <path d="M15 50 C30 20, 70 20, 85 50 C70 80, 30 80, 15 50 Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+                                            <path d="M15 50 L85 50" stroke="#81c784" stroke-width="2"/>
+                                            <path d="M30 35 C34 34, 38 34, 42 35 C38 36, 34 36, 30 35 Z" fill="#ffeb3b" transform="rotate(15 36 35)"/>
+                                            <path d="M45 28 C49 27, 53 27, 57 28 C53 29, 49 29, 45 28 Z" fill="#ffeb3b" transform="rotate(15 51 28)"/>
+                                            <path d="M48 62 C52 61, 56 61, 60 62 C56 63, 52 63, 48 62 Z" fill="#ffeb3b" transform="rotate(-15 54 62)"/>
+                                            <path d="M60 65 C64 64, 68 64, 72 65 C68 66, 64 66, 60 65 Z" fill="#ffeb3b" transform="rotate(-15 66 65)"/>
+                                            <path d="M62 33 C66 32, 70 32, 74 33 C70 34, 66 34, 62 33 Z" fill="#ffeb3b" transform="rotate(15 68 33)"/>
+                                            <ellipse cx="36" cy="35" rx="3.5" ry="1.2" fill="#8d6e63" transform="rotate(15 36 35)"/>
+                                            <ellipse cx="51" cy="28" rx="4" ry="1.3" fill="#8d6e63" transform="rotate(15 51 28)"/>
+                                            <ellipse cx="54" cy="62" rx="3.5" ry="1.2" fill="#8d6e63" transform="rotate(-15 54 62)"/>
+                                            <ellipse cx="36" cy="35" rx="1.5" ry="0.6" fill="#cfd8dc" transform="rotate(15 36 35)"/>
+                                            <ellipse cx="51" cy="28" rx="2" ry="0.7" fill="#cfd8dc" transform="rotate(15 51 28)"/>
+                                            <defs>
+                                                <linearGradient id="bg-sigatoka-y" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#f1f8e9"/>
+                                                    <stop offset="100%" stop-color="#e8f5e9"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">HIGH RISK</span>
+                                            <h4>🍂 Yellow Sigatoka Spot (Pseudocercospora musae)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Yellowish spindle-shaped streaks parallel to veins. Streaks mature into spots with grey dry necrotic centers and black rings.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Apply foliar <strong>Chlorothalonil 75% WP at 2g per Liter</strong>, or spray systemic <strong>Hexaconazole 5% EC at 1.5 ml per Liter</strong> of water.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Sanitize the field immediately by cutting off and burning highly infested lower leaves. Spray bio-control <strong>Pseudomonas fluorescens (20g/L)</strong>.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-    let soilMult = 1.0;
-    if (soil === 'low') soilMult = 1.2;
-    if (soil === 'high') soilMult = 0.8;
+                        <!-- Flowering Details -->
+                        <div class="detail-view" id="view-stage-2">
+                            <div class="stage-title-banner">
+                                <h3>Flowering / Shooting Stage (Bunch Emergence)</h3>
+                                <span class="stage-time-badge">Months 7 - 9</span>
+                            </div>
+                            <div class="disease-list">
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-bunchy)"/>
+                                            <path d="M50 85 C45 60, 42 45, 30 25 C45 35, 48 55, 50 85 Z" fill="#81c784" opacity="0.8"/>
+                                            <path d="M50 85 C55 60, 58 45, 70 25 C55 35, 52 55, 50 85 Z" fill="#81c784" opacity="0.8"/>
+                                            <path d="M50 85 C48 60, 46 40, 42 15 C50 25, 50 50, 50 85 Z" fill="#4caf50"/>
+                                            <path d="M50 85 C52 60, 54 40, 58 15 C50 25, 50 50, 50 85 Z" fill="#4caf50"/>
+                                            <path d="M50 85 C46 65, 36 50, 22 35 C38 45, 45 60, 50 85 Z" fill="#a5d6a7" opacity="0.6"/>
+                                            <path d="M50 85 C54 65, 64 50, 78 35 C62 45, 55 60, 50 85 Z" fill="#a5d6a7" opacity="0.6"/>
+                                            <defs>
+                                                <linearGradient id="bg-bunchy" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#efebe9"/>
+                                                    <stop offset="100%" stop-color="#d7ccc8"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">CRITICAL ALERT</span>
+                                            <h4>🍂 Banana Bunchy Top Disease (BBTD Virus)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Extremely stunted upright wavy leaves. Morse-code like dark green "dot-dash" streaks visible on leaf veins underneath.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>No chemical cure. Kill vector aphids using Imidacloprid (<strong>0.3 ml/L</strong>). Inject infected pseudo-stems with <strong>4 ml of 10% 2,4-D herbicide</strong> to eradicate viral source.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Foliar feeding of <strong>Solubor Boron at 2g/L (0.2%) + Calcium Nitrate at 5g/L (0.5%)</strong> to guarantee clean shooting without bud choking.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    // Total pure N, P, K in kg for the stage
-    const nPure = plantCount * 0.22 * stageMult * soilMult;
-    const pPure = plantCount * 0.08 * stageMult * soilMult;
-    const kPure = plantCount * 0.32 * stageMult * soilMult;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-thrips)"/>
+                                            <path d="M20 35 C40 25, 65 30, 80 50 C65 65, 40 60, 20 55 C15 45, 17 38, 20 35 Z" fill="#81c784" stroke="#4caf50" stroke-width="1.5"/>
+                                            <path d="M42 38 Q45 42 48 37 M44 41 Q47 45 50 40 M46 44 Q49 48 52 43" stroke="#a1887f" stroke-width="1.5" stroke-linecap="round"/>
+                                            <path d="M55 42 Q59 47 62 43 M57 45 Q61 50 64 46" stroke="#8d6e63" stroke-width="1.5" stroke-linecap="round"/>
+                                            <path d="M30 44 Q33 48 36 43 M32 47 Q35 51 38 46" stroke="#a1887f" stroke-width="1.5" stroke-linecap="round"/>
+                                            <defs>
+                                                <linearGradient id="bg-thrips" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#f5f5f5"/>
+                                                    <stop offset="100%" stop-color="#e0e0e0"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🐛 Bunch/Flower Thrips</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Silvery streaks on emerging bunch bracts turning into thick brown corky rusty scales on finger skins as hands open.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Bud injection or targeted spray around shoot with <strong>Spinosad 45% SC at 0.3 ml per Liter</strong> or <strong>Fipronil 5% SC at 1.5 ml per Liter</strong>.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Spray complete micronutrient mixture (Fe, Mn, Zn, B, Cu) to support metabolic strength in the flower bract vessels.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    // Commercial Fertilizer formulations:
-    // Urea contains 46% N -> Urea (kg) = nPure / 0.46
-    // Single Super Phosphate (SSP) contains 16% P2O5 -> SSP (kg) = pPure / 0.16
-    // Muriate of Potash (MOP) contains 60% K2O -> MOP (kg) = kPure / 0.60
-    const ureaKg = nPure / 0.46;
-    const sspKg = pPure / 0.16;
-    const mopKg = kPure / 0.60;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-cmv)"/>
+                                            <path d="M15 50 C30 20, 70 20, 85 50 C70 80, 30 80, 15 50 Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+                                            <path d="M15 50 L85 50" stroke="#81c784" stroke-width="2"/>
+                                            <path d="M28 35 L33 42 L25 45 Z" fill="#c8e6c9" opacity="0.9"/>
+                                            <path d="M36 28 L42 35 L35 38 Z" fill="#c8e6c9" opacity="0.9"/>
+                                            <path d="M50 25 L55 33 L47 35 Z" fill="#c8e6c9" opacity="0.9"/>
+                                            <path d="M32 60 L38 52 L42 62 Z" fill="#c8e6c9" opacity="0.9"/>
+                                            <path d="M48 65 L52 56 L58 64 Z" fill="#c8e6c9" opacity="0.9"/>
+                                            <path d="M62 60 L68 52 L72 62 Z" fill="#c8e6c9" opacity="0.9"/>
+                                            <path d="M62 35 L68 28 L72 38 Z" fill="#c8e6c9" opacity="0.9"/>
+                                            <defs>
+                                                <linearGradient id="bg-cmv" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#e8f5e9"/>
+                                                    <stop offset="100%" stop-color="#c8e6c9"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Cucumber Mosaic Virus (CMV / Infectious Chlorosis)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Intermittent yellow chlorotic bands and mosaic mottling on leaves. Emerging leaf heart rot collapses the inner growing bud.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>No direct chemical viral cure. Treat aphid vectors with foliar sprays of <strong>Dimethoate 30% EC at 1.5 ml per Liter</strong> of water.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Maintain weed-free boundaries. Clear alternate hosts (cucurbits, weeds). Spray foliage with zinc and iron micro-nutrients to build crop immunity.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    // DOM Elements
-    const valNpk = document.getElementById('val-fert-npk');
-    const valN = document.getElementById('val-fert-n');
-    const valP = document.getElementById('val-fert-p');
-    const valK = document.getElementById('val-fert-k');
-    const barN = document.getElementById('bar-fert-n');
-    const barP = document.getElementById('bar-fert-p');
-    const barK = document.getElementById('bar-fert-k');
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-moko)"/>
+                                            <circle cx="50" cy="50" r="32" fill="#fff9c4" stroke="#fbc02d" stroke-width="2.5"/>
+                                            <circle cx="50" cy="50" r="22" stroke="#5d4037" stroke-width="4" stroke-dasharray="6 8" fill="none"/>
+                                            <circle cx="50" cy="50" r="22" stroke="#212121" stroke-width="2" stroke-dasharray="2 12" fill="none"/>
+                                            <circle cx="42" cy="40" r="3" fill="#ffb300"/>
+                                            <circle cx="40" cy="43" r="1.5" fill="#ffb300"/>
+                                            <defs>
+                                                <linearGradient id="bg-moko" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#fffde7"/>
+                                                    <stop offset="100%" stop-color="#fff59d"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">CRITICAL ALERT</span>
+                                            <h4>🍂 Bacterial Moko Disease (Ralstonia solanacearum)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Rapid wilting and yellowing of the youngest leaves first. Inside pseudostem shows blackened vascular ring tissue, and bunch fingers rot internally.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>No chemical cure. Disinfect pruning tools with <strong>20% formaldehyde</strong> after every cut to prevent insect-vector bacterial transmission.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Isolate and destroy infected plants. Encircle the block with bleaching powder. Elevate potassium feedings to strengthen vascular cell walls.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-    const valUrea = document.getElementById('val-fert-urea');
-    const bagsUrea = document.getElementById('val-bags-urea');
-    const valSsp = document.getElementById('val-fert-ssp');
-    const bagsSsp = document.getElementById('val-bags-ssp');
-    const valMop = document.getElementById('val-fert-mop');
-    const bagsMop = document.getElementById('val-bags-mop');
+                        <!-- Fruiting Details -->
+                        <div class="detail-view" id="view-stage-3">
+                            <div class="stage-title-banner">
+                                <h3>Fruiting / Bunch Development (Finger Growth)</h3>
+                                <span class="stage-time-badge">Months 10 - 11</span>
+                            </div>
+                            <div class="disease-list">
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-anthracnose)"/>
+                                            <path d="M18 32 C38 22, 65 28, 82 50 C65 65, 38 60, 18 52 C12 42, 14 35, 18 32 Z" fill="#ffeb3b" stroke="#fbc02d" stroke-width="1.5"/>
+                                            <ellipse cx="40" cy="38" rx="7" ry="4" fill="#212121"/>
+                                            <ellipse cx="40" cy="38" rx="4" ry="2.2" fill="#ff8a80"/>
+                                            <ellipse cx="58" cy="44" rx="8" ry="5.5" fill="#212121"/>
+                                            <ellipse cx="58" cy="44" rx="5" ry="3.2" fill="#ff8a80"/>
+                                            <ellipse cx="32" cy="44" rx="5" ry="3" fill="#212121"/>
+                                            <ellipse cx="32" cy="44" rx="2.5" ry="1.5" fill="#ff8a80"/>
+                                            <defs>
+                                                <linearGradient id="bg-anthracnose" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#fffde7"/>
+                                                    <stop offset="100%" stop-color="#fff59d"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">HIGH RISK</span>
+                                            <h4>🍂 Anthracnose Finger Decay</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Sunken black spots on green fingers, developing bright orange/pink moist spores during humid warm cycles.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Spray <strong>Carbendazim 50% WP at 1g per Liter</strong> or <strong>Chlorothalonil 75% WP at 2g per Liter</strong> directly onto hands at 15-day intervals.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Foliar spray <strong>Calcium Chloride at 10g per Liter (1%)</strong> directly onto fingers to cross-link cell walls and toughen fruit skins.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    const split1 = document.getElementById('lbl-split-1');
-    const split2 = document.getElementById('lbl-split-2');
-    const split3 = document.getElementById('lbl-split-3');
-    const split4 = document.getElementById('lbl-split-4');
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-borer)"/>
+                                            <path d="M30 15 L30 85 L70 85 L70 15 Z" fill="#a5d6a7" stroke="#66bb6a" stroke-width="3"/>
+                                            <path d="M50 15 L50 85" stroke="#81c784" stroke-width="1.5" stroke-dasharray="10 5"/>
+                                            <circle cx="45" cy="40" r="5" fill="#3e2723"/>
+                                            <circle cx="56" cy="55" r="4.5" fill="#3e2723"/>
+                                            <path d="M45 42 Q42 50 40 54 Q44 54 45 42 Z" fill="#ffb74d" opacity="0.85"/>
+                                            <path d="M56 57 Q53 66 51 70 Q55 70 56 57 Z" fill="#ffb74d" opacity="0.85"/>
+                                            <defs>
+                                                <linearGradient id="bg-borer" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#e8f5e9"/>
+                                                    <stop offset="100%" stop-color="#c8e6c9"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">CRITICAL WARNING</span>
+                                            <h4>🐛 Pseudostem Stem Borer (Odoiporus longicollis)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Pinholes along pseudo-stem secreting clear gum, extrusion of chewed brown wood fibers. Stems snap in wind.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Inject stem with <strong>Triazophos 40% EC (4 ml dissolved in 350 ml water)</strong> using stem syringe, or swab trunk with Chlorpyriphos EC at <strong>2.5 ml/L</strong>.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Distribute organic manure and high Potassium MOP feeds to encourage rapid trunk thickening and mechanical support.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    if (valNpk) valNpk.textContent = `N: ${nPure.toFixed(1)} kg | P: ${pPure.toFixed(1)} kg | K: ${kPure.toFixed(1)} kg`;
-    if (valN) valN.textContent = `${nPure.toFixed(1)} kg`;
-    if (valP) valP.textContent = `${pPure.toFixed(1)} kg`;
-    if (valK) valK.textContent = `${kPure.toFixed(1)} kg`;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-cigar)"/>
+                                            <path d="M15 35 C35 28, 60 32, 70 45 C60 52, 35 48, 15 45" stroke="#fbc02d" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                            <path d="M70 45 C66 43, 62 43, 60 45 C62 47, 66 47, 70 45 Z" fill="#757575" stroke="#424242" stroke-width="1"/>
+                                            <path d="M70 45 C68 44, 66 44, 65 45 C66 46, 68 46, 70 45 Z" fill="#eeeeee"/>
+                                            <circle cx="60" cy="44" r="1.5" fill="#424242"/>
+                                            <circle cx="63" cy="47" r="1" fill="#424242"/>
+                                            <defs>
+                                                <linearGradient id="bg-cigar" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#f5f5f5"/>
+                                                    <stop offset="100%" stop-color="#e0e0e0"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Cigar End Rot (Verticillium theobromae)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Ash-grey dry tip rot starting from fruit tip, spreading backwards. Rotting skin shrinks and puckers, resembling burnt cigar ash.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Foliar spray bunch fingers with <strong>Copper Oxychloride at 3g per Liter</strong> or <strong>Mancozeb at 2.5g per Liter</strong> as soon as pistils drop.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Manually remove dry pistil tips right after hand emergence. Protect bunches with perforated polyethylene sleeves.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    if (barN) barN.style.height = `${Math.min(100, Math.max(15, (nPure / (plantCount * 0.25)) * 100))}%`;
-    if (barP) barP.style.height = `${Math.min(100, Math.max(15, (pPure / (plantCount * 0.10)) * 100))}%`;
-    if (barK) barK.style.height = `${Math.min(100, Math.max(15, (kPure / (plantCount * 0.35)) * 100))}%`;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-freckle)"/>
+                                            <path d="M20 35 C40 25, 65 30, 80 50 C65 65, 40 60, 20 55 C15 45, 17 38, 20 35 Z" fill="#ffeb3b" stroke="#fbc02d" stroke-width="1.5"/>
+                                            <circle cx="35" cy="38" r="1" fill="#212121"/><circle cx="38" cy="39" r="0.8" fill="#212121"/><circle cx="34" cy="42" r="1.1" fill="#212121"/>
+                                            <circle cx="45" cy="35" r="1.2" fill="#212121"/><circle cx="48" cy="37" r="0.9" fill="#212121"/><circle cx="43" cy="40" r="1.1" fill="#212121"/>
+                                            <circle cx="50" cy="42" r="1" fill="#212121"/><circle cx="53" cy="45" r="1.2" fill="#212121"/><circle cx="56" cy="41" r="0.9" fill="#212121"/>
+                                            <circle cx="62" cy="46" r="1" fill="#212121"/><circle cx="65" cy="44" r="0.8" fill="#212121"/><circle cx="60" cy="50" r="1.1" fill="#212121"/>
+                                            <circle cx="40" cy="46" r="0.9" fill="#212121"/><circle cx="46" cy="48" r="1.1" fill="#212121"/><circle cx="52" cy="49" r="0.8" fill="#212121"/>
+                                            <defs>
+                                                <linearGradient id="bg-freckle" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#fffde7"/>
+                                                    <stop offset="100%" stop-color="#fff59d"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Freckle Fruit & Leaf Spot (Phyllosticta musarum)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Tiny dark brown to black sand-paper freckles covering green fruit skins and older leaves, drastically reducing market value.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Foliar spray fingers with <strong>Mancozeb 75% WP at 2.5g/L</strong> or spray systemic <strong>Hexaconazole 5% EC at 1.5 ml/L</strong>.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Remove highly infested dry leaves to destroy ground inoculants. Maintain balanced nitrogen inputs to reduce skin thickness sensitivities.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-    if (valUrea) valUrea.textContent = `${ureaKg.toFixed(1)} kg`;
-    if (bagsUrea) bagsUrea.textContent = `${(ureaKg / 50).toFixed(1)} Bags (50kg)`;
+                        <!-- Harvest Details -->
+                        <div class="detail-view" id="view-stage-4">
+                            <div class="stage-title-banner">
+                                <h3>Harvest & Market Maturity (Post-Harvest Phase)</h3>
+                                <span class="stage-time-badge">Month 12</span>
+                            </div>
+                            <div class="disease-list">
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-crown-rot)"/>
+                                            <!-- Banana stems branching from crown -->
+                                            <path d="M30 80 C 35 55, 20 40, 15 35" stroke="#7cb342" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                            <path d="M45 80 C 45 55, 40 40, 38 30" stroke="#7cb342" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                            <path d="M55 80 C 55 55, 60 40, 62 30" stroke="#7cb342" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                            <path d="M70 80 C 65 55, 80 40, 85 35" stroke="#7cb342" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                            
+                                            <!-- Rotting Crown Base -->
+                                            <path d="M25 80 C 35 75, 65 75, 75 80 L 70 90 C 60 92, 40 92, 30 90 Z" fill="#4e342e" stroke="#3e2723" stroke-width="2"/>
+                                            
+                                            <!-- Dark rot spreading up the pedicels -->
+                                            <path d="M28 80 C 32 65, 23 50, 19 45" stroke="#212121" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
+                                            <path d="M44 80 C 44 68, 41 52, 39 42" stroke="#212121" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
+                                            <path d="M56 80 C 56 68, 59 52, 61 42" stroke="#212121" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
+                                            <path d="M72 80 C 68 65, 77 50, 81 45" stroke="#212121" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
+                                            
+                                            <!-- Cut surface rot (black/dark brown) -->
+                                            <ellipse cx="50" cy="80" rx="25" ry="8" fill="#212121"/>
+                                            
+                                            <!-- White fuzzy mold / fungal spores -->
+                                            <circle cx="42" cy="79" r="4" fill="#ffffff" opacity="0.8"/>
+                                            <circle cx="50" cy="81" r="5" fill="#e0e0e0" opacity="0.85"/>
+                                            <circle cx="58" cy="78" r="3.5" fill="#ffffff" opacity="0.9"/>
+                                            <circle cx="35" cy="81" r="3" fill="#cfd8dc" opacity="0.7"/>
+                                            <circle cx="65" cy="80" r="3" fill="#cfd8dc" opacity="0.7"/>
+                                            
+                                            <defs>
+                                                <linearGradient id="bg-crown-rot" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#eceff1"/>
+                                                    <stop offset="100%" stop-color="#b0bec5"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge">HIGH RISK</span>
+                                            <h4>🍂 Post-Harvest Crown Rot</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Blackening and rotting of cut bunch hand crowns, spreading down fruit pedicels turning fruit black and soft during ripening.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Swab cut bunch crown surfaces immediately with <strong>Alum (Aluminum potassium sulfate) paste</strong>, or spray crowns with Carbendazim <strong>1g/L</strong>.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Cut off all soil Nitrogen applications 30 days before harvest to solidify rind thickness and prevent watery high-decay ripening.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    if (valSsp) valSsp.textContent = `${sspKg.toFixed(1)} kg`;
-    if (bagsSsp) bagsSsp.textContent = `${(sspKg / 50).toFixed(1)} Bags (50kg)`;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-finger-rot)"/>
+                                            <!-- Banana body curved from top-left to bottom-right -->
+                                            <path d="M25 25 C 45 25, 75 40, 80 75 C 65 75, 45 55, 25 25" fill="#ffeb3b" stroke="#fbc02d" stroke-width="1.5"/>
+                                            <!-- Dark decayed stem-end (top-left neck) -->
+                                            <path d="M25 25 C 20 20, 15 15, 12 12 C 10 15, 15 22, 20 25 Z" fill="#212121"/>
+                                            <!-- Black rotting necrosis spreading down from the stalk -->
+                                            <path d="M25 25 C 33 25, 38 32, 42 40 C 35 42, 28 35, 25 25 Z" fill="#3e2723" opacity="0.9"/>
+                                            <path d="M25 25 C 30 25, 33 30, 35 35 C 30 37, 26 32, 25 25 Z" fill="#212121"/>
+                                            
+                                            <!-- Watery peel splitting -->
+                                            <path d="M38 38 L 52 52" stroke="#212121" stroke-width="2.5" stroke-linecap="round"/>
+                                            <path d="M43 45 L 48 55" stroke="#000000" stroke-width="1" stroke-linecap="round"/>
+                                            
+                                            <!-- Droplet of cytoplasmic decay fluid -->
+                                            <circle cx="50" cy="58" r="3" fill="#ffe082" opacity="0.9"/>
+                                            <path d="M50 55 L 50 64" stroke="#ffe082" stroke-width="2" stroke-linecap="round"/>
+                                            <circle cx="50" cy="65" r="2" fill="#ffd54f"/>
+                                            
+                                            <defs>
+                                                <linearGradient id="bg-finger-rot" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#fff3e0"/>
+                                                    <stop offset="100%" stop-color="#ffcc80"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Lasiodiplodia Finger Rot (Stem-End Rot)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Soft, rapid watery rot spreading from the finger stalk. Peel turns black and splits, exuding watery cytoplasm.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Treat harvested bunch stalk ends with <strong>Benomyl 50% WP at 0.5g per Liter</strong> or dip crowns in chlorine-treated washing water pools.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Maintain cool dry packaging house conditions. Prevent drop bruising during transportation. Keep humidity levels at a stable, ventilated 85%.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-    if (valMop) valMop.textContent = `${mopKg.toFixed(1)} kg`;
-    if (bagsMop) bagsMop.textContent = `${(mopKg / 50).toFixed(1)} Bags (50kg)`;
+                                <div class="disease-item">
+                                    <div class="disease-illustration">
+                                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="100" height="100" rx="16" fill="url(#bg-squirter)"/>
+                                            <!-- Outer yellow peel -->
+                                            <circle cx="50" cy="50" r="35" fill="#ffeb3b" stroke="#fbc02d" stroke-width="4"/>
+                                            <!-- Healthy inner pulp -->
+                                            <circle cx="50" cy="50" r="31" fill="#fffde7"/>
+                                            
+                                            <!-- Central gelatinous dark watery rot center -->
+                                            <circle cx="50" cy="50" r="14" fill="#3e2723" opacity="0.85"/>
+                                            <circle cx="50" cy="50" r="9" fill="#212121"/>
+                                            
+                                            <!-- Radiating/squirting rot beams -->
+                                            <path d="M50 50 L 50 25 M50 50 L 50 75 M50 50 L 25 50 M50 50 L 75 50" stroke="#5d4037" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+                                            <path d="M50 50 L 32 32 M50 50 L 68 68 M50 50 L 32 68 M50 50 L 68 32" stroke="#5d4037" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                                            
+                                            <!-- Small gelatinous bubbles or droplets inside the core -->
+                                            <circle cx="47" cy="47" r="2.5" fill="#8d6e63" opacity="0.7"/>
+                                            <circle cx="53" cy="52" r="2" fill="#8d6e63" opacity="0.7"/>
+                                            <circle cx="49" cy="54" r="1.5" fill="#ffffff" opacity="0.5"/>
+                                            
+                                            <defs>
+                                                <linearGradient id="bg-squirter" x1="0" y1="0" x2="100" y2="100">
+                                                    <stop offset="0%" stop-color="#efebe9"/>
+                                                    <stop offset="100%" stop-color="#cfd8dc"/>
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                    <div class="disease-details">
+                                        <div class="disease-header">
+                                            <span class="disease-badge" style="background:rgba(255,152,0,0.1);color:#ef6c00;">MODERATE RISK</span>
+                                            <h4>🍂 Squirter Disease (Nigrospora sphaerica)</h4>
+                                        </div>
+                                        <p class="disease-symptoms"><strong>Symptom Check:</strong> Flesh inside ripening fruit turns into a dark, watery, gelatinous mass, while the outer rind looks normal and healthy.</p>
+                                        <div class="disease-treatment-row">
+                                            <div class="treatment-box pesticide">
+                                                <h5>🧪 Chemical & Pesticide Dosage</h5>
+                                                <p>Dip harvested bunches in <strong>Guazatine at 0.5g/L</strong> or spray systemic <strong>Thiabendazole (1g/L)</strong> before shipping to cool markets.</p>
+                                            </div>
+                                            <div class="treatment-box nutrient">
+                                                <h5>🌱 Fertilizer & Nutrient Care</h5>
+                                                <p>Avoid storing harvested bunches at temperatures below 12°C. Provide clean, well-ventilated corrugated packing crates.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-    // Per-plant scientific split recommendations
-    const basalSSP = Math.round((sspKg * 1000) / plantCount);
-    const splitUrea = Math.round(((ureaKg / 3) * 1000) / plantCount);
-    const splitMop = Math.round(((mopKg / 3) * 1000) / plantCount);
+                <div id="disease-scan-view" class="armor-view" style="display: none; flex-direction: column; justify-content: center; align-items: center; width: 100%; max-width: 1000px; min-height: calc(100vh - 120px); margin: 0 auto; padding-top: 0;">
+                    <style>
+                        @keyframes bounceUpload {
+                            0%, 100% { transform: translateY(0); }
+                            50% { transform: translateY(-6px); }
+                        }
+                        @keyframes pulseGlow {
+                            0% { opacity: 0.5; box-shadow: 0 0 0 0 rgba(76,175,80,0.4); }
+                            70% { opacity: 1; box-shadow: 0 0 0 10px rgba(76,175,80,0); }
+                            100% { opacity: 0.5; box-shadow: 0 0 0 0 rgba(76,175,80,0); }
+                        }
+                        
+                        /* Circular Glass Screen Viewport */
+                        .circular-viewport {
+                            width: 320px !important;
+                            height: 320px !important;
+                            border-radius: 50% !important;
+                            background: rgba(255, 255, 255, 0.14) !important;
+                            backdrop-filter: blur(25px) !important;
+                            -webkit-backdrop-filter: blur(25px) !important;
+                            border: 3.5px solid rgba(255, 255, 255, 0.5) !important;
+                            box-shadow: 
+                                0 20px 45px rgba(0, 0, 0, 0.16),
+                                inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.6),
+                                0 0 35px rgba(76, 175, 80, 0.2) !important;
+                            position: relative;
+                            overflow: hidden;
+                            cursor: pointer;
+                            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+                        .circular-viewport:hover {
+                            transform: scale(1.03);
+                            border-color: rgba(76, 175, 80, 0.65) !important;
+                            box-shadow: 
+                                0 25px 50px rgba(0, 0, 0, 0.2),
+                                inset 2px 2px 4px rgba(255, 255, 255, 0.7),
+                                0 0 45px rgba(76, 175, 80, 0.35) !important;
+                        }
 
-    if (split1) split1.textContent = `${basalSSP}g SSP + 50g MOP`;
-    if (split2) split2.textContent = `${splitUrea}g Urea + 50g MOP`;
-    if (split3) split3.textContent = `${splitUrea}g Urea + ${splitMop}g MOP`;
-    if (split4) split4.textContent = `${splitUrea}g Urea + ${splitMop}g MOP`;
-}
+                        /* Glowing Pulsing Scan Me Button */
+                        .scan-me-btn {
+                            width: 275px;
+                            padding: 15px 32px;
+                            font-size: 1.1rem;
+                            font-weight: 800;
+                            color: #111111 !important;
+                            background: linear-gradient(135deg, #fbc02d 0%, #fbc02d 100%) !important;
+                            border-radius: 40px !important;
+                            border: none !important;
+                            cursor: pointer;
+                            letter-spacing: 0.5px;
+                            box-shadow: 
+                                0 8px 22px rgba(251, 192, 45, 0.45),
+                                0 0 0 0px rgba(251, 192, 45, 0.25) !important;
+                            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 10px;
+                            text-transform: uppercase;
+                        }
+                        .scan-me-btn:hover {
+                            transform: scale(1.05) translateY(-2px);
+                            box-shadow: 
+                                0 12px 28px rgba(251, 192, 45, 0.55),
+                                0 0 0 10px rgba(251, 192, 45, 0) !important;
+                            background: linear-gradient(135deg, #fdd835 0%, #fbc02d 100%) !important;
+                        }
+                        .scan-me-btn:active {
+                            transform: scale(0.98) translateY(1px);
+                        }
 
-function setTankCapacity(cap) {
-    currentTankCapacity = cap;
-    const tanks = [12, 16, 20, 200];
-    tanks.forEach(t => {
-        const btn = document.getElementById(`btn-tank-${t}`);
-        if (btn) {
-            if (t === cap) {
-                btn.classList.add('active');
-                btn.style.setProperty('background', '#ffffff', 'important');
-                btn.style.setProperty('opacity', '1', 'important');
-                btn.style.setProperty('font-weight', '800', 'important');
-                btn.style.setProperty('color', '#000000', 'important');
-                btn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
-            } else {
-                btn.classList.remove('active');
-                btn.style.setProperty('background', 'transparent', 'important');
-                btn.style.setProperty('opacity', '0.7', 'important');
-                btn.style.setProperty('font-weight', '700', 'important');
-                btn.style.setProperty('color', '#000000', 'important');
-                btn.style.boxShadow = 'none';
-            }
-        }
-    });
-    calculatePesticide();
-}
+                        /* Animating Scanning Laser Beam inside the circle */
+                        .scan-laser {
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 4px;
+                            background: linear-gradient(90deg, transparent, #4caf50, #81c784, #4caf50, transparent);
+                            box-shadow: 0 0 15px rgba(76, 175, 80, 0.8), 0 0 8px rgba(76, 175, 80, 0.5);
+                            z-index: 5;
+                            animation: laserSweep 3s infinite linear;
+                            display: none;
+                        }
+                        @keyframes laserSweep {
+                            0% { top: 0%; }
+                            50% { top: 100%; }
+                            100% { top: 0%; }
+                        }
 
-function calculatePesticide() {
-    const cropsInp = document.getElementById('inp-pest-crops');
-    const stageSel = document.getElementById('sel-pest-stage');
+                        /* Pulsing Radar Ring Animation */
+                        .radar-ring {
+                            position: absolute;
+                            width: 90%;
+                            height: 90%;
+                            border-radius: 50%;
+                            border: 1px dashed rgba(76, 175, 80, 0.3);
+                            z-index: 3;
+                            animation: rotateRadar 15s infinite linear;
+                        }
+                        @keyframes rotateRadar {
+                            from { transform: rotate(0deg); }
+                            to { transform: rotate(360deg); }
+                        }
 
-    const diseaseKey = currentDiagnosedDiseaseKey || localStorage.getItem('microsun_scanned_disease_key') || 'sigatoka';
-    const cropsCount = parseFloat(cropsInp ? cropsInp.value : 500) || 1;
-    const stage = stageSel ? stageSel.value : 'vegetative';
+                        /* Pulse Glow for idle icon */
+                        .idle-pulse {
+                            animation: idlePulse 2s infinite alternate ease-in-out;
+                        }
+                        @keyframes idlePulse {
+                            from { transform: scale(1); opacity: 0.85; filter: drop-shadow(0 0 5px rgba(76, 175, 80, 0.2)); }
+                            to { transform: scale(1.06); opacity: 1; filter: drop-shadow(0 0 15px rgba(76, 175, 80, 0.6)); }
+                        }
+                        .progress-pct, .progress-status, .progress-info-row * {
+                            font-family: 'Outfit', sans-serif !important;
+                        }
+                        
+                        /* Diagnostics Report Typography Enforcer */
+                        #scan-report, #scan-report * {
+                            
+                            color: #000000 !important;
+                        }
+                    </style>
 
-    const product = PESTICIDE_SPRAY_DB[diseaseKey] || PESTICIDE_SPRAY_DB.sigatoka;
+                    <!-- Standalone Header Centered & Styled inside its own Premium Pill Glass Box -->
+                    <div class="scanner-header" style="display: flex; justify-content: center; align-items: center; margin: 0.5rem auto 1.2rem auto; position: relative; z-index: 2; width: auto; max-width: fit-content; background: rgba(255, 255, 255, 0.25) !important; backdrop-filter: blur(30px) !important; -webkit-backdrop-filter: blur(30px) !important; border: 2px solid rgba(255, 255, 255, 0.5) !important; border-radius: 40px !important; padding: 0.75rem 2.4rem !important; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), inset 1px 1px 2px rgba(255, 255, 255, 0.5) !important;">
+                        <h2 class="notranslate" translate="no" style="font-size: 1.75rem; font-weight: 800; color: #000000 !important; text-align: center; margin: 0; letter-spacing: 0.5px; text-transform: uppercase;" data-i18n="scanTitle">BANANA ARMOR AI Pathogen Scanner</h2>
+                    </div>
 
-    // Update Target Disease display card label (Option A: Auto-filled from Scanner)
-    const targetLabel = document.getElementById('lbl-target-disease-name');
-    if (targetLabel) {
-        targetLabel.textContent = `${product.diseaseName} (${product.name})`;
-    }
+                    <!-- Scanner Interactive Deck -->
+                    <div class="scanner-deck" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 0; position: relative; z-index: 2; width: 100%;">
+                        
+                        <!-- Circular Glass Viewport -->
+                        <div class="circular-viewport" id="circle-viewport">
+                            <!-- Image Preview Background Container -->
+                            <div id="circle-preview" style="position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; border-radius: 50%; display: none; z-index: 2;"></div>
+                            
+                            <!-- Laser Scanning Line -->
+                            <div class="scan-laser" id="circle-laser"></div>
+                            
+                            <!-- Rotating Radar Ring -->
+                            <div class="radar-ring" id="circle-radar"></div>
+                            
+                            <!-- Idle State Content -->
+                            <div id="circle-idle" style="display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; width: 100%; height: 100%;">
+                                <img class="idle-pulse" src="cool_banana_transparent.png" style="width: 210px; height: 210px; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.12));" alt="Cool Banana Character">
+                            </div>
+                        </div>
 
-    let fluidPerPlant = 0.5; // Liters per plant
-    if (stage === 'seedling') fluidPerPlant = 0.2;
-    if (stage === 'flowering') fluidPerPlant = 0.6;
-    if (stage === 'fruiting') fluidPerPlant = 0.75;
+                        <!-- Hidden File Input -->
+                        <input type="file" id="leaf-image-input" accept="image/*" style="display: none;">
 
-    const totalFluid = cropsCount * fluidPerPlant;
-    const dosePerTank = (currentTankCapacity * product.dilutionRate).toFixed(1);
-    const tanksNeeded = Math.max(1, Math.ceil(totalFluid / currentTankCapacity));
-    const totalChem = totalFluid * product.dilutionRate;
+                        <!-- Glowing Pulse Scan Button -->
+                        <button class="scan-me-btn" id="scan-me-btn">
+                            ⚡ SCAN ME
+                        </button>
+                    </div>
 
-    const valDoseTank = document.getElementById('val-pest-dose-tank');
-    const lblDilution = document.getElementById('lbl-pest-dilution');
-    const valTanks = document.getElementById('val-pest-tanks');
-    const valPhi = document.getElementById('val-pest-phi');
+                    <!-- Loading/Scan Progress HUD (Flat & Borderless) -->
+                    <div class="scan-progress-hud" id="scan-progress" style="display: none; margin-top: 2rem; padding: 1.5rem 0; background: none; border: none; box-shadow: none; position: relative; z-index: 2; margin-bottom: 2rem; width: 100%;">
+                        <div class="progress-info-row" style="display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 12px; align-items: center;">
+                            <span class="progress-status" id="scan-status" style="color: #1b5e20; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                                <span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span>
+                                Analyzing leaf structures...
+                            </span>
+                            <span class="progress-pct" id="scan-pct" style="color: #111111; font-size: 1.1rem;">0%</span>
+                        </div>
+                        <div class="progress-bar-container" style="background: rgba(0,0,0,0.06); height: 14px; border-radius: 7px; overflow: hidden; position: relative; box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);">
+                            <div class="progress-bar-fill" id="scan-bar" style="background: linear-gradient(90deg, #4caf50, #2e7d32); height: 100%; width: 0%; transition: width 0.1s linear; border-radius: 7px; box-shadow: 0 0 10px rgba(76,175,80,0.5);"></div>
+                        </div>
+                    </div>
 
-    const valPestBuy = document.getElementById('val-pest-buy');
-    const valPestTotalFluid = document.getElementById('val-pest-total-fluid');
-    const lblPestStepDilution = document.getElementById('lbl-pest-step-dilution');
-    const lblPestStepPhi = document.getElementById('lbl-pest-step-phi');
+                    <!-- Science-Grounded Diagnostic Report Card (Stunning Translucent Frosted White Glass Board) -->
+                    <div class="diagnostics-report" id="scan-report" style="display: none; margin: 3.5rem auto 2rem auto; animation: tabFadeIn 0.5s ease-out; position: relative; z-index: 2; width: 100%; max-width: 1000px; box-sizing: border-box; background: rgba(255, 255, 255, 0.22) !important; backdrop-filter: blur(30px) !important; -webkit-backdrop-filter: blur(30px) !important; border: 2px solid rgba(255, 255, 255, 0.45) !important; border-radius: 28px !important; padding: 3rem !important; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18), inset 1px 1px 2px rgba(255, 255, 255, 0.5) !important;">
+                        
+                        <!-- Bold centered black heading: DISEASE BOARD -->
+                        <h2 style=" font-size: 2.6rem; font-weight: 800; color: #000000 !important; text-align: center; margin: 0 0 2rem 0; letter-spacing: 2px; border-bottom: 2px solid rgba(0, 0, 0, 0.12) !important; padding-bottom: 1.5rem; text-transform: uppercase; width: 100%;">DISEASE BOARD</h2>
 
-    const barDose = document.getElementById('bar-pest-dose');
-    const barTanks = document.getElementById('bar-pest-tanks');
-    const barBuy = document.getElementById('bar-pest-buy');
+                        <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.8rem; flex-wrap: wrap; gap: 1rem;">
+                            <h3 id="report-class" style="font-size: 2rem; font-weight: 800; color: #000000 !important; margin: 0; letter-spacing: -0.5px;">Yellow Sigatoka Spot</h3>
+                            <span class="confidence-badge" id="report-confidence" style="background: none; border: none; color: #000000 !important; font-weight: 700; font-size: 1.25rem; box-shadow: none; padding: 0;">98.42% Confidence</span>
+                        </div>
+                        
+                        <div class="report-meta" style="font-size: 1.25rem; margin-bottom: 2rem; background: none; padding: 0; border: none; font-weight: 700; color: #000000 !important; display: flex; align-items: center; gap: 10px;">
+                            🔬 <span style="color:#000000 !important;">Pathogen Class:</span> <span id="report-pathogen" style="color: #000000 !important; font-weight: 800;">Pseudocercospora musae (Ascomycete Fungal Spores)</span>
+                        </div>
 
-    const lblName = document.getElementById('lbl-pest-name');
-    const lblType = document.getElementById('lbl-pest-type');
-    const lblSafety = document.getElementById('lbl-pest-safety');
-    const imgProduct = document.getElementById('img-pest-product');
-    const borderColor = document.getElementById('pest-border-color');
+                        <div class="symptom-check-card" style="background: none; border: none; padding: 0; margin-bottom: 2.5rem; box-shadow: none;">
+                            <h5 style="font-size: 1.3rem; font-weight: 800; margin: 0 0 1.2rem 0; color: #000000 !important; letter-spacing: -0.2px;">📋 Field Diagnosis Verification Checklist</h5>
+                            <ul id="report-symptoms" style="list-style-type: none; padding-left: 0; display: flex; flex-direction: column; gap: 12px; font-weight: 600; color: #000000 !important;">
+                                <!-- Symptoms list -->
+                            </ul>
+                        </div>
 
-    if (valDoseTank) valDoseTank.textContent = `${dosePerTank} ${product.unit}`;
-    if (lblDilution) lblDilution.textContent = `(${product.dilutionRate} ${product.unit}/L water)`;
-    if (valTanks) valTanks.textContent = `${tanksNeeded} Tanks (${currentTankCapacity}L)`;
-    if (valPhi) valPhi.textContent = `${product.phi} Days`;
+                        <div class="treatment-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem;">
+                            <div class="treatment-box pesticide" style="background: none; border-left: 5px solid #000000 !important; padding: 0 0 0 1.5rem; border-radius: 0; border-top: none; border-right: none; border-bottom: none; box-shadow: none;">
+                                <h5 style="font-size: 1.35rem; font-weight: 800; color: #000000 !important; margin: 0 0 0.8rem 0; display: flex; align-items: center; gap: 8px;">🧪 Chemical Prescription & Dosage</h5>
+                                <p id="report-chemical" style="font-size: 1.1rem; line-height: 1.6; font-weight: 600; color: #000000 !important; margin: 0;">--</p>
+                            </div>
+                            <div class="treatment-box nutrient" style="background: none; border-left: 5px solid #000000 !important; padding: 0 0 0 1.5rem; border-radius: 0; border-top: none; border-right: none; border-bottom: none; box-shadow: none;">
+                                <h5 style="font-size: 1.35rem; font-weight: 800; color: #000000 !important; margin: 0 0 0.8rem 0; display: flex; align-items: center; gap: 8px;">🌱 Organic Care & Preventive Actions</h5>
+                                <p id="report-organic" style="font-size: 1.1rem; line-height: 1.6; font-weight: 600; color: #000000 !important; margin: 0;">--</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Futuristic Treatment Redirect Button -->
+                        <div style="display: flex; justify-content: center; width: 100%;">
+                            <button onclick="goToPesticideCalculatorForDisease()" class="scan-me-btn" style="margin-top: 2.5rem; width: 100%; max-width: 450px; background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%) !important; color: #ffffff !important; box-shadow: 0 8px 25px rgba(27, 94, 32, 0.45), 0 0 0 0px rgba(27, 94, 32, 0.2) !important; text-shadow: none !important;">
+                                📊 Calculate Treatment Dosage
+                            </button>
+                        </div>
+                    </div>
 
-    if (valPestBuy) valPestBuy.textContent = `${totalChem.toFixed(1)} ${product.unit}`;
-    if (valPestTotalFluid) valPestTotalFluid.textContent = `${totalFluid.toFixed(0)} L total`;
-    if (lblPestStepDilution) lblPestStepDilution.textContent = `${product.dilutionRate} ${product.unit}/L`;
-    if (lblPestStepPhi) lblPestStepPhi.textContent = `${product.phi} Days PHI`;
+                    <!-- Separate Standalone Product Recommendation Glass Board -->
+                    <div class="product-recommendation-box" id="product-recommendation-report" style="display: none; margin: 2rem auto 2rem auto; animation: tabFadeIn 0.5s ease-out; position: relative; z-index: 2; width: 100%; max-width: 1000px; box-sizing: border-box; background: rgba(255, 255, 255, 0.22) !important; backdrop-filter: blur(30px) !important; -webkit-backdrop-filter: blur(30px) !important; border: 2px solid rgba(255, 255, 255, 0.45) !important; border-radius: 28px !important; padding: 3rem !important; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18), inset 1px 1px 2px rgba(255, 255, 255, 0.5) !important;">
+                        <h4 style=" font-size: 1.6rem; font-weight: 800; text-align: center; margin-bottom: 2.2rem; color: #000000 !important; letter-spacing: 0.5px; text-transform: uppercase; width: 100%;">📦 RECOMMENDED CROP PROTECTION & NUTRITIONAL PRODUCTS</h4>
+                        <div id="product-list-container" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; width: 100%;">
+                            <!-- Dynamically generated product cards -->
+                        </div>
+                    </div>
+                </div> <!-- end disease-scan-view -->
 
-    if (barDose) barDose.style.height = `${Math.min(100, Math.max(20, (parseFloat(dosePerTank) / 400) * 100))}%`;
-    if (barTanks) barTanks.style.height = `${Math.min(100, Math.max(20, (tanksNeeded / 30) * 100))}%`;
-    if (barBuy) barBuy.style.height = `${Math.min(100, Math.max(20, (product.phi / 21) * 100))}%`;
+                <!-- Stunning Precision Fertilizer & Pesticide Calculators View -->
+                <div id="nutrient-care-view" class="armor-view" style="display: none; width: 100%;">
+                    
+                    <!-- Standalone Header Centered & Styled inside its own Premium Pill Glass Box -->
+                    <div class="nutrient-header-standalone" style="display: flex; justify-content: center; align-items: center; margin: 0 auto 2.5rem auto; position: relative; z-index: 2; width: auto; max-width: fit-content; background: rgba(255, 255, 255, 0.22) !important; backdrop-filter: blur(30px) !important; -webkit-backdrop-filter: blur(30px) !important; border: 2px solid rgba(255, 255, 255, 0.45) !important; border-radius: 40px !important; padding: 1.2rem 4rem !important; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12), inset 1px 1px 2px rgba(255, 255, 255, 0.5) !important; text-align: center;">
+                        <h2 style=" font-size: 2.3rem; font-weight: 900; color: #000000 !important; text-align: center; margin: 0; letter-spacing: 1px; text-transform: uppercase;">PRECISION DOSAGE CONTROL DECK</h2>
+                    </div>
 
-    if (lblName) lblName.textContent = product.name;
-    if (lblType) lblType.textContent = product.type;
-    if (lblSafety) lblSafety.textContent = product.safety;
-    if (imgProduct) imgProduct.src = product.image;
-    if (borderColor) borderColor.style.background = product.borderColor;
-}
+                    <div class="card glass nutrient-card" style="display: flex !important; flex-direction: column !important; height: auto !important; min-height: unset !important; background: rgba(255, 255, 255, 0.22) !important; backdrop-filter: blur(30px) !important; -webkit-backdrop-filter: blur(30px) !important; border: 2px solid rgba(255, 255, 255, 0.45) !important; border-radius: 28px !important; padding: 2.2rem 2.8rem !important; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18), inset 1px 1px 2px rgba(255, 255, 255, 0.5) !important; color: #000000 !important; max-width: 1400px; width: 100%; margin: 0 auto; box-sizing: border-box;">
+                        
+                        <!-- Segmented View Toggle Buttons -->
+                        <div style="display: flex; background: rgba(0,0,0,0.05); padding: 6px; border-radius: 40px; border: 1.5px solid rgba(0,0,0,0.06); width: 80%; max-width: 600px; margin: 0 auto 2.5rem auto; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); box-sizing: border-box;">
+                            <button id="btn-toggle-fertilizer" onclick="switchCalcView('fertilizer')" class="calc-tab-btn active">🌱 Fertilizer Calculator</button>
+                            <button id="btn-toggle-pesticide" onclick="switchCalcView('pesticide')" class="calc-tab-btn">🧪 Pesticide Spray Calculator</button>
+                        </div>
 
-function initDosageCalculator() {
-    calculateFertilizer();
-    calculatePesticide();
+                        <!-- ==========================================
+                             1. FERTILIZER CALCULATOR VIEW
+                             ========================================== -->
+                        <div id="fertilizer-calc-view" style="display: block; width: 100%; box-sizing: border-box;">
+                            <div style="display: grid; grid-template-columns: 1fr 1.05fr; gap: 2.5rem; width: 100%; box-sizing: border-box;">
+                                
+                                <!-- Inputs Column -->
+                                <div style="display: flex; flex-direction: column; justify-content: space-between !important; height: 100% !important; min-height: 480px; box-sizing: border-box;">
+                                    <h4 style="font-size: 1.45rem; font-weight: 800; margin: 0; border-bottom: 1.5px solid rgba(0,0,0,0.08); padding-bottom: 0.8rem; text-transform: uppercase;">🔢 Calculator Inputs</h4>
+                                    
+                                    <!-- Calculation Mode Pill Selector -->
+                                    <div>
+                                        <label style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">Nutrient Mode</label>
+                                        <div style="display: flex; background: rgba(0,0,0,0.05); padding: 6px; border-radius: 30px; border: 1px solid rgba(0,0,0,0.05);">
+                                            <button id="btn-mode-plants" onclick="setFertMode('plants')" style="flex: 1; border: none; background: #ffffff !important; padding: 12px 20px; border-radius: 25px; font-weight: 800; cursor: pointer; color: #000000 !important; font-size: 1.1rem; transition: all 0.3s ease;">By Plant Count</button>
+                                            <button id="btn-mode-area" onclick="setFertMode('area')" style="flex: 1; border: none; background: transparent !important; padding: 12px 20px; border-radius: 25px; font-weight: 700; cursor: pointer; color: #000000 !important; opacity: 0.7; font-size: 1.1rem; transition: all 0.3s ease;">By Farm Area (Acres)</button>
+                                        </div>
+                                    </div>
 
-    // Bind real-time input events for Pesticide Calculator
-    const inpPestCrops = document.getElementById('inp-pest-crops');
-    const selPestStage = document.getElementById('sel-pest-stage');
+                                    <!-- Size Numeric Input -->
+                                    <div>
+                                        <label id="lbl-fert-size" style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">Number of Plants</label>
+                                        <input type="number" id="inp-fert-size" value="500" min="1" max="10000000" oninput="calculateFertilizer()" style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(0,0,0,0.15); border-radius: 14px; padding: 16px 20px; font-size: 1.25rem; font-weight: 700; color: #000000 !important;">
+                                    </div>
 
-    if (inpPestCrops) {
-        inpPestCrops.addEventListener('input', calculatePesticide);
-        inpPestCrops.addEventListener('keyup', calculatePesticide);
-        inpPestCrops.addEventListener('change', calculatePesticide);
-    }
-    if (selPestStage) {
-        selPestStage.addEventListener('change', calculatePesticide);
-        selPestStage.addEventListener('input', calculatePesticide);
-    }
+                                    <!-- Growth Stage Selector -->
+                                    <div>
+                                        <label style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">Crop Growth Phase</label>
+                                        <select id="sel-fert-stage" onchange="calculateFertilizer()" style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(0,0,0,0.15); border-radius: 14px; padding: 16px 20px; font-size: 1.2rem; font-weight: 700; color: #000000 !important; cursor: pointer;">
+                                            <option value="seedling">Seedling Stage (Establishment | Months 1-3)</option>
+                                            <option value="vegetative" selected>Vegetative Stage (Rapid Canopy | Months 4-6)</option>
+                                            <option value="flowering">Flowering / Shooting (Bunch Emergence | Months 7-9)</option>
+                                            <option value="fruiting">Fruiting Stage (Bunch Development | Months 10-11)</option>
+                                        </select>
+                                    </div>
 
-    // Bind real-time input events for Fertilizer Calculator
-    const inpFertSize = document.getElementById('inp-fert-size');
-    const selFertStage = document.getElementById('sel-fert-stage');
-    const selFertSoil = document.getElementById('sel-fert-soil');
+                                    <!-- Soil Fertility Selector -->
+                                    <div>
+                                        <label style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">Soil Testing Fertility</label>
+                                        <select id="sel-fert-soil" onchange="calculateFertilizer()" style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(0,0,0,0.15); border-radius: 14px; padding: 16px 20px; font-size: 1.2rem; font-weight: 700; color: #000000 !important; cursor: pointer;">
+                                            <option value="low">Low Fertility (+20% Dosage Supplement)</option>
+                                            <option value="medium" selected>Medium Fertility (Standard Crop Guide)</option>
+                                            <option value="high">High Fertility (-20% Dosage Discount)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Outputs Column -->
+                                <div style="display: flex; flex-direction: column; gap: 0.8rem; background: rgba(255, 255, 255, 0.18) !important; backdrop-filter: blur(25px) !important; -webkit-backdrop-filter: blur(25px) !important; padding: 1.4rem; border-radius: 20px; border: 1.5px solid rgba(255,255,255,0.45); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08), inset 1px 1px 2px rgba(255,255,255,0.5); box-sizing: border-box; min-width: 0;">
+                                    
+                                    <!-- Header -->
+                                    <div style="border-bottom: 1.5px solid rgba(0,0,0,0.06); padding-bottom: 0.6rem; margin-bottom: 0.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                        <h4 style="font-size: 1.15rem; font-weight: 900; margin: 0; color: #1b5e20 !important; letter-spacing: 0.5px; text-transform: uppercase;">📊 RECOMMENDED DOSAGE RESULTS</h4>
+                                        <span id="val-fert-npk" style="font-size: 0.82rem; font-weight: 800; background: rgba(0,0,0,0.06); color: #000000 !important; padding: 4px 12px; border-radius: 20px; display: inline-block;">N: -- kg | P: -- kg | K: -- kg</span>
+                                    </div>
 
-    if (inpFertSize) {
-        inpFertSize.addEventListener('input', calculateFertilizer);
-        inpFertSize.addEventListener('keyup', calculateFertilizer);
-        inpFertSize.addEventListener('change', calculateFertilizer);
-    }
-    if (selFertStage) {
-        selFertStage.addEventListener('change', calculateFertilizer);
-        selFertStage.addEventListener('input', calculateFertilizer);
-    }
-    if (selFertSoil) {
-        selFertSoil.addEventListener('change', calculateFertilizer);
-        selFertSoil.addEventListener('input', calculateFertilizer);
-    }
-}
+                                    <!-- Futuristic NPK Visualizer Deck -->
+                                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 0.2rem;" class="ai-metrics-row">
+                                        
+                                        <!-- Nitrogen Gauge Card -->
+                                        <div style="background: rgba(255,255,255,0.45) !important; border: 1.5px solid rgba(255,255,255,0.5) !important; border-radius: 14px !important; padding: 0.7rem 0.5rem !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; min-height: 100px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.01) !important;" class="metric-item">
+                                            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, rgba(0, 210, 255, 0.12) 0%, rgba(0, 102, 255, 0.02) 100%); transition: height 0.5s ease-out;" id="bar-fert-n"></div>
+                                            <span style="font-size: 0.72rem; font-weight: 800; color: #0066ff !important; letter-spacing: 0.5px; text-transform: uppercase; z-index: 2;">Nitrogen (N)</span>
+                                            <div style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #00d2ff, #0066ff); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; z-index: 2; margin: 4px 0; box-shadow: 0 3px 6px rgba(0, 102, 255, 0.25);">N</div>
+                                            <span id="val-fert-n" style="font-size: 1.15rem; font-weight: 900; color: #000000 !important; z-index: 2;">-- kg</span>
+                                        </div>
 
-function setupArmorEventListeners() {
-    // Banana Armor Submenu Toggle
-    const armorToggle = document.getElementById('bananaArmorToggle');
-    const armorSubmenu = document.getElementById('bananaArmorSubmenu');
-    if (armorToggle && armorSubmenu) {
-        armorToggle.addEventListener('click', () => {
-            armorToggle.classList.toggle('active');
-            armorSubmenu.classList.toggle('open');
-        });
-    }
+                                        <!-- Phosphorus Gauge Card -->
+                                        <div style="background: rgba(255,255,255,0.45) !important; border: 1.5px solid rgba(255,255,255,0.5) !important; border-radius: 14px !important; padding: 0.7rem 0.5rem !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; min-height: 100px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.01) !important;" class="metric-item">
+                                            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, rgba(224, 64, 251, 0.12) 0%, rgba(106, 27, 154, 0.02) 100%); transition: height 0.5s ease-out;" id="bar-fert-p"></div>
+                                            <span style="font-size: 0.72rem; font-weight: 800; color: #6a1b9a !important; letter-spacing: 0.5px; text-transform: uppercase; z-index: 2;">Phosphorus (P)</span>
+                                            <div style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #e040fb, #6a1b9a); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; z-index: 2; margin: 4px 0; box-shadow: 0 3px 6px rgba(106, 27, 154, 0.25);">P</div>
+                                            <span id="val-fert-p" style="font-size: 1.15rem; font-weight: 900; color: #000000 !important; z-index: 2;">-- kg</span>
+                                        </div>
 
-    // BANANA ARMOR AI Scanner Button & Viewport Bindings
-    const scanMeBtn = document.getElementById('scan-me-btn') || document.getElementById('scanBtn');
-    if (scanMeBtn) {
-        scanMeBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            openScanChoiceModal();
-        });
-    }
+                                        <!-- Potassium Gauge Card -->
+                                        <div style="background: rgba(255,255,255,0.45) !important; border: 1.5px solid rgba(255,255,255,0.5) !important; border-radius: 14px !important; padding: 0.7rem 0.5rem !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; min-height: 100px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.01) !important;" class="metric-item">
+                                            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, rgba(255, 179, 0, 0.12) 0%, rgba(255, 111, 0, 0.02) 100%); transition: height 0.5s ease-out;" id="bar-fert-k"></div>
+                                            <span style="font-size: 0.72rem; font-weight: 800; color: #ff6f00 !important; letter-spacing: 0.5px; text-transform: uppercase; z-index: 2;">Potassium (K)</span>
+                                            <div style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #ffb300, #ff6f00); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; z-index: 2; margin: 4px 0; box-shadow: 0 3px 6px rgba(255, 111, 0, 0.25);">K</div>
+                                            <span id="val-fert-k" style="font-size: 1.15rem; font-weight: 900; color: #000000 !important; z-index: 2;">-- kg</span>
+                                        </div>
 
-    const circleViewport = document.getElementById('circle-viewport') || document.getElementById('scanRing');
-    if (circleViewport) {
-        circleViewport.addEventListener('click', (e) => {
-            e.preventDefault();
-            openScanChoiceModal();
-        });
-    }
+                                    </div>
 
-    const fileInputs = ['leaf-image-input', 'cameraInput', 'galleryInput', 'camera-file-input', 'gallery-file-input'];
-    fileInputs.forEach(inputId => {
-        const inp = document.getElementById(inputId);
-        if (inp) {
-            inp.addEventListener('change', handlePathogenScanFile);
-        }
-    });
-}
+                                    <!-- Fertilizer Cards Deck -->
+                                    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                                        
+                                        <!-- Urea Card -->
+                                        <div style="display: flex; align-items: center; gap: 0.8rem; background: rgba(255,255,255,0.55); padding: 0.7rem 1rem; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.7); box-shadow: 0 3px 10px rgba(0,0,0,0.01); transition: all 0.3s ease; position: relative; overflow: hidden;" class="sample-card">
+                                            <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(180deg, #00d2ff, #0066ff);"></div>
+                                            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(0, 102, 255, 0.06); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🧪</div>
+                                            <div style="flex: 1; min-width: 0;">
+                                                <div style="display: flex; align-items: center; gap: 6px;">
+                                                    <h5 style="margin: 0; font-size: 1rem; font-weight: 800; color: #000000 !important;">Urea</h5>
+                                                    <span style="font-size: 0.65rem; font-weight: 800; background: rgba(0, 102, 255, 0.08); color: #0066ff !important; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">46% N</span>
+                                                </div>
+                                                <p style="margin: 2px 0 0 0; font-size: 0.78rem; font-weight: 600; opacity: 0.8; line-height: 1.2;">Apply around root ring base collar in split wet schedule.</p>
+                                            </div>
+                                            <div style="text-align: right; min-width: 105px;">
+                                                <span style="display: block; font-size: 1.15rem; font-weight: 900; color: #0066ff !important; letter-spacing: -0.5px;" id="val-fert-urea">-- kg</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #000000 !important; opacity: 0.75;" id="val-bags-urea">-- Bags (50kg)</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- SSP Card -->
+                                        <div style="display: flex; align-items: center; gap: 0.8rem; background: rgba(255,255,255,0.55); padding: 0.7rem 1rem; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.7); box-shadow: 0 3px 10px rgba(0,0,0,0.01); transition: all 0.3s ease; position: relative; overflow: hidden;" class="sample-card">
+                                            <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(180deg, #e040fb, #6a1b9a);"></div>
+                                            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(106, 27, 154, 0.06); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🌱</div>
+                                            <div style="flex: 1; min-width: 0;">
+                                                <div style="display: flex; align-items: center; gap: 6px;">
+                                                    <h5 style="margin: 0; font-size: 1rem; font-weight: 800; color: #000000 !important;">SSP</h5>
+                                                    <span style="font-size: 0.65rem; font-weight: 800; background: rgba(106, 27, 154, 0.08); color: #6a1b9a !important; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">16% P</span>
+                                                </div>
+                                                <p style="margin: 2px 0 0 0; font-size: 0.78rem; font-weight: 600; opacity: 0.8; line-height: 1.2;">Incorporate deep inside corm zone for active root initiation.</p>
+                                            </div>
+                                            <div style="text-align: right; min-width: 105px;">
+                                                <span style="display: block; font-size: 1.15rem; font-weight: 900; color: #6a1b9a !important; letter-spacing: -0.5px;" id="val-fert-ssp">-- kg</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #000000 !important; opacity: 0.75;" id="val-bags-ssp">-- Bags (50kg)</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- MOP Card -->
+                                        <div style="display: flex; align-items: center; gap: 0.8rem; background: rgba(255,255,255,0.55); padding: 0.7rem 1rem; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.7); box-shadow: 0 3px 10px rgba(0,0,0,0.01); transition: all 0.3s ease; position: relative; overflow: hidden;" class="sample-card">
+                                            <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(180deg, #ffb300, #ff6f00);"></div>
+                                            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 111, 0, 0.06); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🍌</div>
+                                            <div style="flex: 1; min-width: 0;">
+                                                <div style="display: flex; align-items: center; gap: 6px;">
+                                                    <h5 style="margin: 0; font-size: 1rem; font-weight: 800; color: #000000 !important;">MOP</h5>
+                                                    <span style="font-size: 0.65rem; font-weight: 800; background: rgba(255, 111, 0, 0.08); color: #ff6f00 !important; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">60% K</span>
+                                                </div>
+                                                <p style="margin: 2px 0 0 0; font-size: 0.78rem; font-weight: 600; opacity: 0.8; line-height: 1.2;">Essential Potassium feed to boost bunch shooting weight.</p>
+                                            </div>
+                                            <div style="text-align: right; min-width: 105px;">
+                                                <span style="display: block; font-size: 1.15rem; font-weight: 900; color: #ff6f00 !important; letter-spacing: -0.5px;" id="val-fert-mop">-- kg</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #000000 !important; opacity: 0.75;" id="val-bags-mop">-- Bags (50kg)</span>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Plantix Split Schedule Timeline -->
+                                    <div style="margin-top: 0.6rem; border-top: 1.5px solid rgba(0,0,0,0.06); padding-top: 0.8rem;">
+                                        <h5 style="font-size: 0.88rem; font-weight: 900; margin: 0 0 0.6rem 0; text-transform: uppercase; color: #1b5e20 !important; letter-spacing: 0.5px;">📅 Split Application Timeline (Per Plant Dosage)</h5>
+                                        
+                                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; position: relative;" class="split-timeline-grid">
+                                            
+                                            <!-- Connected Line Background for Desktop -->
+                                            <div style="position: absolute; top: 15px; left: 12.5%; right: 12.5%; height: 2px; background: rgba(46, 125, 50, 0.15); z-index: 1;" class="timeline-desktop-line"></div>
+                                            
+                                            <!-- Step 1 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #2e7d32, #1b5e20) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(46, 125, 50, 0.2);">1</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Basal Dose</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #1b5e20 !important; background: rgba(46, 125, 50, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(46, 125, 50, 0.12); white-space: nowrap;" id="lbl-split-1">--g/plant</span>
+                                            </div>
+
+                                            <!-- Step 2 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #2e7d32, #1b5e20) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(46, 125, 50, 0.2);">2</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Month 2</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #1b5e20 !important; background: rgba(46, 125, 50, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(46, 125, 50, 0.12); white-space: nowrap;" id="lbl-split-2">--g/plant</span>
+                                            </div>
+
+                                            <!-- Step 3 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #2e7d32, #1b5e20) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(46, 125, 50, 0.2);">3</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Month 4</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #1b5e20 !important; background: rgba(46, 125, 50, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(46, 125, 50, 0.12); white-space: nowrap;" id="lbl-split-3">--g/plant</span>
+                                            </div>
+
+                                            <!-- Step 4 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #2e7d32, #1b5e20) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(46, 125, 50, 0.2);">4</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Month 6</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #1b5e20 !important; background: rgba(46, 125, 50, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(46, 125, 50, 0.12); white-space: nowrap;" id="lbl-split-4">--g/plant</span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div> <!-- closes Outputs Column -->
+                            </div> <!-- closes grid container -->
+                        </div> <!-- closes fertilizer-calc-view -->
+
+                        <!-- ==========================================
+                             2. PESTICIDE SPRAY CALCULATOR VIEW
+                             ========================================== -->
+                        <div id="pesticide-calc-view" style="display: none; width: 100%; box-sizing: border-box;">
+                            <div style="display: grid; grid-template-columns: 1fr 1.05fr; gap: 2.5rem; width: 100%; box-sizing: border-box;">
+                                
+                                <!-- Inputs Column -->
+                                <div style="display: flex; flex-direction: column; justify-content: space-between !important; height: 100% !important; min-height: 480px; box-sizing: border-box;">
+                                    <h4 style="font-size: 1.45rem; font-weight: 800; margin: 0; border-bottom: 1.5px solid rgba(0,0,0,0.08); padding-bottom: 0.8rem; text-transform: uppercase;">🔢 Spray Inputs</h4>
+                                    
+                                    <!-- AI Scanned Target Disease Card (Auto-filled from Scanner - Option A) -->
+                                    <div>
+                                        <label style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">AI Scanned Target Disease</label>
+                                        <div id="target-disease-card" style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.75); border: 2px solid rgba(46, 125, 50, 0.4); border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.05);">
+                                            <div id="target-disease-icon" style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #2e7d32, #1b5e20); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 900; flex-shrink: 0; box-shadow: 0 4px 10px rgba(46, 125, 50, 0.3);">🛡️</div>
+                                            <div style="flex: 1; min-width: 0;">
+                                                <div style="display: flex; align-items: center; gap: 8px;">
+                                                    <span style="font-size: 0.72rem; font-weight: 900; color: #1b5e20 !important; text-transform: uppercase; letter-spacing: 0.5px;">AI DIAGNOSED TARGET</span>
+                                                    <span id="lbl-target-disease-badge" style="font-size: 0.65rem; font-weight: 800; background: rgba(46, 125, 50, 0.12); color: #1b5e20; padding: 2px 6px; border-radius: 6px;">AUTO-FILLED FROM SCANNER</span>
+                                                </div>
+                                                <span id="lbl-target-disease-name" style="display: block; font-size: 1.2rem; font-weight: 900; color: #000000 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">Black Sigatoka Leaf Spot (Propiconazole 25% EC)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Sprayer Water Tank Capacity Pill Selector -->
+                                    <div>
+                                        <label style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">Sprayer Water Tank Capacity</label>
+                                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: rgba(0,0,0,0.03); padding: 8px; border-radius: 18px; border: 1px solid rgba(0,0,0,0.05);">
+                                            <button id="btn-tank-12" onclick="setTankCapacity(12)" class="tank-btn">12 L</button>
+                                            <button id="btn-tank-16" onclick="setTankCapacity(16)" class="tank-btn active">16 L</button>
+                                            <button id="btn-tank-20" onclick="setTankCapacity(20)" class="tank-btn">20 L</button>
+                                            <button id="btn-tank-200" onclick="setTankCapacity(200)" class="tank-btn">200 L</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Crops count input -->
+                                    <div>
+                                        <label style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">Number of Crops to Treat</label>
+                                        <input type="number" id="inp-pest-crops" value="500" min="1" max="10000000" oninput="calculatePesticide()" style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(0,0,0,0.15); border-radius: 14px; padding: 16px 20px; font-size: 1.25rem; font-weight: 700; color: #000000 !important;">
+                                    </div>
+
+                                    <!-- Crop Growth Phase for fluid rate calculation -->
+                                    <div>
+                                        <label style="display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.8rem;">Crop Stage (Spray Coverage Factor)</label>
+                                        <select id="sel-pest-stage" onchange="calculatePesticide()" style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(0,0,0,0.15); border-radius: 14px; padding: 16px 20px; font-size: 1.2rem; font-weight: 700; color: #000000 !important; cursor: pointer;">
+                                            <option value="seedling">Seedling Stage (0.2 Liters / plant)</option>
+                                            <option value="vegetative" selected>Vegetative Stage (0.5 Liters / plant)</option>
+                                            <option value="flowering">Flowering Stage (0.6 Liters / plant)</option>
+                                            <option value="fruiting">Fruiting Stage (0.75 Liters / plant)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Outputs Column -->
+                                <div style="display: flex; flex-direction: column; gap: 0.8rem; background: rgba(255, 255, 255, 0.18) !important; backdrop-filter: blur(25px) !important; -webkit-backdrop-filter: blur(25px) !important; padding: 1.4rem; border-radius: 20px; border: 1.5px solid rgba(255,255,255,0.45); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08), inset 1px 1px 2px rgba(255,255,255,0.5); box-sizing: border-box; min-width: 0;">
+                                    
+                                    <!-- Header -->
+                                    <div style="border-bottom: 1.5px solid rgba(0,0,0,0.06); padding-bottom: 0.6rem; margin-bottom: 0.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                        <h4 style="font-size: 1.15rem; font-weight: 900; margin: 0; color: #1b5e20 !important; letter-spacing: 0.5px; text-transform: uppercase;">📊 Dilution & Sprayer Calculations</h4>
+                                    </div>
+
+                                    <!-- Futuristic Pesticide Visualizer Deck -->
+                                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 0.2rem;" class="ai-metrics-row">
+                                        
+                                        <!-- Dose Per Tank Card -->
+                                        <div style="background: rgba(255,255,255,0.45) !important; border: 1.5px solid rgba(255,255,255,0.5) !important; border-radius: 14px !important; padding: 0.7rem 0.5rem !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; min-height: 100px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.01) !important;" class="metric-item">
+                                            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, rgba(0, 203, 214, 0.12) 0%, rgba(0, 128, 128, 0.02) 100%); transition: height 0.5s ease-out;" id="bar-pest-dose"></div>
+                                            <span style="font-size: 0.72rem; font-weight: 800; color: #008080 !important; letter-spacing: 0.5px; text-transform: uppercase; z-index: 2;">Dose / Tank</span>
+                                            <div style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #00cbd6, #008080); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; z-index: 2; margin: 4px 0; box-shadow: 0 3px 6px rgba(0, 128, 128, 0.2);">D</div>
+                                            <span id="val-pest-dose-tank" style="font-size: 1.15rem; font-weight: 900; color: #000000 !important; z-index: 2;">-- ml</span>
+                                            <span id="lbl-pest-dilution" style="font-size: 0.68rem; font-weight: 700; color: #008080 !important; opacity: 0.85; z-index: 2; margin-top: -2px;">(--)</span>
+                                        </div>
+
+                                        <!-- Sprayer Tanks Card -->
+                                        <div style="background: rgba(255,255,255,0.45) !important; border: 1.5px solid rgba(255,255,255,0.5) !important; border-radius: 14px !important; padding: 0.7rem 0.5rem !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; min-height: 100px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.01) !important;" class="metric-item">
+                                            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, rgba(179, 136, 255, 0.12) 0%, rgba(98, 0, 234, 0.02) 100%); transition: height 0.5s ease-out;" id="bar-pest-tanks"></div>
+                                            <span style="font-size: 0.72rem; font-weight: 800; color: #6200ea !important; letter-spacing: 0.5px; text-transform: uppercase; z-index: 2;">Sprayer Tanks</span>
+                                            <div style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #b388ff, #6200ea); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; z-index: 2; margin: 4px 0; box-shadow: 0 3px 6px rgba(98, 0, 234, 0.2);">T</div>
+                                            <span id="val-pest-tanks" style="font-size: 1.15rem; font-weight: 900; color: #000000 !important; z-index: 2;">-- Tanks</span>
+                                        </div>
+
+                                        <!-- Safety Waiting PHI Card -->
+                                        <div style="background: rgba(255,255,255,0.45) !important; border: 1.5px solid rgba(255,255,255,0.5) !important; border-radius: 14px !important; padding: 0.7rem 0.5rem !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; min-height: 100px !important; box-shadow: 0 4px 10px rgba(0,0,0,0.01) !important;" class="metric-item">
+                                            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(180deg, rgba(211, 47, 47, 0.12) 0%, rgba(198, 40, 40, 0.02) 100%); transition: height 0.5s ease-out;" id="bar-pest-buy"></div>
+                                            <span style="font-size: 0.72rem; font-weight: 800; color: #d32f2f !important; letter-spacing: 0.5px; text-transform: uppercase; z-index: 2;">Safety PHI</span>
+                                            <div style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #ff8a80, #d32f2f); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; z-index: 2; margin: 4px 0; box-shadow: 0 3px 6px rgba(211, 47, 47, 0.2);">P</div>
+                                            <span id="val-pest-phi" style="font-size: 1.15rem; font-weight: 900; color: #d32f2f !important; z-index: 2;">-- Days</span>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Detailed Chemical Product Card -->
+                                    <div style="display: flex; align-items: center; gap: 0.8rem; background: rgba(255,255,255,0.55); padding: 0.7rem 1rem; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.7); box-shadow: 0 3px 10px rgba(0,0,0,0.01); transition: all 0.3s ease; position: relative; overflow: hidden;" class="sample-card">
+                                        <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(180deg, #00cbd6, #008080);" id="pest-border-color"></div>
+                                        <img id="img-pest-product" src="propiconazole.png" style="width: 36px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.08));" alt="Product">
+                                        <div style="flex: 1; min-width: 0; margin-left: 0.2rem;">
+                                            <div style="display: flex; align-items: center; gap: 6px;">
+                                                <h5 id="lbl-pest-name" style="margin: 0; font-size: 1rem; font-weight: 800; color: #000000 !important;">Propiconazole 25% EC</h5>
+                                                <span id="lbl-pest-type" style="font-size: 0.65rem; font-weight: 800; background: rgba(0, 102, 255, 0.08); color: #0066ff !important; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">Foliar Systemic Fungicide</span>
+                                            </div>
+                                            <p id="lbl-pest-safety" style="margin: 2px 0 0 0; font-size: 0.78rem; font-weight: 600; opacity: 0.8; line-height: 1.2;">Wear gloves. Spray undersides of leaves thoroughly.</p>
+                                        </div>
+                                        <div style="text-align: right; min-width: 105px;">
+                                            <span style="display: block; font-size: 1.15rem; font-weight: 900; color: #008080 !important; letter-spacing: -0.5px;" id="val-pest-buy">-- ml</span>
+                                            <span style="font-size: 0.78rem; font-weight: 800; color: #000000 !important; opacity: 0.75;" id="val-pest-total-fluid">-- L total</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Precision Spray Protocol Timeline -->
+                                    <div style="margin-top: 0.6rem; border-top: 1.5px solid rgba(0,0,0,0.06); padding-top: 0.8rem;">
+                                        <h5 style="font-size: 0.88rem; font-weight: 900; margin: 0 0 0.6rem 0; text-transform: uppercase; color: #0066ff !important; letter-spacing: 0.5px;">📅 Precision Spray Protocol Timeline</h5>
+                                        
+                                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; position: relative;" class="split-timeline-grid">
+                                            
+                                            <!-- Connected Line Background for Desktop -->
+                                            <div style="position: absolute; top: 15px; left: 12.5%; right: 12.5%; height: 2px; background: rgba(0, 102, 255, 0.15); z-index: 1;" class="timeline-desktop-line"></div>
+                                            
+                                            <!-- Step 1 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #00cbd6, #008080) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(0, 128, 128, 0.2);">1</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Weather Check</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #008080 !important; background: rgba(0, 128, 128, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(0, 128, 128, 0.12); white-space: nowrap;">Wind &lt; 10km/h</span>
+                                            </div>
+
+                                            <!-- Step 2 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #00cbd6, #008080) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(0, 128, 128, 0.2);">2</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Dilution Mix</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #008080 !important; background: rgba(0, 128, 128, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(0, 128, 128, 0.12); white-space: nowrap;" id="lbl-pest-step-dilution">-- ml/L</span>
+                                            </div>
+
+                                            <!-- Step 3 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #00cbd6, #008080) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(0, 128, 128, 0.2);">3</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Spray Method</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #008080 !important; background: rgba(0, 128, 128, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(0, 128, 128, 0.12); white-space: nowrap;">Leaf Underside</span>
+                                            </div>
+
+                                            <!-- Step 4 -->
+                                            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; background: rgba(255,255,255,0.45); border: 1.5px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 0.5rem 0.3rem; box-shadow: 0 2px 6px rgba(0,0,0,0.01); transition: all 0.3s ease;" class="step-card">
+                                                <div style="width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #00cbd6, #008080) !important; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; margin-bottom: 4px; box-shadow: 0 1px 4px rgba(0, 128, 128, 0.2);">4</div>
+                                                <span style="font-size: 0.75rem; font-weight: 800; color: #111111 !important; display: block; margin-bottom: 2px;">Harvest Safety</span>
+                                                <span style="font-size: 0.78rem; font-weight: 800; color: #d32f2f !important; background: rgba(211, 47, 47, 0.06); padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(211, 47, 47, 0.12); white-space: nowrap;" id="lbl-pest-step-phi">-- Days PHI</span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div> <!-- closes Outputs Column -->
+                            </div> <!-- closes grid container -->
+                        </div> <!-- closes pesticide-calc-view -->
+                    </div>
+                </div> <!-- Closes #nutrient-care-view -->
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="translations.js"></script>
+    <script src="hub_features_translations.js"></script>
+    <script src="pest_watch_guidance.js?v=300"></script>
+    <script src="sidebar.js"></script>
+</body>
+</html>
+
+
 

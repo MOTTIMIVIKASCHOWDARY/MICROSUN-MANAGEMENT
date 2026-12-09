@@ -6,13 +6,15 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+layout.buildDirectory.set(file("C:/Users/unite/.android_builds/microsun_app"))
+
 android {
     namespace = "com.example.microsunmanagement"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.example.microsunmanagement"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
@@ -38,6 +40,10 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
@@ -84,7 +90,13 @@ dependencies {
   androidTestImplementation(libs.androidx.test.espresso.core)
 
   // Navigation
+  implementation("androidx.navigation:navigation-compose:2.8.5")
+  implementation("androidx.navigation:navigation-runtime:2.8.5")
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+  // Icons
+  implementation("androidx.compose.material:material-icons-core:1.7.5")
+  implementation("androidx.compose.material:material-icons-extended:1.7.5")
 }

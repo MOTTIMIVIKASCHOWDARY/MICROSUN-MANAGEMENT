@@ -71,6 +71,52 @@
                         <span data-i18n="noAccount">Don't have an account?</span>
                         <a href="#" id="toSignUp" data-i18n="signUpLink">Sign up now</a>
                     </p>
+
+                    <!-- Master link in the center below with the exact same font and style as sign up -->
+                    <p class="toggle-text notranslate" translate="no" style="margin-top: 0.8rem;">
+                        <a href="#" id="toMasterAdmin" style="color: #15803d; font-weight: 800; text-decoration: none; margin-left: 0; letter-spacing: 0.5px; font-size: 0.95rem;">MASTER</a>
+                    </p>
+                </form>
+
+                <!-- Master Admin Form -->
+                <form id="masterAdminForm" class="form-view">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; border-bottom: 2px solid rgba(245, 158, 11, 0.3); padding-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 1.6rem;">🛡️</span>
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.35rem; font-weight: 900; color: #b45309; letter-spacing: -0.3px;">MASTER LOG IN</h3>
+                                <div style="font-size: 0.76rem; font-weight: 800; color: #64748b;">Central Enterprise Control Hub</div>
+                            </div>
+                        </div>
+                        <span style="background: rgba(245, 158, 11, 0.2); color: #b45309; font-size: 0.76rem; font-weight: 900; padding: 4px 10px; border-radius: 8px; border: 1px solid #f59e0b;">
+                            SYSTEM CONTROL
+                        </span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="adm-email">Admin Email</label>
+                        <input type="email" id="adm-email" placeholder="Enter admin email address" required autocomplete="email">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="adm-pass">Security Key</label>
+                        <div style="position: relative;">
+                            <input type="password" id="adm-pass" placeholder="Enter master security key" required autocomplete="current-password">
+                            <button type="button" onclick="togglePassVisibility('adm-pass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 0;">👁️</button>
+                        </div>
+                    </div>
+
+                    <div id="adm-error" class="error-msg" style="display: none;"></div>
+
+                    <button type="submit" id="btnAdminLogin" class="btn primary-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 900; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4); margin-top: 0.5rem;">
+                        MASTER LOG IN
+                    </button>
+
+                    <p class="toggle-text notranslate" translate="no" style="text-align: center; margin-top: 1.2rem;">
+                        <a href="#" id="toSignInFromAdmin" style="color: #15803d; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                            ← Back to Farmer Sign In
+                        </a>
+                    </p>
                 </form>
 
                 <!-- Sign Up Form -->
@@ -121,6 +167,10 @@
                     <p class="toggle-text notranslate" translate="no">
                         <span data-i18n="hasAccount">Already have an account?</span>
                         <a href="#" id="toSignIn" data-i18n="signInLink">Sign in here</a>
+                    </p>
+
+                    <p class="toggle-text notranslate" translate="no" style="margin-top: 0.8rem;">
+                        <a href="#" id="toMasterAdminFromSignUp" style="color: #15803d; font-weight: 800; text-decoration: none; margin-left: 0; letter-spacing: 0.5px; font-size: 0.95rem;">MASTER</a>
                     </p>
                 </form>
 
@@ -196,8 +246,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
 
     <!-- Your Firebase Config & App Scripts with Cache-Busting -->
-    <script src="firebase-config.js?v=2.0"></script>
-    <script src="translations.js?v=2.0"></script>
-    <script src="script.js?v=2.0"></script>
+    <script src="firebase-config.js?v=20260831_3"></script>
+    <script src="translations.js?v=20260831_3"></script>
+    <script src="script.js?v=20260831_3"></script>
 </body>
 </html>

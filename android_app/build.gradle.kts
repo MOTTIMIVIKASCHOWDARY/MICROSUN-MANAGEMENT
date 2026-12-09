@@ -6,3 +6,5 @@ plugins {
   alias(libs.plugins.kotlin.serialization) apply false
   alias(libs.plugins.google.services) apply false
 }
+
+layout.buildDirectory.set(file("C:/Users/unite/.android_builds/microsun_root"))

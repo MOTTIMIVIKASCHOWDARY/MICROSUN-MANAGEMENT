@@ -17,6 +17,238 @@ function toggleBananaArmorSubmenu(e) {
     }
 }
 
+// Complete 36 States & UTs with Comprehensive Districts Data
+const INDIA_ALL_STATES_DISTRICTS = [
+    {
+        state: "Tamil Nadu",
+        hub: "Trichy / Koyambedu",
+        districts: ["Trichy (Tiruchirappalli)", "Coimbatore", "Madurai", "Salem", "Theni", "Tirunelveli", "Erode", "Dindigul", "Thanjavur", "Kanyakumari", "Vellore", "Chennai (Koyambedu)", "Tuticorin", "Karur", "Namakkal", "Pudukkottai", "Cuddalore", "Villupuram", "Dharmapuri", "Krishnagiri", "Tiruppur"]
+    },
+    {
+        state: "Karnataka",
+        hub: "Bengaluru / Mysuru",
+        districts: ["Mysuru", "Bengaluru Rural", "Bengaluru Urban", "Mandya", "Shivamogga", "Hassan", "Ballari", "Belagavi", "Davanagere", "Tumakuru", "Kalaburagi", "Chamarajanagar", "Chikkamagaluru", "Udupi", "Dakshina Kannada", "Kolar", "Bagalkote"]
+    },
+    {
+        state: "Andhra Pradesh",
+        hub: "Guntur / Vijayawada",
+        districts: ["Guntur", "Anantapur", "YSR Kadapa", "Kurnool", "East Godavari", "West Godavari", "Chittoor", "Tirupati", "NTR (Vijayawada)", "Krishna", "Visakhapatnam", "Vizianagaram", "Srikakulam", "Prakasam", "Nellore", "Nandyal"]
+    },
+    {
+        state: "Telangana",
+        hub: "Hyderabad Kothapet",
+        districts: ["Khammam", "Hyderabad (Kothapet)", "Rangareddy", "Warangal", "Karimnagar", "Nizamabad", "Mahabubnagar", "Nalgonda", "Medak", "Siddipet", "Bhadradri Kothagudem", "Adilabad", "Mancherial", "Jagtial"]
+    },
+    {
+        state: "Maharashtra",
+        hub: "Jalgaon / Solapur",
+        districts: ["Jalgaon", "Solapur", "Pune", "Nashik", "Kolhapur", "Ahmednagar", "Sangli", "Satara", "Nagpur", "Chhatrapati Sambhaji Nagar", "Nanded", "Amravati", "Dhule", "Nandurbar", "Mumbai (Vashi APMC)"]
+    },
+    {
+        state: "Kerala",
+        hub: "Thrissur / Palakkad",
+        districts: ["Thrissur", "Palakkad", "Wayanad", "Kozhikode", "Ernakulam (Kochi)", "Thiruvananthapuram", "Kottayam", "Kannur", "Malappuram", "Kollam", "Alappuzha", "Idukki", "Pathanamthitta", "Kasaragod"]
+    },
+    {
+        state: "Gujarat",
+        hub: "Surat / Vadodara",
+        districts: ["Surat", "Bharuch", "Vadodara", "Anand", "Navsari", "Valsad", "Narmada", "Kheda", "Ahmedabad", "Rajkot", "Bhavnagar", "Junagadh", "Jamnagar", "Mehsana"]
+    },
+    {
+        state: "Uttar Pradesh",
+        hub: "Lucknow / Varanasi",
+        districts: ["Lucknow", "Varanasi", "Gorakhpur", "Barabanki", "Kaushambi", "Ayodhya", "Prayagraj", "Kanpur", "Agra", "Bareilly", "Meerut", "Aligarh", "Basti", "Ghazipur"]
+    },
+    {
+        state: "Bihar",
+        hub: "Hajipur / Patna",
+        districts: ["Vaishali (Hajipur)", "Patna", "Samastipur", "Muzaffarpur", "Bhagalpur", "Begusarai", "Nalanda", "Purnia", "Katihar", "Gaya", "Darbhanga", "Madhubani"]
+    },
+    {
+        state: "West Bengal",
+        hub: "Kolkata Koley",
+        districts: ["Hooghly", "Nadia", "North 24 Parganas", "South 24 Parganas", "Murshidabad", "Burdwan", "Malda", "Jalpaiguri", "Siliguri", "Bankura", "Howrah", "Kolkata"]
+    },
+    {
+        state: "Madhya Pradesh",
+        hub: "Burhanpur / Indore",
+        districts: ["Burhanpur", "Khandwa", "Khargone", "Barwani", "Dhar", "Indore", "Bhopal", "Ujjain", "Jabalpur", "Gwalior", "Sagar", "Rewa"]
+    },
+    {
+        state: "Odisha",
+        hub: "Bhubaneswar / Cuttack",
+        districts: ["Cuttack", "Khordha (Bhubaneswar)", "Puri", "Ganjam", "Sambalpur", "Balasore", "Bargarh", "Rayagada", "Koraput", "Jajpur"]
+    },
+    {
+        state: "Assam",
+        hub: "Guwahati Agro Hub",
+        districts: ["Kamrup (Guwahati)", "Goalpara", "Nagaon", "Sonitpur (Tezpur)", "Silchar", "Dibrugarh", "Barpeta", "Jorhat", "Tinsukia", "Darrang"]
+    },
+    {
+        state: "Punjab",
+        hub: "Ludhiana / Jalandhar",
+        districts: ["Ludhiana", "Jalandhar", "Amritsar", "Patiala", "Bathinda", "Hoshiarpur", "Firozpur", "Sangrur", "SAS Nagar (Mohali)"]
+    },
+    {
+        state: "Haryana",
+        hub: "Karnal / Gurugram",
+        districts: ["Karnal", "Kurukshetra", "Ambala", "Sonipat", "Hisar", "Rohtak", "Gurugram", "Faridabad", "Panipat", "Yamunanagar"]
+    },
+    {
+        state: "Rajasthan",
+        hub: "Kota / Jaipur",
+        districts: ["Kota", "Baran", "Jhalawar", "Bundi", "Jaipur", "Udaipur", "Jodhpur", "Chittorgarh", "Ajmer", "Bhilwara", "Alwar"]
+    },
+    {
+        state: "Delhi NCR",
+        hub: "Azadpur APMC",
+        districts: ["Azadpur APMC Center", "North Delhi", "South Delhi", "East Delhi", "West Delhi", "New Delhi", "Ghazipur Terminal Mandi", "Okhla Mandi"]
+    },
+    {
+        state: "Chhattisgarh",
+        hub: "Raipur Hub",
+        districts: ["Raipur", "Durg", "Bilaspur", "Rajnandgaon", "Bastar", "Korba", "Raigarh", "Dhamtari"]
+    },
+    {
+        state: "Jharkhand",
+        hub: "Ranchi Hub",
+        districts: ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Hazaribagh", "Deoghar", "Giridih"]
+    },
+    {
+        state: "Uttarakhand",
+        hub: "Dehradun Hub",
+        districts: ["Dehradun", "Haridwar", "Udham Singh Nagar", "Nainital (Haldwani)", "Almora", "Pauri Garhwal"]
+    },
+    {
+        state: "Himachal Pradesh",
+        hub: "Shimla Hub",
+        districts: ["Kangra", "Mandi", "Shimla", "Solan", "Sirmaur", "Una", "Kullu"]
+    },
+    {
+        state: "Goa",
+        hub: "Panaji / Margao",
+        districts: ["North Goa (Panaji)", "South Goa (Margao)"]
+    },
+    {
+        state: "Tripura",
+        hub: "Agartala Hub",
+        districts: ["West Tripura (Agartala)", "Gomati", "South Tripura", "North Tripura"]
+    },
+    {
+        state: "Meghalaya",
+        hub: "Shillong Hub",
+        districts: ["East Khasi Hills (Shillong)", "West Garo Hills (Tura)", "Ri-Bhoi"]
+    },
+    {
+        state: "Manipur",
+        hub: "Imphal Hub",
+        districts: ["Imphal West", "Imphal East", "Bishnupur", "Thoubal", "Churachandpur"]
+    },
+    {
+        state: "Nagaland",
+        hub: "Dimapur Hub",
+        districts: ["Dimapur", "Kohima", "Mokokchung", "Wokha", "Mon"]
+    },
+    {
+        state: "Mizoram",
+        hub: "Aizawl Hub",
+        districts: ["Aizawl", "Lunglei", "Champhai", "Kolasib"]
+    },
+    {
+        state: "Arunachal Pradesh",
+        hub: "Itanagar Hub",
+        districts: ["Papum Pare (Itanagar)", "East Siang (Pasighat)", "West Kameng", "Changlang"]
+    },
+    {
+        state: "Sikkim",
+        hub: "Gangtok Hub",
+        districts: ["East Sikkim (Gangtok)", "West Sikkim", "South Sikkim", "North Sikkim"]
+    },
+    {
+        state: "Jammu & Kashmir",
+        hub: "Srinagar / Jammu",
+        districts: ["Jammu", "Srinagar", "Anantnag", "Baramulla", "Kathua", "Udhampur"]
+    },
+    {
+        state: "Ladakh",
+        hub: "Leh Hub",
+        districts: ["Leh", "Kargil"]
+    },
+    {
+        state: "Puducherry",
+        hub: "Puducherry Hub",
+        districts: ["Puducherry", "Karaikal", "Mahe", "Yanam"]
+    },
+    {
+        state: "Chandigarh",
+        hub: "Chandigarh APMC",
+        districts: ["Chandigarh City & Rural"]
+    },
+    {
+        state: "Andaman & Nicobar",
+        hub: "Port Blair Hub",
+        districts: ["South Andaman (Port Blair)", "North & Middle Andaman", "Nicobar"]
+    },
+    {
+        state: "Dadra & Nagar Haveli and Daman & Diu",
+        hub: "Daman Hub",
+        districts: ["Daman", "Diu", "Dadra & Nagar Haveli (Silvassa)"]
+    },
+    {
+        state: "Lakshadweep",
+        hub: "Kavaratti Hub",
+        districts: ["Kavaratti", "Agatti", "Andrott"]
+    }
+];
+
+function populateProfileStateOptions() {
+    const selState = document.getElementById('profState');
+    if (!selState) return;
+    selState.innerHTML = '';
+    INDIA_ALL_STATES_DISTRICTS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.state;
+        opt.textContent = `${s.state} (${s.hub})`;
+        selState.appendChild(opt);
+    });
+}
+
+function handleProfileStateChange(preselectedDistrict) {
+    const selState = document.getElementById('profState');
+    const selDistrict = document.getElementById('profDistrict');
+    if (!selState || !selDistrict) return;
+
+    const selectedStateName = selState.value;
+    const stateObj = INDIA_ALL_STATES_DISTRICTS.find(s => s.state === selectedStateName) || INDIA_ALL_STATES_DISTRICTS[0];
+
+    selDistrict.innerHTML = '';
+    
+    // Add "All Districts / Regional Hub"
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = `All ${selectedStateName} Districts`;
+    defaultOpt.textContent = `🗺️ All Districts (${stateObj.hub})`;
+    selDistrict.appendChild(defaultOpt);
+
+    stateObj.districts.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        selDistrict.appendChild(opt);
+    });
+
+    if (preselectedDistrict) {
+        for (let i = 0; i < selDistrict.options.length; i++) {
+            if (selDistrict.options[i].value.toLowerCase().includes(preselectedDistrict.toLowerCase()) ||
+                preselectedDistrict.toLowerCase().includes(selDistrict.options[i].value.toLowerCase())) {
+                selDistrict.selectedIndex = i;
+                break;
+            }
+        }
+    }
+
+    updateDigitalPassportCard();
+}
+
 // Load User Profile Data from localStorage with Smart Defaults
 function loadUserProfile() {
     let currUser = null;
@@ -29,9 +261,8 @@ function loadUserProfile() {
     const role = (currUser && currUser.role) ? currUser.role : (localStorage.getItem('microsun_user_role') || 'Farmer');
     const phone = (currUser && currUser.phone) ? currUser.phone : (localStorage.getItem('microsun_mobileNumber') || localStorage.getItem('microsun_user_phone') || '9842109876');
     const countryCode = localStorage.getItem('microsun_countryCode') || '+91';
-    const lang = localStorage.getItem('microsun_lang') || 'en';
     const state = (currUser && currUser.state) ? currUser.state : (localStorage.getItem('microsun_state') || 'Tamil Nadu');
-    const district = localStorage.getItem('microsun_district') || 'Trichy / Lalgudi';
+    const district = (currUser && currUser.district) ? currUser.district : (localStorage.getItem('microsun_district') || 'Trichy (Tiruchirappalli)');
 
     const farmSize = (currUser && currUser.farmSize) ? currUser.farmSize : (localStorage.getItem('microsun_farmSize') || '12.5');
     const cropVariety = localStorage.getItem('microsun_selected_variant') || 'Grand Naine (G9)';
@@ -46,20 +277,20 @@ function loadUserProfile() {
     const ifsc = localStorage.getItem('microsun_ifsc') || 'SBIN0004812';
     const bankName = localStorage.getItem('microsun_bank_name') || 'State Bank of India - Trichy';
 
-    const giTag = localStorage.getItem('microsun_gi_tag') || 'Sirumalai Hill GI Tag';
-    const organicCert = localStorage.getItem('microsun_organic_cert') || 'APEDA Organic Certified';
-    const fssai = localStorage.getItem('microsun_fssai') || '10020042000123';
-
     const smsAlerts = localStorage.getItem('microsun_sms_enabled') !== 'false';
+
+    // Populate all 36 States & UTs options
+    populateProfileStateOptions();
 
     // Set Form Fields
     if (document.getElementById('profFullName')) document.getElementById('profFullName').value = name;
     if (document.getElementById('profUserRole')) document.getElementById('profUserRole').value = role;
     if (document.getElementById('profCountryCode')) document.getElementById('profCountryCode').value = countryCode;
     if (document.getElementById('profMobileNumber')) document.getElementById('profMobileNumber').value = phone;
-    if (document.getElementById('profLang')) document.getElementById('profLang').value = lang;
     if (document.getElementById('profState')) document.getElementById('profState').value = state;
-    if (document.getElementById('profDistrict')) document.getElementById('profDistrict').value = district;
+    
+    // Populate and set district dynamically
+    handleProfileStateChange(district);
 
     if (document.getElementById('profFarmSize')) document.getElementById('profFarmSize').value = farmSize;
     if (document.getElementById('profCropVariety')) document.getElementById('profCropVariety').value = cropVariety;
@@ -73,14 +304,61 @@ function loadUserProfile() {
     if (document.getElementById('profIfsc')) document.getElementById('profIfsc').value = ifsc;
     if (document.getElementById('profBankName')) document.getElementById('profBankName').value = bankName;
 
-    if (document.getElementById('profGiTag')) document.getElementById('profGiTag').value = giTag;
-    if (document.getElementById('profOrganicCert')) document.getElementById('profOrganicCert').value = organicCert;
-    if (document.getElementById('profFssai')) document.getElementById('profFssai').value = fssai;
-
     if (document.getElementById('chkSmsAlerts')) document.getElementById('chkSmsAlerts').checked = smsAlerts;
 
     // Update Digital Identity Pass Live Display
     updateDigitalPassportCard();
+
+    // Load Real-time Account Activity (B2C Listings & Trade Contracts)
+    loadAccountActivity();
+
+    // Live Cloud Sync: Listen in real-time to Firestore for any profile changes
+    const syncEmail = (currUser && currUser.email) || localStorage.getItem('microsun_user_email') || localStorage.getItem('microsun_email');
+    if (typeof listenToUserProfileInFirestore === 'function' && syncEmail) {
+        listenToUserProfileInFirestore(syncEmail, (cloudUser) => {
+            if (cloudUser) {
+                if (cloudUser.name && document.getElementById('profFullName')) document.getElementById('profFullName').value = cloudUser.name;
+                if (cloudUser.role && document.getElementById('profUserRole')) document.getElementById('profUserRole').value = cloudUser.role;
+                if (cloudUser.phone && document.getElementById('profMobileNumber')) document.getElementById('profMobileNumber').value = cloudUser.phone;
+                if (cloudUser.state && document.getElementById('profState')) {
+                    document.getElementById('profState').value = cloudUser.state;
+                    handleProfileStateChange(cloudUser.district || '');
+                }
+                if (cloudUser.farmSize && document.getElementById('profFarmSize')) document.getElementById('profFarmSize').value = cloudUser.farmSize;
+                if ((cloudUser.primaryVariety || cloudUser.cropVariety) && document.getElementById('profCropVariety')) {
+                    document.getElementById('profCropVariety').value = cloudUser.primaryVariety || cloudUser.cropVariety;
+                }
+                if (cloudUser.soilType && document.getElementById('profSoilType')) document.getElementById('profSoilType').value = cloudUser.soilType;
+                if (cloudUser.upi && document.getElementById('profUpiId')) document.getElementById('profUpiId').value = cloudUser.upi;
+                if (cloudUser.bankAcc && document.getElementById('profBankAcc')) document.getElementById('profBankAcc').value = cloudUser.bankAcc;
+                if ((cloudUser.ifscCode || cloudUser.ifsc) && document.getElementById('profIfsc')) document.getElementById('profIfsc').value = cloudUser.ifscCode || cloudUser.ifsc;
+                if (cloudUser.bankName && document.getElementById('profBankName')) document.getElementById('profBankName').value = cloudUser.bankName;
+                updateDigitalPassportCard();
+            }
+        });
+    } else if (typeof fetchUserFromFirestore === 'function' && syncEmail) {
+        fetchUserFromFirestore(syncEmail).then(cloudUser => {
+            if (cloudUser) {
+                if (cloudUser.name && document.getElementById('profFullName')) document.getElementById('profFullName').value = cloudUser.name;
+                if (cloudUser.role && document.getElementById('profUserRole')) document.getElementById('profUserRole').value = cloudUser.role;
+                if (cloudUser.phone && document.getElementById('profMobileNumber')) document.getElementById('profMobileNumber').value = cloudUser.phone;
+                if (cloudUser.state && document.getElementById('profState')) {
+                    document.getElementById('profState').value = cloudUser.state;
+                    handleProfileStateChange(cloudUser.district || '');
+                }
+                if (cloudUser.farmSize && document.getElementById('profFarmSize')) document.getElementById('profFarmSize').value = cloudUser.farmSize;
+                if ((cloudUser.primaryVariety || cloudUser.cropVariety) && document.getElementById('profCropVariety')) {
+                    document.getElementById('profCropVariety').value = cloudUser.primaryVariety || cloudUser.cropVariety;
+                }
+                if (cloudUser.soilType && document.getElementById('profSoilType')) document.getElementById('profSoilType').value = cloudUser.soilType;
+                if (cloudUser.upi && document.getElementById('profUpiId')) document.getElementById('profUpiId').value = cloudUser.upi;
+                if (cloudUser.bankAcc && document.getElementById('profBankAcc')) document.getElementById('profBankAcc').value = cloudUser.bankAcc;
+                if ((cloudUser.ifscCode || cloudUser.ifsc) && document.getElementById('profIfsc')) document.getElementById('profIfsc').value = cloudUser.ifscCode || cloudUser.ifsc;
+                if (cloudUser.bankName && document.getElementById('profBankName')) document.getElementById('profBankName').value = cloudUser.bankName;
+                updateDigitalPassportCard();
+            }
+        }).catch(err => console.log("Profile cloud sync notice:", err));
+    }
 }
 
 // Setup Tab Switching Logic
@@ -203,82 +481,139 @@ function handleProfilePhotoUpload(e) {
     reader.readAsDataURL(file);
 }
 
-// Save User Profile to localStorage
-function saveUserProfile(e) {
+// Save User Profile to localStorage & Live Database
+async function saveUserProfile(e) {
     if (e) e.preventDefault();
 
-    const name = document.getElementById('profFullName').value.trim();
-    const role = document.getElementById('profUserRole').value;
-    const countryCode = document.getElementById('profCountryCode').value;
-    const phone = document.getElementById('profMobileNumber').value.trim();
-    const lang = document.getElementById('profLang').value;
-    const state = document.getElementById('profState').value;
-    const district = document.getElementById('profDistrict').value.trim();
+    const name = document.getElementById('profFullName') ? document.getElementById('profFullName').value.trim() : 'Ramesh Kumar';
+    const role = document.getElementById('profUserRole') ? document.getElementById('profUserRole').value : 'Farmer';
+    const countryCode = document.getElementById('profCountryCode') ? document.getElementById('profCountryCode').value : '+91';
+    const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value.trim() : '9842109876';
+    const state = document.getElementById('profState') ? document.getElementById('profState').value : 'Tamil Nadu';
+    const district = document.getElementById('profDistrict') ? document.getElementById('profDistrict').value : 'Trichy (Tiruchirappalli)';
 
-    const farmSize = document.getElementById('profFarmSize').value.trim();
-    const cropVariety = document.getElementById('profCropVariety').value;
-    const soilType = document.getElementById('profSoilType').value;
-    const irrigation = document.getElementById('profIrrigation').value;
-    const plantingDate = document.getElementById('profPlantingDate').value;
-    const harvestDate = document.getElementById('profHarvestDate').value;
+    const farmSize = document.getElementById('profFarmSize') ? document.getElementById('profFarmSize').value.trim() : '12.5';
+    const cropVariety = document.getElementById('profCropVariety') ? document.getElementById('profCropVariety').value : 'Grand Naine (G9)';
+    const soilType = document.getElementById('profSoilType') ? document.getElementById('profSoilType').value : 'clay_loam';
+    const irrigation = document.getElementById('profIrrigation') ? document.getElementById('profIrrigation').value : 'drip';
+    const plantingDate = document.getElementById('profPlantingDate') ? document.getElementById('profPlantingDate').value : '2025-10-15';
+    const harvestDate = document.getElementById('profHarvestDate') ? document.getElementById('profHarvestDate').value : '2026-08-01';
 
-    const upiId = document.getElementById('profUpiId').value.trim();
-    const bankAcc = document.getElementById('profBankAcc').value.trim();
-    const ifsc = document.getElementById('profIfsc').value.trim();
-    const bankName = document.getElementById('profBankName').value.trim();
+    const upiId = document.getElementById('profUpiId') ? document.getElementById('profUpiId').value.trim() : `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}@upi`;
+    const bankAcc = document.getElementById('profBankAcc') ? document.getElementById('profBankAcc').value.trim() : '918237465012';
+    const ifsc = document.getElementById('profIfsc') ? document.getElementById('profIfsc').value.trim() : 'SBIN0004812';
+    const bankName = document.getElementById('profBankName') ? document.getElementById('profBankName').value.trim() : 'State Bank of India - Trichy Main';
 
-    const giTag = document.getElementById('profGiTag').value;
-    const organicCert = document.getElementById('profOrganicCert').value;
-    const fssai = document.getElementById('profFssai').value.trim();
+    const smsAlerts = document.getElementById('chkSmsAlerts') ? document.getElementById('chkSmsAlerts').checked : true;
 
-    const smsAlerts = document.getElementById('chkSmsAlerts').checked;
+    // Retrieve active user email
+    let currUser = null;
+    try {
+        currUser = JSON.parse(localStorage.getItem('microsun_current_user') || localStorage.getItem('microsun_currentUser') || '{}');
+    } catch(e) {}
+    const cleanNameSlug = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const userEmail = (currUser && currUser.email) || localStorage.getItem('microsun_user_email') || localStorage.getItem('microsun_email') || `${cleanNameSlug || 'farmer'}@microsun.ai`;
 
-    // Save to localStorage
+    // Unique user ID for isolated multi-user database storage
+    const cleanUserPhone = phone.replace(/[^0-9]/g, '') || '9842109876';
+    const userDocId = typeof cleanDocKey === 'function' ? cleanDocKey(cleanUserPhone) : `user_${cleanUserPhone}`;
+
+    const profileData = {
+        id: userDocId,
+        userPhone: cleanUserPhone,
+        email: userEmail,
+        name: name,
+        fullName: name,
+        role: role,
+        countryCode: countryCode,
+        phone: phone,
+        mobileNumber: phone,
+        fullPhone: `${countryCode} ${phone}`,
+        state: state,
+        district: district,
+        farmSize: farmSize,
+        cropVariety: cropVariety,
+        primaryVariety: cropVariety,
+        soilType: soilType,
+        irrigation: irrigation,
+        irrigationType: irrigation,
+        plantingDate: plantingDate,
+        harvestDate: harvestDate,
+        upi: upiId,
+        upiId: upiId,
+        bankAcc: bankAcc,
+        ifsc: ifsc,
+        ifscCode: ifsc,
+        bankName: bankName,
+        smsAlerts: smsAlerts,
+        updatedAt: new Date().toISOString()
+    };
+
+    // 1. Save to Isolated Per-User Local Key
+    localStorage.setItem(`microsun_user_${userDocId}`, JSON.stringify(profileData));
+
+    // 2. Save to Users Local Database (Sync by email)
+    try {
+        let dbUsers = JSON.parse(localStorage.getItem('microsun_users_db') || '{}');
+        dbUsers[userEmail] = { ...(dbUsers[userEmail] || {}), ...profileData };
+        localStorage.setItem('microsun_users_db', JSON.stringify(dbUsers));
+    } catch(err) {}
+
+    // 3. Save to User Directory in Local Storage
+    try {
+        let allUsers = JSON.parse(localStorage.getItem('microsun_all_users') || '{}');
+        allUsers[userDocId] = profileData;
+        allUsers[userEmail] = profileData;
+        localStorage.setItem('microsun_all_users', JSON.stringify(allUsers));
+    } catch(err) {}
+
+    // 4. Save to Active Current Session Keys
+    localStorage.setItem('microsun_current_user', JSON.stringify(profileData));
+    localStorage.setItem('microsun_currentUser', JSON.stringify(profileData));
     localStorage.setItem('microsun_fullName', name);
+    localStorage.setItem('microsun_user_email', userEmail);
+    localStorage.setItem('microsun_email', userEmail);
     localStorage.setItem('microsun_user_role', role);
     localStorage.setItem('microsun_countryCode', countryCode);
     localStorage.setItem('microsun_mobileNumber', phone);
     localStorage.setItem('microsun_user_phone', phone);
-    localStorage.setItem('microsun_lang', lang);
     localStorage.setItem('microsun_state', state);
     localStorage.setItem('microsun_district', district);
-
     localStorage.setItem('microsun_farmSize', farmSize);
     localStorage.setItem('microsun_selected_variant', cropVariety);
     localStorage.setItem('microsun_soilType', soilType);
     localStorage.setItem('microsun_irrigation', irrigation);
     localStorage.setItem('microsun_planting_date', plantingDate);
     localStorage.setItem('microsun_harvest_date', harvestDate);
-
     localStorage.setItem('microsun_upi_id', upiId);
     localStorage.setItem('microsun_bank_acc', bankAcc);
     localStorage.setItem('microsun_ifsc', ifsc);
     localStorage.setItem('microsun_bank_name', bankName);
-
-    localStorage.setItem('microsun_gi_tag', giTag);
-    localStorage.setItem('microsun_organic_cert', organicCert);
-    localStorage.setItem('microsun_fssai', fssai);
-
     localStorage.setItem('microsun_sms_enabled', smsAlerts ? 'true' : 'false');
 
-    // Save to Firestore Database if connected
+    // 5. Save to Live Cloud Firebase Firestore Database (Dual sync by email and phone)
     if (typeof saveUserToFirestore === 'function') {
-        saveUserToFirestore(phone, { name, role, phone, state, district, farmSize, cropVariety, upiId, bankAcc, ifsc, bankName, giTag, organicCert, fssai });
+        if (userEmail) saveUserToFirestore(userEmail, profileData);
+        if (cleanUserPhone) saveUserToFirestore(cleanUserPhone, profileData);
     }
 
-    // Update Digital Pass
+    // 6. Update Digital Identity Passport Card live
     updateDigitalPassportCard();
 
-    // Show Confirmation Modal
+    // 6. Show Confirmation Modal
     const modal = document.getElementById('profileSavedModal');
     if (modal) {
         modal.style.display = 'flex';
+        modal.classList.add('open');
     }
 }
 
 function closeProfileModal() {
     const modal = document.getElementById('profileSavedModal');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+    }
 }
 
 function downloadAgriPass() {
@@ -291,7 +626,9 @@ function downloadAgriPass() {
     const farmSize = document.getElementById('profFarmSize') ? document.getElementById('profFarmSize').value : '12.5';
     const variety = document.getElementById('profCropVariety') ? document.getElementById('profCropVariety').value : 'Grand Naine (G9)';
     const upi = document.getElementById('profUpiId') ? document.getElementById('profUpiId').value : 'ramesh.farmer@upi';
+    const passId = document.getElementById('statValFarmerId') ? document.getElementById('statValFarmerId').textContent : 'IND-TN-98421';
 
+    // Update preview certificate modal fields
     if (document.getElementById('certName')) document.getElementById('certName').textContent = name;
     if (document.getElementById('certRole')) document.getElementById('certRole').textContent = role;
     if (document.getElementById('certMobile')) document.getElementById('certMobile').textContent = `${countryCode} ${phone}`;
@@ -300,6 +637,64 @@ function downloadAgriPass() {
     if (document.getElementById('certVariety')) document.getElementById('certVariety').textContent = variety;
     if (document.getElementById('certUpi')) document.getElementById('certUpi').textContent = upi;
 
+    // Create Downloadable Official Certificate HTML
+    const certificateHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MICROSUN Digital Agri-Pass - ${name}</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f0fdf4; margin: 0; padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .cert-card { max-width: 650px; width: 100%; background: #ffffff; border: 3px solid #16a34a; border-radius: 24px; padding: 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.12); box-sizing: border-box; }
+        .cert-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #16a34a; padding-bottom: 16px; margin-bottom: 24px; }
+        .cert-title { font-size: 22px; font-weight: 900; color: #166534; margin: 0; }
+        .cert-badge { background: #16a34a; color: #ffffff; font-size: 13px; font-weight: 900; padding: 6px 16px; border-radius: 20px; text-transform: uppercase; }
+        .cert-body { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .cert-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; font-size: 15px; }
+        .cert-label { color: #64748b; font-weight: 800; text-transform: uppercase; font-size: 13px; }
+        .cert-val { color: #0f172a; font-weight: 900; }
+        .cert-footer { border-top: 2px solid #16a34a; padding-top: 16px; text-align: center; color: #15803d; font-size: 13px; font-weight: 800; }
+    </style>
+</head>
+<body>
+    <div class="cert-card">
+        <div class="cert-header">
+            <div>
+                <h1 class="cert-title">🇮🇳 MICROSUN AI • DIGITAL AGRI-PASS</h1>
+                <div style="font-size: 13px; color: #64748b; margin-top: 4px;">Government Compliant Agricultural Producer Credential</div>
+            </div>
+            <span class="cert-badge">VERIFIED TIER-1</span>
+        </div>
+        <div class="cert-body">
+            <div class="cert-row"><span class="cert-label">Credential ID:</span><span class="cert-val">${passId}</span></div>
+            <div class="cert-row"><span class="cert-label">Producer Name:</span><span class="cert-val">${name}</span></div>
+            <div class="cert-row"><span class="cert-label">Agri Role:</span><span class="cert-val">${role}</span></div>
+            <div class="cert-row"><span class="cert-label">Mobile Contact:</span><span class="cert-val">${countryCode} ${phone}</span></div>
+            <div class="cert-row"><span class="cert-label">Location:</span><span class="cert-val">${district}, ${state}</span></div>
+            <div class="cert-row"><span class="cert-label">Plantation Land:</span><span class="cert-val">${farmSize} Acres</span></div>
+            <div class="cert-row"><span class="cert-label">Banana Cultivar:</span><span class="cert-val">${variety}</span></div>
+            <div class="cert-row"><span class="cert-label">Escrow UPI ID:</span><span class="cert-val">${upi}</span></div>
+            <div class="cert-row"><span class="cert-label">Verification Status:</span><span class="cert-val" style="color: #16a34a;">✅ ACTIVE ESCROW VERIFIED</span></div>
+        </div>
+        <div class="cert-footer">
+            🔒 Cryptographically Signed by MICROSUN Direct Trade Protection & RBI Compliant Escrow Gateway
+        </div>
+    </div>
+</body>
+</html>`;
+
+    // Trigger instant browser file download
+    const blob = new Blob([certificateHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `MICROSUN_AgriPass_${name.replace(/[^a-zA-Z0-9]/g, '_')}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    // Also display on-screen certificate modal
     const modal = document.getElementById('agriPassModal');
     if (modal) modal.style.display = 'flex';
 }
@@ -313,10 +708,277 @@ function printAgriPassPDF() {
     window.print();
 }
 
-function resetProfileDefaults() {
-    if (confirm("Are you sure you want to reset profile settings to default values?")) {
-        localStorage.clear();
-        loadUserProfile();
-        alert("Profile settings have been reset to default values.");
+// ==========================================
+// REAL-TIME LIVE ACCOUNT ACTIVITY & CONTRACTS
+// ==========================================
+
+const DEFAULT_SAMPLE_B2C_ORDERS = [
+    {
+        id: "DEAL-781923",
+        name: "Harvest Listing: Farmer Live Offer",
+        variety: "Grand Naine (G9)",
+        qty: "5.0 Tons",
+        price: 38500,
+        location: "Trichy, Tamil Nadu (Doorstep Pickup)",
+        grade: "Export Grade A+"
+    }
+];
+
+const DEFAULT_SAMPLE_CONTRACTS = [
+    {
+        contractId: "DEAL-836724",
+        counterparty: "Reliance Fresh Procurement",
+        varietyName: "Grand Naine (G9)",
+        volume: "3.0 Tons",
+        agreedPrice: "₹39,500 / Ton",
+        totalEscrow: "₹1,18,500",
+        status: "PENDING DEAL",
+        deliveryLocation: "Trichy APMC Mandi"
+    },
+    {
+        contractId: "DEAL-491028",
+        counterparty: "ITC Grand Chola Exim",
+        varietyName: "Robusta (Harichhal)",
+        volume: "8.5 Tons",
+        agreedPrice: "₹36,200 / Ton",
+        totalEscrow: "₹3,07,700",
+        status: "COMPLETED",
+        deliveryLocation: "Chennai Koyambedu Hub"
+    }
+];
+
+function getStoredB2COrders() {
+    try {
+        const raw = localStorage.getItem('microsun_b2c_user_orders');
+        if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return DEFAULT_SAMPLE_B2C_ORDERS;
+}
+
+function getStoredContracts() {
+    try {
+        const raw = localStorage.getItem('microsun_trade_contracts');
+        if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return DEFAULT_SAMPLE_CONTRACTS;
+}
+
+function saveStoredB2COrders(orders) {
+    localStorage.setItem('microsun_b2c_user_orders', JSON.stringify(orders));
+}
+
+function saveStoredContracts(contracts) {
+    localStorage.setItem('microsun_trade_contracts', JSON.stringify(contracts));
+}
+
+function loadAccountActivity() {
+    const orders = getStoredB2COrders();
+    const contracts = getStoredContracts();
+
+    const containerB2C = document.getElementById('activityB2COrdersList');
+    const containerContracts = document.getElementById('activityContractsList');
+    const badgeActive = document.getElementById('badgeActiveActivityCount');
+    const badgeB2C = document.getElementById('badgeB2COrdersCount');
+    const badgeContracts = document.getElementById('badgeContractsCount');
+
+    // Update Counts
+    const completedCount = contracts.filter(c => c.status && (c.status.includes('COMPLETED') || c.status.includes('DISBURSED') || c.status.includes('SETTLED'))).length;
+    const pendingCount = contracts.filter(c => !c.status || (!c.status.includes('COMPLETED') && !c.status.includes('CANCELLED'))).length;
+    const totalActive = orders.length + pendingCount;
+
+    if (badgeActive) badgeActive.textContent = `${totalActive} ACTIVE`;
+    if (badgeB2C) badgeB2C.textContent = `${orders.length} Live`;
+    if (badgeContracts) badgeContracts.textContent = `${completedCount} Done • ${pendingCount} Active`;
+
+    // Render B2C Listings
+    if (containerB2C) {
+        if (!orders || orders.length === 0) {
+            containerB2C.innerHTML = `
+                <div style="background: rgba(255,255,255,0.7); border: 1px dashed #cbd5e1; border-radius: 12px; padding: 14px; text-align: center; color: #64748b; font-size: 0.88rem; font-weight: 700;">
+                    No active B2C produce listings posted yet.
+                    <div style="margin-top: 6px;">
+                        <a href="b2c_selling.html" style="color: #0284c7; font-weight: 900; text-decoration: none;">🚀 Click here to publish your harvest now</a>
+                    </div>
+                </div>
+            `;
+        } else {
+            containerB2C.innerHTML = orders.map(ord => `
+                <div style="background: #ffffff; border: 1.2px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px;">
+                            <span style="font-size: 0.95rem; font-weight: 900; color: #0f172a;">${ord.name || 'Harvest Produce Listing'}</span>
+                            <span style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 6px; border: 1px solid #bae6fd;">${ord.grade || 'Export Grade A+'}</span>
+                        </div>
+                        <div style="font-size: 0.86rem; font-weight: 800; color: #15803d; margin-bottom: 2px;">
+                            🍌 ${ord.variety || ord.requiredVariety || 'Grand Naine (G9)'} • ${ord.qty || ord.minQty || '5.0 Tons'} • ₹${Number(ord.price || ord.offeredPriceTon || 38500).toLocaleString()}/Ton
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: #64748b;">
+                            📍 ${ord.location || 'Trichy, Tamil Nadu'}
+                        </div>
+                    </div>
+                    <button type="button" onclick="deleteB2CListing('${ord.id}')" title="Delete Listing" style="background: #fef2f2; border: 1.2px solid #fecaca; color: #ef4444; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; transition: background 0.2s;">
+                        🗑️
+                    </button>
+                </div>
+            `).join('');
+        }
+    }
+
+    // Render Contracts
+    if (containerContracts) {
+        if (!contracts || contracts.length === 0) {
+            containerContracts.innerHTML = `
+                <div style="background: rgba(255,255,255,0.7); border: 1px dashed #cbd5e1; border-radius: 12px; padding: 14px; text-align: center; color: #64748b; font-size: 0.88rem; font-weight: 700;">
+                    No trade contracts or inquiries yet.
+                    <div style="margin-top: 6px;">
+                        <a href="market.html" style="color: #15803d; font-weight: 900; text-decoration: none;">🤝 Click here to explore verified direct buyers</a>
+                    </div>
+                </div>
+            `;
+        } else {
+            containerContracts.innerHTML = contracts.map(tc => {
+                const isCompleted = tc.status && (tc.status.includes('COMPLETED') || tc.status.includes('DISBURSED') || tc.status.includes('SETTLED'));
+                const isCancelled = tc.status && tc.status.includes('CANCELLED');
+                const isPending = !isCompleted && !isCancelled;
+
+                let badgeHtml = '';
+                let borderStyle = 'border: 1.2px solid #e2e8f0;';
+
+                if (isCompleted) {
+                    badgeHtml = `<span style="background: #dcfce7; color: #15803d; font-size: 0.74rem; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #86efac;">✅ COMPLETED</span>`;
+                    borderStyle = 'border: 1.5px solid #86efac;';
+                } else if (isCancelled) {
+                    badgeHtml = `<span style="background: #fee2e2; color: #b91c1c; font-size: 0.74rem; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #fca5a5;">❌ CANCELLED</span>`;
+                    borderStyle = 'border: 1.2px solid #fecaca;';
+                } else {
+                    badgeHtml = `<span style="background: #fef3c7; color: #b45309; font-size: 0.74rem; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #fde68a;">⏳ PENDING DEAL</span>`;
+                    borderStyle = 'border: 1.5px solid #fde68a;';
+                }
+
+                return `
+                <div style="background: #ffffff; ${borderStyle} border-radius: 14px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                        <span style="font-size: 0.88rem; font-weight: 900; font-family: monospace; color: #0284c7; background: #f0f9ff; padding: 2px 8px; border-radius: 6px; border: 1px solid #bae6fd;">
+                            ${tc.contractId}
+                        </span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            ${badgeHtml}
+                            ${(isCompleted || isCancelled) ? `
+                                <button type="button" onclick="deleteTradeContract('${tc.contractId}')" title="Archive Contract" style="background: none; border: none; color: #94a3b8; font-size: 0.9rem; cursor: pointer; padding: 2px;">
+                                    🗑️
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div style="font-size: 0.95rem; font-weight: 900; color: #0f172a; margin-bottom: 3px;">
+                        🏢 Trader: <span style="color: #047857;">${tc.counterparty}</span>
+                    </div>
+
+                    <div style="font-size: 0.86rem; font-weight: 800; color: #334155; margin-bottom: 2px;">
+                        🍌 ${tc.varietyName} • ${tc.volume} • ${tc.agreedPrice}
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; margin-top: 4px;">
+                        <span style="font-weight: 900; color: #15803d; background: #f0fdf4; padding: 2px 8px; border-radius: 6px; border: 1px solid #bbf7d0;">
+                            💵 Escrow Value: ${tc.totalEscrow}
+                        </span>
+                        <span style="font-weight: 700; color: #64748b; font-size: 0.78rem;">
+                            📍 ${tc.deliveryLocation || 'Regional Mandi'}
+                        </span>
+                    </div>
+
+                    ${isPending ? `
+                        <div style="margin-top: 10px; background: #fffbeb; border: 1.2px solid #fde68a; border-radius: 10px; padding: 10px;">
+                            <div style="font-size: 0.82rem; font-weight: 900; color: #92400e; margin-bottom: 6px;">
+                                ❓ Finalized this deal with ${tc.counterparty}?
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button type="button" onclick="confirmUserDeal('${tc.contractId}', true)" style="flex: 1; background: linear-gradient(135deg, #16a34a, #15803d); color: white; border: none; border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; font-weight: 900; cursor: pointer; box-shadow: 0 2px 6px rgba(22,163,74,0.3);">
+                                    ✅ YES, COMPLETED
+                                </button>
+                                <button type="button" onclick="confirmUserDeal('${tc.contractId}', false)" style="flex: 1; background: #ffffff; color: #dc2626; border: 1.2px solid #ef4444; border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; font-weight: 900; cursor: pointer;">
+                                    ❌ CANCEL
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+                `;
+            }).join('');
+        }
     }
 }
+
+function deleteB2CListing(orderId) {
+    let orders = getStoredB2COrders();
+    orders = orders.filter(o => o.id !== orderId);
+    saveStoredB2COrders(orders);
+    loadAccountActivity();
+    showToastNotification('Produce listing removed from active market.');
+}
+
+function deleteTradeContract(contractId) {
+    let contracts = getStoredContracts();
+    contracts = contracts.filter(c => c.contractId !== contractId);
+    saveStoredContracts(contracts);
+    loadAccountActivity();
+    showToastNotification('Trade contract archived from activity list.');
+}
+
+function confirmUserDeal(contractId, isCompleted) {
+    let contracts = getStoredContracts();
+    const contract = contracts.find(c => c.contractId === contractId);
+    if (!contract) return;
+
+    if (isCompleted) {
+        contract.status = "COMPLETED";
+        saveStoredContracts(contracts);
+        loadAccountActivity();
+        showToastNotification(`🎉 Deal ${contractId} with ${contract.counterparty} marked as COMPLETED!`);
+    } else {
+        contract.status = "CANCELLED";
+        saveStoredContracts(contracts);
+        loadAccountActivity();
+        showToastNotification(`❌ Deal ${contractId} cancelled.`);
+    }
+}
+
+function showToastNotification(msg) {
+    let toast = document.getElementById('accountActivityToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'accountActivityToast';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '24px';
+        toast.style.right = '24px';
+        toast.style.background = '#15803d';
+        toast.style.color = '#ffffff';
+        toast.style.padding = '12px 20px';
+        toast.style.borderRadius = '12px';
+        toast.style.fontWeight = '800';
+        toast.style.fontSize = '0.92rem';
+        toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.25)';
+        toast.style.zIndex = '999999';
+        toast.style.transition = 'all 0.3s ease';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    toast.style.opacity = '1';
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => { toast.style.display = 'none'; }, 300);
+    }, 3000);
+}
+
+// Global window mappings
+window.loadAccountActivity = loadAccountActivity;
+window.deleteB2CListing = deleteB2CListing;
+window.deleteTradeContract = deleteTradeContract;
+window.confirmUserDeal = confirmUserDeal;
+window.downloadAgriPass = downloadAgriPass;
+window.closeAgriPassModal = closeAgriPassModal;
+window.printAgriPassPDF = printAgriPassPDF;
+window.handleProfileStateChange = handleProfileStateChange;
+

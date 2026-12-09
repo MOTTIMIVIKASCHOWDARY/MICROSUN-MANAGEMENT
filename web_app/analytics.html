@@ -45,13 +45,13 @@
                 </li>
 
                 <!-- BANANA ARMOR AI Submenu -->
-                <li class="menu-item has-submenu" id="bananaArmorToggle" onclick="window.location.href='pest_watch_guidance.html'">
+                <li class="menu-item has-submenu" id="bananaArmorToggle" onclick="toggleBananaArmorMenu(event)">
                     <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🍌</span></div>
                             <span class="menu-text notranslate" translate="no" data-i18n="menu_banana_armor">BANANA ARMOR AI</span>
                         </div>
-                        <span class="submenu-indicator" style="font-size: 0.8rem; margin-right: 12px; color: #ffffff;">▼</span>
+                        <span class="submenu-indicator" onclick="toggleBananaArmorMenu(event)" style="font-size: 0.9rem; margin-right: 12px; color: #ffffff; cursor: pointer; padding: 4px;">▼</span>
                     </div>
                 </li>
                 <ul class="submenu-list" id="bananaArmorSubmenu" style="display: none; list-style: none; padding: 4px 0 8px 65px; margin: 0;">

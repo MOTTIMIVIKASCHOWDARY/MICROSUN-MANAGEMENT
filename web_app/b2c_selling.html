@@ -452,13 +452,13 @@
                 </li>
 
                 <!-- BANANA ARMOR AI Submenu -->
-                <li class="menu-item has-submenu" id="bananaArmorToggle" onclick="window.location.href='pest_watch_guidance.html'">
+                <li class="menu-item has-submenu" id="bananaArmorToggle" onclick="toggleBananaArmorMenu(event)">
                     <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🍌</span></div>
                             <span class="menu-text notranslate" translate="no" data-i18n="menu_banana_armor">BANANA ARMOR AI</span>
                         </div>
-                        <span class="submenu-indicator" style="font-size: 0.8rem; margin-right: 12px; color: #ffffff;">▼</span>
+                        <span class="submenu-indicator" onclick="toggleBananaArmorMenu(event)" style="font-size: 0.9rem; margin-right: 12px; color: #ffffff; cursor: pointer; padding: 4px;">▼</span>
                     </div>
                 </li>
                 <ul class="submenu-list" id="bananaArmorSubmenu" style="display: none; list-style: none; padding: 4px 0 8px 65px; margin: 0;">
@@ -538,11 +538,11 @@
                     <!-- Top Full-Width Studio Card: Create Direct B2C Harvest -->
                     <div class="studio-card">
                         <div class="studio-title">
-                            <span>🚜 Create Direct B2C Harvest</span>
+                            <span id="studioCardTitle">🚜 Create Direct B2C Harvest (Farmer / Grower Direct)</span>
                         </div>
                         
                         <!-- 2 Switching Options: BUY / SELL -->
-                        <div class="mode-toggle-container" style="display: flex; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px); border: 1.8px solid rgba(255, 255, 255, 0.7); border-radius: 14px; padding: 4px; margin-bottom: 1.4rem; gap: 6px;">
+                        <div class="mode-toggle-container" style="display: flex; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(10px); border: 1.8px solid rgba(255, 255, 255, 0.8); border-radius: 14px; padding: 4px; margin-bottom: 1.4rem; gap: 6px;">
                             <button type="button" id="btnModeSell" class="mode-toggle-btn active" onclick="switchTradeMode('SELL')" style="flex: 1; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #ffffff; font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 900; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(46, 125, 50, 0.4);">
                                 🚜 SELL (Publish Harvest)
                             </button>
@@ -553,28 +553,25 @@
 
                         <form id="b2cListingForm" onsubmit="handleCreateListing(event)">
                             
-                            <!-- Row 1: Who You Are, Name, Mobile Number -->
-                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 0.2rem;">
-                                <div class="form-grp">
-                                    <label>👤 Who You Are (Select Role)</label>
-                                    <select id="selUserRole" onchange="handleRoleChange()" style="border: 2px solid #2e7d32 !important; background: rgba(232, 245, 233, 0.95) !important;" required>
-                                        <option value="Farmer">🌾 Farmer (Agricultural Producer / Grower)</option>
-                                        <option value="Hotels & Resorts Association">🏨 Hotels & Resorts Association (ITC & Taj)</option>
-                                        <option value="Chips & Snack Processors">🍟 Chips & Snack Processors</option>
-                                        <option value="Gulf & Middle East Agro Exporters">🚢 Gulf & Middle East Agro Exporters</option>
-                                        <option value="Fresh / Smart Bazaar">🏬 Fresh / Smart Bazaar (Reliance Retail)</option>
-                                        <option value="Hotel Supply Network">🍲 Hotel Supply Network (Saravana Bhavan)</option>
-                                        <option value="Verified Buyers">🛒 Verified Buyers (Bulk Trader / Wholesaler)</option>
+                            <!-- Row 1: 3 Balanced Columns (1fr 1fr 1fr) -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 0.9rem;">
+                                <!-- Role Selector Dropdown -->
+                                <div class="form-grp" style="margin-bottom: 0;">
+                                    <label id="lblRoleHeader">👤 Who You Are (Select Role)</label>
+                                    <select id="selUserRole" class="styled-select" onchange="handleRoleChange()" required>
+                                        <!-- Dynamically populated for SELL / BUY -->
                                     </select>
                                 </div>
-                                <div class="form-grp">
+                                <!-- Seller / Buyer Name -->
+                                <div class="form-grp" style="margin-bottom: 0;">
                                     <label id="lblContactName">📝 Name of Seller</label>
-                                    <input type="text" id="inpContactName" placeholder="e.g. Ramesh Kumar" value="Ramesh Kumar (Farmer)" required>
+                                    <input type="text" id="inpContactName" class="app-text-input" placeholder="e.g. Ramu" value="Ramu (Farmer)" required>
                                 </div>
-                                <div class="form-grp">
+                                <!-- Mobile Number & Country Code -->
+                                <div class="form-grp" style="margin-bottom: 0;">
                                     <label>📱 Mobile Number (Country Code)</label>
-                                    <div style="display: flex; gap: 6px;">
-                                        <select id="selCountryCode" style="width: 100px; flex-shrink: 0; background: rgba(255,255,255,0.85) !important; font-size: 0.85rem; font-weight: 800; padding: 11px 4px;">
+                                    <div style="display: flex; gap: 8px;">
+                                        <select id="selCountryCode" class="styled-select" style="width: 110px; flex-shrink: 0; padding-right: 28px;" required>
                                             <option value="+91">🇮🇳 +91</option>
                                             <option value="+971">🇦🇪 +971</option>
                                             <option value="+966">🇸🇦 +966</option>
@@ -582,100 +579,124 @@
                                             <option value="+1">🇺🇸 +1</option>
                                             <option value="+44">🇬🇧 +44</option>
                                         </select>
-                                        <input type="tel" id="inpMobileNumber" placeholder="9876543210" value="9842109876" pattern="[0-9]{10}" required>
+                                        <input type="tel" id="inpMobileNumber" class="app-text-input" placeholder="9876543210" value="9842109876" pattern="[0-9]{10}" required style="flex: 1;">
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Row 2: Variety, Quality Grade, Quantity, Direct Price -->
-                            <div style="display: grid; grid-template-columns: 1.8fr 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 0.2rem;">
-                                <!-- 🍌 Variety Selection Dropdown (100% Bulletproof Native Select) -->
-                                <div class="form-grp">
-                                    <label>🍌 Banana Crop Variety (24 Varieties)</label>
-                                    <select id="selCropVariety" style="border: 2px solid #2e7d32 !important; background: rgba(255, 255, 255, 0.95) !important; font-weight: 800 !important; color: #000000 !important;" required>
-                                        <option value="Grand Naine (G9)">🍌 Grand Naine (G9) [Export Standard]</option>
-                                        <option value="Robusta (Harichhal)">🍌 Robusta (Harichhal) [Commercial Leader]</option>
-                                        <option value="Nendran (Ethakkaya)">🍌 Nendran (Ethakkaya) [Chips Grade]</option>
-                                        <option value="Red Banana (Seevazhai)">🍌 Red Banana (Seevazhai) [Premium Superfood]</option>
-                                        <option value="Poovan (Mysore)">🍌 Poovan (Mysore) [Traditional Table]</option>
-                                        <option value="Rasthali (Silk)">🍌 Rasthali (Silk) [Sweet Aromatic]</option>
-                                        <option value="Yelakki (Yelakkibale)">🍌 Yelakki (Yelakkibale) [Mini Table]</option>
-                                        <option value="Monthan (Raw Banana)">🍌 Monthan (Raw Banana) [Cooking Grade]</option>
-                                        <option value="Karpuravalli">🍌 Karpuravalli [High Sugar]</option>
-                                        <option value="Pachanadan">🍌 Pachanadan [Drought Tolerant]</option>
-                                        <option value="Sirumalai Hill Banana">🍌 Sirumalai Hill GI Banana [GI Tag Certified]</option>
-                                        <option value="Giant Governor">🍌 Giant Governor [High Yield]</option>
-                                        <option value="Ney Poovan">🍌 Ney Poovan (Elakki Bale) [Aromatic Fragrance]</option>
-                                        <option value="Matti Banana">🍌 Matti Banana [Kanyakumari GI Tag]</option>
-                                        <option value="Champa Banana">🍌 Champa (Desi Banana) [Eastern Desi]</option>
-                                        <option value="Srimanti">🍌 Srimanti [Tissue Culture]</option>
-                                        <option value="Kanthali">🍌 Kanthali [Regional Favorite]</option>
-                                        <option value="Dwarf Cavendish">🍌 Dwarf Cavendish [Global Benchmark]</option>
-                                        <option value="Malbhog">🍌 Malbhog [Bihar GI Special]</option>
-                                        <option value="Grand Naine Class A+">🍌 Grand Naine Export Class A+ [Class A+ Export]</option>
-                                        <option value="Virupakshi">🍌 Virupakshi (Kodaikanal Hill) [Kodaikanal GI Tag]</option>
-                                        <option value="Kamalapur Red Banana">🍌 Kamalapur Red Banana [Karnataka GI Tag]</option>
-                                        <option value="Nanjanagud Rasabale">🍌 Nanjanagud Rasabale [Heritage GI Tag]</option>
-                                        <option value="Chengalikodan Nendran">🍌 Chengalikodan Nendran [Thrissur GI Tag]</option>
+                            <!-- Row 2: 4 Aligned Columns (1.25fr 1.15fr 0.75fr 0.85fr) -->
+                            <div style="display: grid; grid-template-columns: 1.25fr 1.15fr 0.75fr 0.85fr; gap: 14px; margin-bottom: 0.9rem;">
+                                <!-- 🍌 Variety Selector Dropdown -->
+                                <div class="form-grp" style="margin-bottom: 0;">
+                                    <label>🍌 Banana Crop Variety (24 Options)</label>
+                                    <select id="selCropVariety" class="styled-select" required>
+                                        <!-- Populated in JS with 24 varieties -->
                                     </select>
                                 </div>
 
-                                <div class="form-grp">
+                                <!-- Harvest Quality Grade Dropdown -->
+                                <div class="form-grp" style="margin-bottom: 0;">
                                     <label>Harvest Quality Grade</label>
-                                    <select id="selQualityGrade" required>
-                                        <option value="Grade A+ (Export Premium - Organic)">Grade A+ (Export Premium - Organic)</option>
-                                        <option value="Grade A (Supermarket Ready)">Grade A (Supermarket Ready)</option>
-                                        <option value="Grade B (Hotel / Food Processing Grade)">Grade B (Hotel / Food Processing Grade)</option>
+                                    <select id="selQualityGrade" class="styled-select" required>
+                                        <option value="Grade A+ (Export Premium - Organic)">🌟 Grade A+ (Export Premium)</option>
+                                        <option value="Grade A (Supermarket Ready)">🏬 Grade A (Supermarket Ready)</option>
+                                        <option value="Grade B (Hotel / Food Processing Grade)">🍲 Grade B (Food Processing)</option>
                                     </select>
                                 </div>
 
-                                <div class="form-grp">
+                                <!-- Quantity Input (Tons) -->
+                                <div class="form-grp" style="margin-bottom: 0;">
                                     <label id="lblQuantity">Available Qty (Tons)</label>
-                                    <input type="number" id="inpQuantityTons" min="0.5" step="0.5" value="5.0" required>
+                                    <input type="number" id="inpQuantityTons" class="app-text-input" min="0.5" step="0.5" value="5.0" required>
                                 </div>
 
-                                <div class="form-grp">
-                                    <label id="lblDirectPrice">Direct Price (₹ / Ton)</label>
-                                    <input type="number" id="inpDirectPriceTon" min="10000" step="500" value="38500" required>
+                                <!-- Direct Price (₹ / Ton) -->
+                                <div class="form-grp" style="margin-bottom: 0;">
+                                    <label id="lblDirectPrice">Direct Selling Price (₹/Ton)</label>
+                                    <input type="number" id="inpDirectPriceTon" class="app-text-input" min="10000" step="500" value="38500" required>
                                 </div>
                             </div>
 
-                            <!-- Row 3: Logistics Option, Date, Location State -->
-                            <div style="display: grid; grid-template-columns: 1.5fr 1fr 1.5fr; gap: 14px; margin-bottom: 0.2rem;">
-                                <div class="form-grp">
-                                    <label>🚚 Logistics & Pickup Option</label>
-                                    <select id="selLogisticsMode" required>
-                                        <!-- Dynamically populated in JS for BUY / SELL mode -->
+                            <!-- Row 3: 4 Identical Aligned Columns (1.25fr 1.15fr 0.75fr 0.85fr) -->
+                            <div style="display: grid; grid-template-columns: 1.25fr 1.15fr 0.75fr 0.85fr; gap: 14px; margin-bottom: 0.9rem;">
+                                <!-- Logistics Dropdown -->
+                                <div class="form-grp" style="margin-bottom: 0;">
+                                    <label>🚚 Logistics & Pickup</label>
+                                    <select id="selLogisticsMode" class="styled-select" required>
+                                        <!-- Populated in JS for BUY / SELL -->
                                     </select>
                                 </div>
-                                <div class="form-grp">
+
+                                <!-- Harvest Readiness Date -->
+                                <div class="form-grp" style="margin-bottom: 0;">
                                     <label id="lblDate">Harvest Readiness Date</label>
-                                    <input type="date" id="inpHarvestDate" required>
+                                    <input type="date" id="inpHarvestDate" class="app-text-input" required>
                                 </div>
-                                <div class="form-grp">
-                                    <label id="lblState">Farm Location State (16 States)</label>
-                                    <select id="selStateLocation" required>
-                                        <option value="Tamil Nadu">Tamil Nadu (Trichy / Koyambedu Hub)</option>
-                                        <option value="Karnataka">Karnataka (Bengaluru / Mysuru Hub)</option>
-                                        <option value="Telangana">Telangana (Hyderabad Kothapet Hub)</option>
-                                        <option value="Andhra Pradesh">Andhra Pradesh (Guntur / Vijayawada)</option>
-                                        <option value="Maharashtra">Maharashtra (Solapur / Jalgaon / Mumbai)</option>
-                                        <option value="Kerala">Kerala (Kochi / Trivandrum)</option>
-                                        <option value="Gujarat">Gujarat (Surat / Vadodara)</option>
-                                        <option value="West Bengal">West Bengal (Kolkata Koley)</option>
-                                        <option value="Uttar Pradesh">Uttar Pradesh (Lucknow / Varanasi)</option>
-                                        <option value="Bihar">Bihar (Patna / Hajipur)</option>
-                                        <option value="Madhya Pradesh">Madhya Pradesh (Indore / Burhanpur)</option>
-                                        <option value="Odisha">Odisha (Bhubaneswar / Cuttack)</option>
-                                        <option value="Assam & North East">Assam & North East (Guwahati)</option>
-                                        <option value="Punjab & Haryana">Punjab & Haryana (Ludhiana / Karnal)</option>
-                                        <option value="Rajasthan">Rajasthan (Jaipur / Kota)</option>
-                                        <option value="Delhi NCR">Delhi NCR (Azadpur Hub)</option>
+
+                                <!-- State Dropdown (All 36 States & UTs) -->
+                                <div class="form-grp" style="margin-bottom: 0;">
+                                    <label id="lblState">Farm Location State</label>
+                                    <select id="selStateLocation" class="styled-select" onchange="handleStateChange()" required>
+                                        <!-- Populated in JS with 36 States & UTs -->
+                                    </select>
+                                </div>
+
+                                <!-- District Dropdown (Filtered for State) -->
+                                <div class="form-grp" style="margin-bottom: 0;">
+                                    <label>🗺️ District / Mandal</label>
+                                    <select id="selDistrictLocation" class="styled-select" required>
+                                        <!-- Populated in JS matching selected state -->
                                     </select>
                                 </div>
                             </div>
 
-                            <button type="submit" id="btnSubmitForm" class="btn-create-list" style="margin-top: 6px; padding: 14px; font-size: 1.05rem; font-weight: 900;">🚀 Publish Batch to Verified Buyers</button>
+                            <!-- Expandable Accordion: Access More Options (Email, Escrow UPI, Photos) -->
+                            <div style="margin-bottom: 1rem;">
+                                <button type="button" id="btnToggleAdvanced" onclick="toggleAdvancedOptions()" style="width: 100%; background: rgba(255, 255, 255, 0.75); border: 1.8px dashed #2e7d32; border-radius: 12px; padding: 11px 16px; font-family: 'Outfit', sans-serif; font-size: 0.94rem; font-weight: 900; color: #1b5e20; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; transition: all 0.2s; box-shadow: 0 2px 6px rgba(46, 125, 50, 0.08);">
+                                    <span id="txtExpandIcon" style="font-size: 0.95rem; font-weight: 900;">▼</span>
+                                    <span id="txtAdvancedBtnLabel">Click to Access More Options (Email, Direct Escrow UPI, Batch Photos)</span>
+                                </button>
+                                
+                                <div id="advancedOptionsPanel" style="display: none; margin-top: 10px; background: rgba(255, 255, 255, 0.85); border: 1.5px solid #2e7d32; border-radius: 14px; padding: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+                                    <!-- Email & UPI ID Row -->
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 0.9rem;">
+                                        <div class="form-grp" style="margin-bottom: 0;">
+                                            <label id="lblUserEmail">✉️ Direct Contact Email</label>
+                                            <input type="email" id="inpUserEmail" class="app-text-input" placeholder="e.g. ramu.farmer@microsun.ai" value="ramu.farmer@microsun.ai">
+                                        </div>
+                                        <div class="form-grp" style="margin-bottom: 0;">
+                                            <label id="lblUpiId">💳 Direct UPI ID (For Instant Escrow Payout)</label>
+                                            <input type="text" id="inpUpiId" class="app-text-input" placeholder="e.g. ramu.farmer@upi" value="9842109876@upi">
+                                        </div>
+                                    </div>
+
+                                    <!-- Photo Upload Row (Only for SELL mode, hidden in BUY mode) -->
+                                    <div class="form-grp" id="photoUploadGroup" style="margin-bottom: 0;">
+                                        <label>📸 Attach Harvest Batch Photo / Farmgate Crates (Optional)</label>
+                                        <div class="photo-upload-card" onclick="document.getElementById('inpBatchPhoto').click()">
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="font-size: 1.8rem; background: #e8f5e9; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">📷</div>
+                                                <div>
+                                                    <div style="font-weight: 900; font-size: 0.92rem; color: #0f172a;">Upload Harvest Batch Photos or Crates</div>
+                                                    <div style="font-size: 0.78rem; font-weight: 700; color: #64748b;">Click to select farm photo for instant verified buyer trust</div>
+                                                </div>
+                                            </div>
+                                            <div class="upload-badge">✓ AI Inspection Badge</div>
+                                        </div>
+                                        <input type="file" id="inpBatchPhoto" accept="image/*" style="display: none;" onchange="handlePhotoSelected(event)">
+                                        <div id="photoPreviewContainer" style="display: none; align-items: center; gap: 12px; margin-top: 8px; background: rgba(255,255,255,0.9); padding: 8px 12px; border-radius: 12px; border: 1.5px solid #2e7d32;">
+                                            <img id="imgPreview" src="" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 2px solid #2e7d32;">
+                                            <div style="flex: 1;">
+                                                <div id="txtPhotoName" style="font-size: 0.88rem; font-weight: 900; color: #0f172a;">photo.jpg</div>
+                                                <div style="font-size: 0.75rem; font-weight: 800; color: #16a34a;">Photo Attached Ready for Marketplace</div>
+                                            </div>
+                                            <button type="button" onclick="removePhoto()" style="background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 900; font-size: 0.8rem; cursor: pointer;">✕ Remove</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnSubmitForm" class="btn-create-list" style="margin-top: 4px; padding: 14px; font-size: 1.05rem; font-weight: 900;">🚀 Publish Harvest to Verified Buyers</button>
                         </form>
                     </div>
 
@@ -688,7 +709,7 @@
                                 🛒 Live Verified Buyer Requirements (<span id="buyerCount">6</span> Active)
                             </div>
                             <div style="display: flex; gap: 10px; align-items: center;">
-                                <select id="selFilterCategory" onchange="filterBuyers()" style="padding: 8px 12px; border-radius: 10px; font-weight: 800; border: 1.5px solid rgba(255,255,255,0.8);">
+                                <select id="selFilterCategory" onchange="window.filterBuyers()" style="padding: 8px 12px; border-radius: 10px; font-weight: 800; border: 1.5px solid rgba(255,255,255,0.8);">
                                     <option value="ALL">All Verified Buyer Types</option>
                                     <option value="Supermarket">Supermarket Chains</option>
                                     <option value="Hotel Chain">5-Star Hotels & Catering</option>
@@ -713,44 +734,253 @@
     </div>
 
     <!-- ==========================================
-         WHITE GLASS VARIETY PICKER MODAL (24 Varieties)
+         DIRECT TRADE & PAYMENT HUB MODAL (1:1 MOBILE APP SYNC)
          ========================================== -->
-    <div id="varietyModal" class="modal-overlay" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem;">
-        <div class="modal-card" style="background: rgba(255, 255, 255, 0.95) !important; backdrop-filter: blur(25px) !important; border: 2px solid rgba(255, 255, 255, 0.9) !important; border-radius: 24px; width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.4);">
-            <div class="modal-header" style="padding: 1.2rem 1.5rem; border-bottom: 1.5px solid rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;">
-                <h3 style="margin: 0; font-size: 1.3rem; font-weight: 900; color: #000000;">🍌 Select Banana Variety (24 Options)</h3>
-                <button type="button" onclick="closeVarietyModal()" style="background: rgba(0,0,0,0.1); border: none; border-radius: 50%; width: 32px; height: 32px; font-weight: 900; font-size: 1.1rem; cursor: pointer;">✕</button>
+    <div id="directTradeHubModal" class="modal-overlay" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(12px); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="modal-card" style="background: #ffffff !important; border: 3px solid #16a34a !important; border-radius: 28px; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; padding: 1.6rem 1.4rem; box-shadow: 0 25px 60px rgba(0,0,0,0.4); text-align: center; display: flex; flex-direction: column; gap: 14px;">
+            
+            <!-- Header -->
+            <div>
+                <div style="font-size: 2.4rem; margin-bottom: 2px;">⚡</div>
+                <h2 style="font-size: 1.35rem; font-weight: 900; color: #166534; margin: 0 0 4px 0; text-transform: uppercase; letter-spacing: 0.5px;">DIRECT TRADE & PAYMENT HUB</h2>
+                <p style="font-size: 0.82rem; font-weight: 800; color: #64748b; margin: 0;">Connect directly with trader via Email, Phone & UPI</p>
             </div>
-            <div class="modal-body" style="padding: 1.2rem 1.5rem; overflow-y: auto; flex: 1;">
-                <input type="text" id="varietySearchInput" onkeyup="filterVarietyGrid()" placeholder="🔍 Search banana variety by name, region, or GI tag..." style="width: 100%; box-sizing: border-box; padding: 12px 16px; background: #ffffff !important; border: 2px solid #2e7d32 !important; border-radius: 12px; font-size: 0.95rem; font-weight: 800; margin-bottom: 1.2rem; outline: none;">
-                <div id="varietyGridContainer" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
-                    <!-- Injected dynamically via JS -->
+
+            <!-- Card 1: Trader / Listing Owner -->
+            <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 900; color: #1d4ed8; text-transform: uppercase;">
+                    <span>👤 TRADER / LISTING OWNER</span>
+                </div>
+                <div id="hubEntityTitle" style="font-size: 1.05rem; font-weight: 900; color: #0f172a;">
+                    🏢 Reliance Fresh / Smart Bazaar (Supermarket)
+                </div>
+                <div id="hubContactPerson" style="font-size: 0.9rem; font-weight: 800; color: #334155; display: flex; align-items: center; gap: 6px;">
+                    👤 Contact: Reliance Procurement Officer
+                </div>
+                <div id="hubPhone" style="font-size: 0.92rem; font-weight: 900; color: #15803d; display: flex; align-items: center; gap: 6px;">
+                    📱 Phone: <a id="hubPhoneLink" href="tel:+919842001122" style="color: #15803d; text-decoration: none; font-family: monospace;">+91 9842001122</a>
+                </div>
+                <div id="hubEmail" style="font-size: 0.86rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 6px;">
+                    ✉️ Email: <a id="hubEmailLink" href="mailto:procurement@reliancefresh.in" style="color: #0284c7; text-decoration: none;">procurement@reliancefresh.in</a>
+                </div>
+                <div id="hubUpi" style="font-size: 0.86rem; font-weight: 800; color: #b45309; display: flex; align-items: center; gap: 6px;">
+                    💳 UPI ID: <span id="hubUpiText" style="color: #b45309; font-weight: 900;">reliancefresh@upi</span>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- ==========================================
-         LIVE ORDER CONFIRMATION RECEIPT MODAL
-         ========================================== -->
-    <div id="orderReceiptModal" class="modal-overlay" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(12px); z-index: 1100; display: none; align-items: center; justify-content: center; padding: 1rem;">
-        <div class="modal-card" style="background: rgba(255, 255, 255, 0.96) !important; backdrop-filter: blur(25px) !important; border: 2.5px solid #2e7d32 !important; border-radius: 24px; width: 100%; max-width: 520px; padding: 2rem; box-shadow: 0 25px 60px rgba(0,0,0,0.5); text-align: center;">
-            <div style="font-size: 3rem; margin-bottom: 10px;">🎉</div>
-            <h2 id="rcptTitle" style="font-size: 1.6rem; font-weight: 900; color: #1b5e20; margin: 0 0 10px 0; text-transform: uppercase;">Direct Order Placed Live!</h2>
-            <p id="rcptSubtitle" style="font-weight: 800; color: #333; margin-bottom: 1.2rem;">Your transaction is live on the B2C Produce Marketplace</p>
-
-            <div id="rcptDetailsBox" style="background: rgba(232, 245, 233, 0.9); border: 1.5px solid #a5d6a7; border-radius: 16px; padding: 1.2rem; text-align: left; font-size: 0.92rem; font-weight: 800; color: #000; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 8px;">
-                <!-- Populated dynamically via JS -->
+            <!-- Card 2: Deal Reference & Breakdown -->
+            <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 16px; padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+                    <span style="color: #334155; font-weight: 800;">🆔 Deal Ref:</span>
+                    <span id="hubDealRef" style="font-weight: 900; color: #0f172a;">DEAL-836724</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 0.88rem;">
+                    <span style="color: #334155; font-weight: 800;">🍌 Banana Cultivar:</span>
+                    <span id="hubVariety" style="font-weight: 900; color: #0f172a; text-align: right; max-width: 60%;">Grand Naine (G9) - Export Standard</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+                    <span style="color: #334155; font-weight: 800;">📦 Quantity Lot:</span>
+                    <span id="hubQty" style="font-weight: 900; color: #0f172a;">3.0 Tons</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+                    <span style="color: #334155; font-weight: 800;">💰 Agreed Price:</span>
+                    <span id="hubPrice" style="font-weight: 900; color: #0f172a;">₹39,500 / Ton</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 1rem; border-top: 1.5px dashed #bbf7d0; padding-top: 8px; margin-top: 2px;">
+                    <span style="color: #166534; font-weight: 900;">💵 TOTAL DEAL VALUE:</span>
+                    <span id="hubTotalVal" style="font-size: 1.15rem; font-weight: 900; color: #166534;">₹1,18,500</span>
+                </div>
             </div>
 
-            <button type="button" onclick="closeReceiptModal()" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff; border: none; border-radius: 12px; font-weight: 900; font-size: 1.05rem; cursor: pointer; text-transform: uppercase; box-shadow: 0 6px 20px rgba(46,125,50,0.4);">
-                ✅ View Live Order on Marketplace
-            </button>
+            <!-- Action Buttons -->
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+                <div style="font-size: 0.8rem; font-weight: 900; color: #334155; text-transform: uppercase; letter-spacing: 0.5px;">⚡ INSTANT DIRECT ACTIONS</div>
+                
+                <!-- 1. Send Direct Email Offer Button -->
+                <button type="button" id="btnHubEmail" onclick="handleHubEmailClick(event)" style="padding: 14px; background: #2563eb; color: #ffffff; border: none; border-radius: 14px; font-weight: 900; font-size: 0.98rem; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(37,99,235,0.35); cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.2s;">
+                    ✉️ Send Direct Email Offer
+                </button>
+
+                <!-- 2. Call Trader Directly Button -->
+                <button type="button" id="btnHubCall" onclick="handleHubCallClick(event)" style="padding: 14px; background: #16a34a; color: #ffffff; border: none; border-radius: 14px; font-weight: 900; font-size: 0.98rem; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(22,163,74,0.35); cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.2s;">
+                    📞 Call Trader Directly
+                </button>
+
+                <button type="button" onclick="closeHubModal()" style="background: transparent; border: none; font-size: 0.95rem; font-weight: 800; color: #64748b; padding: 8px; cursor: pointer; margin-top: 4px;">
+                    ✕ Close
+                </button>
+            </div>
+
+            <!-- Toast Notification Container -->
+            <div id="hubToastBox" style="display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 30px; font-weight: 900; font-size: 0.92rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 9999999; text-align: center; border: 1.5px solid #16a34a;">
+                ⚡ Notification
+            </div>
+
         </div>
     </div>
 
+    <!-- Additional App-Like CSS Styles -->
+    <style>
+        /* Direct Trade Hub Modal Specific High-Priority Override */
+        #directTradeHubModal.modal-overlay {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            background: rgba(0, 0, 0, 0.7) !important;
+            backdrop-filter: blur(12px) !important;
+            z-index: 999999 !important;
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        #directTradeHubModal.modal-overlay.open {
+            display: flex !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        #directTradeHubModal .modal-card {
+            transform: scale(1) !important;
+            opacity: 1 !important;
+            background: #ffffff !important;
+            border: 3.5px solid #16a34a !important;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.5) !important;
+        }
+
+        .styled-select {
+            width: 100%;
+            box-sizing: border-box;
+            background: #ffffff !important;
+            border: 1.8px solid #cbd5e1 !important;
+            border-radius: 12px;
+            padding: 11px 36px 11px 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.93rem;
+            font-weight: 800;
+            color: #0f172a !important;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232e7d32' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 14px center !important;
+            background-size: 14px !important;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .styled-select:focus, .styled-select:hover {
+            border-color: #2e7d32 !important;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+        }
+        .app-picker-btn {
+            width: 100%;
+            box-sizing: border-box;
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 12px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .app-picker-btn:hover {
+            border-color: #2e7d32 !important;
+            background: #f8fafc !important;
+            box-shadow: 0 4px 12px rgba(46,125,50,0.15);
+        }
+        .picker-text {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .picker-arrow {
+            color: #64748b;
+            font-weight: 900;
+            font-size: 0.85rem;
+            margin-left: 6px;
+        }
+        .app-text-input {
+            width: 100%;
+            box-sizing: border-box;
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a !important;
+            outline: none;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .app-text-input:focus {
+            border-color: #2e7d32 !important;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+        }
+        .photo-upload-card {
+            background: #ffffff;
+            border: 1.8px dashed #2e7d32;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .photo-upload-card:hover {
+            background: #f0fdf4;
+            border-color: #15803d;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.15);
+        }
+        .upload-badge {
+            background: #dcfce7;
+            color: #15803d;
+            font-weight: 900;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #bbf7d0;
+        }
+        .modal-option-card {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .modal-option-card:hover, .modal-option-card.selected {
+            background: #f0fdf4;
+            border-color: #2e7d32;
+            box-shadow: 0 4px 12px rgba(46,125,50,0.15);
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="translations.js"></script>
-    <script src="b2c_selling.js"></script>
+    <script src="b2c_selling.js?v=20260830_10"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const today = new Date();

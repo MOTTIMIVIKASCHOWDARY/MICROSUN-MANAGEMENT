@@ -60,31 +60,51 @@
         });
 
         // Banana Armor Submenu Toggle inside sidebar
-        const rawArmor = document.getElementById('bananaArmorToggle') || document.querySelector('.menu-item.has-submenu');
+        const armorToggle = document.getElementById('bananaArmorToggle') || document.querySelector('.menu-item.has-submenu');
         const armorSubmenu = document.getElementById('bananaArmorSubmenu') || document.querySelector('.submenu-list');
-        if (rawArmor && armorSubmenu) {
-            const armorToggle = rawArmor.cloneNode(true);
-            rawArmor.parentNode.replaceChild(armorToggle, rawArmor);
+        if (armorToggle && armorSubmenu) {
+            armorToggle.removeAttribute('onclick');
+            armorToggle.style.cursor = 'pointer';
 
-            armorToggle.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                armorToggle.classList.toggle('active');
-                const isCurrentlyOpen = armorSubmenu.classList.contains('open') && armorSubmenu.style.display !== 'none';
-                if (isCurrentlyOpen) {
-                    armorSubmenu.style.display = 'none';
-                    armorSubmenu.classList.remove('open');
-                } else {
-                    armorSubmenu.style.display = 'block';
-                    armorSubmenu.classList.add('open');
-                }
-                const indicator = armorToggle.querySelector('.submenu-indicator');
-                if (indicator) {
-                    indicator.textContent = (!isCurrentlyOpen) ? '▲' : '▼';
-                }
-            });
+            armorToggle.onclick = function(e) {
+                window.toggleBananaArmorMenu(e);
+            };
+
+            const indicator = armorToggle.querySelector('.submenu-indicator');
+            if (indicator) {
+                indicator.style.cursor = 'pointer';
+                indicator.onclick = function(e) {
+                    window.toggleBananaArmorMenu(e);
+                };
+            }
         }
     }
+
+    // Global toggle helper accessible from any onclick attribute
+    window.toggleBananaArmorMenu = function(e) {
+        if (e) {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        }
+        const toggle = document.getElementById('bananaArmorToggle') || document.querySelector('.menu-item.has-submenu');
+        const submenu = document.getElementById('bananaArmorSubmenu') || document.querySelector('.submenu-list');
+        if (!submenu) return;
+
+        const isOpen = submenu.classList.contains('open') && submenu.style.display !== 'none';
+        if (isOpen) {
+            submenu.style.setProperty('display', 'none', 'important');
+            submenu.classList.remove('open');
+            if (toggle) toggle.classList.remove('active');
+            const ind = toggle ? toggle.querySelector('.submenu-indicator') : null;
+            if (ind) ind.textContent = '▼';
+        } else {
+            submenu.style.setProperty('display', 'flex', 'important');
+            submenu.classList.add('open');
+            if (toggle) toggle.classList.add('active');
+            const ind = toggle ? toggle.querySelector('.submenu-indicator') : null;
+            if (ind) ind.textContent = '▲';
+        }
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initSidebarController);

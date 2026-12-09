@@ -40,15 +40,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Save to Firebase Firestore if available
             try {
-                if (typeof db !== 'undefined' && db) {
-                    const currentUser = JSON.parse(localStorage.getItem('microsun_current_user') || '{}');
-                    if (currentUser.phone) {
-                        db.collection('users').doc(currentUser.phone).set({
-                            selectedVariant: selectedVariant,
-                            selectedVariantName: cleanTitle,
-                            updatedAt: new Date().toISOString()
-                        }, { merge: true });
-                    }
+                const currentUser = JSON.parse(localStorage.getItem('microsun_current_user') || '{}');
+                const docKey = currentUser.email || currentUser.phone;
+                if (typeof saveUserToFirestore === 'function' && docKey) {
+                    saveUserToFirestore(docKey, {
+                        primaryVariety: cleanTitle,
+                        selectedVariant: selectedVariant,
+                        selectedVariantName: cleanTitle,
+                        updatedAt: new Date().toISOString()
+                    });
                 }
             } catch (e) {
                 console.warn("Firestore sync skipped:", e.message);

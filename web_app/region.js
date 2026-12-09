@@ -86,17 +86,18 @@ window.handleAnalyzeSuitability = function(e) {
 
     // Save to Firebase Firestore if available
     try {
-        if (typeof db !== 'undefined' && db) {
-            const currentUser = JSON.parse(localStorage.getItem('microsun_current_user') || '{}');
-            if (currentUser.phone) {
-                db.collection('users').doc(currentUser.phone).set({
-                    selectedState: state,
-                    selectedDistrict: district,
-                    selectedMonth: month,
-                    suitabilityScore: result.score,
-                    updatedAt: new Date().toISOString()
-                }, { merge: true });
-            }
+        const currentUser = JSON.parse(localStorage.getItem('microsun_current_user') || '{}');
+        const docKey = currentUser.email || currentUser.phone;
+        if (typeof saveUserToFirestore === 'function' && docKey) {
+            saveUserToFirestore(docKey, {
+                state: state,
+                district: district,
+                selectedState: state,
+                selectedDistrict: district,
+                selectedMonth: month,
+                suitabilityScore: result.score,
+                updatedAt: new Date().toISOString()
+            });
         }
     } catch (err) {
         console.warn("Firestore sync skipped:", err.message);

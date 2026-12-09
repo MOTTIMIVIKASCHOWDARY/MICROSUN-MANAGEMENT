@@ -660,6 +660,7 @@ function analyzeClimateRisk(data) {
     const current = data.current;
     const alertsList = document.getElementById('risk-alerts-list');
     const badge = document.getElementById('risk-summary-badge');
+    if (!alertsList) return;
     
     alertsList.innerHTML = '';
     let risks = [];

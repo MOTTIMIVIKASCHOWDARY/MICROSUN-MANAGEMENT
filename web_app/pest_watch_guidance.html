@@ -55,13 +55,13 @@
                 </li>
 
                 <!-- BANANA ARMOR AI Submenu -->
-                <li class="menu-item has-submenu active" id="bananaArmorToggle" onclick="toggleBananaArmorSubmenu(event)">
+                <li class="menu-item has-submenu active" id="bananaArmorToggle" onclick="toggleBananaArmorMenu(event)">
                     <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🍌</span></div>
                             <span class="menu-text notranslate" translate="no">BANANA ARMOR AI</span>
                         </div>
-                        <span class="submenu-indicator" style="font-size: 0.8rem; margin-right: 12px; color: #ffffff;">▼</span>
+                        <span class="submenu-indicator" onclick="toggleBananaArmorMenu(event)" style="font-size: 0.9rem; margin-right: 12px; color: #ffffff; cursor: pointer; padding: 4px;">▲</span>
                     </div>
                 </li>
                 <ul class="submenu-list" id="bananaArmorSubmenu" style="display: block; list-style: none; padding: 4px 0 8px 65px; margin: 0;">
@@ -163,6 +163,7 @@
                             <div class="ai-pulse-indicator" id="ai-pulse"></div>
                             <div class="ai-header-group" style="justify-content: center; text-align: center; width: 100%;">
                                 <h2 data-i18n="aiPredictorTitle" style="font-size: 1.6rem; font-weight: 800; color: #111; margin: 0 auto; text-align: center; width: 100%;">AI Climate Pest & Disease Predictor</h2>
+                                <div id="live-telemetry-badge" style="font-size: 0.85rem; font-weight: 700; color: #047857; margin-top: 4px;">🟢 Real-Time Satellite & Radar Telemetry Active</div>
                             </div>
                             
                             <div class="ai-metrics-row">
@@ -241,11 +242,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>No chemical cure exists for infected plants. For **preventive border protection** of healthy surrounding crops, drench soil with **Carbendazim 50% WP at 2g per Liter of water** directly at pseudostem base. Apply bio-agent **Trichoderma viride at 20g per plant** mixed with manure.</p>
+                                                <p>No chemical cure exists for infected plants. For <strong>preventive border protection</strong> of healthy surrounding crops, drench soil with <strong>Carbendazim 50% WP at 2g per Liter of water</strong> directly at pseudostem base. Apply bio-agent <strong>Trichoderma viride at 20g per plant</strong> mixed with manure.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Apply **Muriate of Potash (MOP) at 50g per plant** to raise systemic tissue potassium. Avoid ammonium nitrogen feeds which trigger fungal growth.</p>
+                                                <p>Apply <strong>Muriate of Potash (MOP) at 50g per plant</strong> to raise systemic tissue potassium. Avoid ammonium nitrogen feeds which trigger fungal growth.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -278,11 +279,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Apply soil granules **Cartap Hydrochloride 4G at 15g per plant** at planting ring, or insert entomopathogenic nematodes around root crown.</p>
+                                                <p>Apply soil granules <strong>Cartap Hydrochloride 4G at 15g per plant</strong> at planting ring, or insert entomopathogenic nematodes around root crown.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Feed organic **Neem Cake at 250g per plant** around seedling pit to repel oviposition and encourage thick fibrous root branching.</p>
+                                                <p>Feed organic <strong>Neem Cake at 250g per plant</strong> around seedling pit to repel oviposition and encourage thick fibrous root branching.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -316,11 +317,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Drench soil with **Metalaxyl 8% + Mancozeb 64% WP at 2g per Liter of water** around the pit collar twice at 10-day intervals.</p>
+                                                <p>Drench soil with <strong>Metalaxyl 8% + Mancozeb 64% WP at 2g per Liter of water</strong> around the pit collar twice at 10-day intervals.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Ensure strict soil drainage and elevated beds. Feed organic **Trichoderma harzianum (20g/L)** to suppress water molds and stimulate root branching.</p>
+                                                <p>Ensure strict soil drainage and elevated beds. Feed organic <strong>Trichoderma harzianum (20g/L)</strong> to suppress water molds and stimulate root branching.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -352,7 +353,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Drench corm collar with **Streptocycline at 0.5g + Copper Oxychloride at 3g per Liter of water** immediately to stop bacterial colonization.</p>
+                                                <p>Drench corm collar with <strong>Streptocycline at 0.5g + Copper Oxychloride at 3g per Liter of water</strong> immediately to stop bacterial colonization.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -389,11 +390,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Soil application of **Carbofuran 3G at 20g per plant** or drenching with **Fluensulfone 2% GR** around root zones to eliminate larvae.</p>
+                                                <p>Soil application of <strong>Carbofuran 3G at 20g per plant</strong> or drenching with <strong>Fluensulfone 2% GR</strong> around root zones to eliminate larvae.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Apply organic **Castor Cake or Neem Cake at 500g per plant** to promote root cell division and naturally suppress soil nematode populations.</p>
+                                                <p>Apply organic <strong>Castor Cake or Neem Cake at 500g per plant</strong> to promote root cell division and naturally suppress soil nematode populations.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -442,11 +443,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Spray foliar **Propiconazole 25% EC at 1 ml per Liter** combined with **10 ml per Liter of white mineral oil**, or spray copper oxychloride at **3g/L**.</p>
+                                                <p>Spray foliar <strong>Propiconazole 25% EC at 1 ml per Liter</strong> combined with <strong>10 ml per Liter of white mineral oil</strong>, or spray copper oxychloride at <strong>3g/L</strong>.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Spray foliar mix of **Zinc Sulfate (0.5%) + Urea (1%)** monthly. Elevate soil Potassium MOP feedings to **100g per plant**.</p>
+                                                <p>Spray foliar mix of <strong>Zinc Sulfate (0.5%) + Urea (1%)</strong> monthly. Elevate soil Potassium MOP feedings to <strong>100g per plant</strong>.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -482,7 +483,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Systemic sprays of **Imidacloprid 17.8% SL at 0.3 ml per Liter of water** or **Dimethoate 30% EC at 1.5 ml per Liter** around the base.</p>
+                                                <p>Systemic sprays of <strong>Imidacloprid 17.8% SL at 0.3 ml per Liter of water</strong> or <strong>Dimethoate 30% EC at 1.5 ml per Liter</strong> around the base.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -519,11 +520,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Foliar spray with **Carbendazim 50% WP at 1g per Liter of water** or **Mancozeb 75% WP at 2.5g per Liter** to arrest spore multiplication.</p>
+                                                <p>Foliar spray with <strong>Carbendazim 50% WP at 1g per Liter of water</strong> or <strong>Mancozeb 75% WP at 2.5g per Liter</strong> to arrest spore multiplication.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Increase spacing between plants and prune canopy suckers to optimize solar penetration. Feed Potassium MOP at **120g per plant**.</p>
+                                                <p>Increase spacing between plants and prune canopy suckers to optimize solar penetration. Feed Potassium MOP at <strong>120g per plant</strong>.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -562,11 +563,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Apply foliar **Chlorothalonil 75% WP at 2g per Liter**, or spray systemic **Hexaconazole 5% EC at 1.5 ml per Liter** of water.</p>
+                                                <p>Apply foliar <strong>Chlorothalonil 75% WP at 2g per Liter</strong>, or spray systemic <strong>Hexaconazole 5% EC at 1.5 ml per Liter</strong> of water.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Sanitize the field immediately by cutting off and burning highly infested lower leaves. Spray bio-control **Pseudomonas fluorescens (20g/L)**.</p>
+                                                <p>Sanitize the field immediately by cutting off and burning highly infested lower leaves. Spray bio-control <strong>Pseudomonas fluorescens (20g/L)</strong>.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -608,11 +609,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>No chemical cure. Kill vector aphids using Imidacloprid (**0.3 ml/L**). Inject infected pseudo-stems with **4 ml of 10% 2,4-D herbicide** to eradicate viral source.</p>
+                                                <p>No chemical cure. Kill vector aphids using Imidacloprid (<strong>0.3 ml/L</strong>). Inject infected pseudo-stems with <strong>4 ml of 10% 2,4-D herbicide</strong> to eradicate viral source.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Foliar feeding of **Solubor Boron at 2g/L (0.2%) + Calcium Nitrate at 5g/L (0.5%)** to guarantee clean shooting without bud choking.</p>
+                                                <p>Foliar feeding of <strong>Solubor Boron at 2g/L (0.2%) + Calcium Nitrate at 5g/L (0.5%)</strong> to guarantee clean shooting without bud choking.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -643,7 +644,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Bud injection or targeted spray around shoot with **Spinosad 45% SC at 0.3 ml per Liter** or **Fipronil 5% SC at 1.5 ml per Liter**.</p>
+                                                <p>Bud injection or targeted spray around shoot with <strong>Spinosad 45% SC at 0.3 ml per Liter</strong> or <strong>Fipronil 5% SC at 1.5 ml per Liter</strong>.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -683,7 +684,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>No direct chemical viral cure. Treat aphid vectors with foliar sprays of **Dimethoate 30% EC at 1.5 ml per Liter** of water.</p>
+                                                <p>No direct chemical viral cure. Treat aphid vectors with foliar sprays of <strong>Dimethoate 30% EC at 1.5 ml per Liter</strong> of water.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -719,7 +720,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>No chemical cure. Disinfect pruning tools with **20% formaldehyde** after every cut to prevent insect-vector bacterial transmission.</p>
+                                                <p>No chemical cure. Disinfect pruning tools with <strong>20% formaldehyde</strong> after every cut to prevent insect-vector bacterial transmission.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -766,11 +767,11 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Spray **Carbendazim 50% WP at 1g per Liter** or **Chlorothalonil 75% WP at 2g per Liter** directly onto hands at 15-day intervals.</p>
+                                                <p>Spray <strong>Carbendazim 50% WP at 1g per Liter</strong> or <strong>Chlorothalonil 75% WP at 2g per Liter</strong> directly onto hands at 15-day intervals.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
-                                                <p>Foliar spray **Calcium Chloride at 10g per Liter (1%)** directly onto fingers to cross-link cell walls and toughen fruit skins.</p>
+                                                <p>Foliar spray <strong>Calcium Chloride at 10g per Liter (1%)</strong> directly onto fingers to cross-link cell walls and toughen fruit skins.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -803,7 +804,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Inject stem with **Triazophos 40% EC (4 ml dissolved in 350 ml water)** using stem syringe, or swab trunk with Chlorpyriphos EC at **2.5 ml/L**.</p>
+                                                <p>Inject stem with <strong>Triazophos 40% EC (4 ml dissolved in 350 ml water)</strong> using stem syringe, or swab trunk with Chlorpyriphos EC at <strong>2.5 ml/L</strong>.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -839,7 +840,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Foliar spray bunch fingers with **Copper Oxychloride at 3g per Liter** or **Mancozeb at 2.5g per Liter** as soon as pistils drop.</p>
+                                                <p>Foliar spray bunch fingers with <strong>Copper Oxychloride at 3g per Liter</strong> or <strong>Mancozeb at 2.5g per Liter</strong> as soon as pistils drop.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -876,7 +877,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Foliar spray fingers with **Mancozeb 75% WP at 2.5g/L** or spray systemic **Hexaconazole 5% EC at 1.5 ml/L**.</p>
+                                                <p>Foliar spray fingers with <strong>Mancozeb 75% WP at 2.5g/L</strong> or spray systemic <strong>Hexaconazole 5% EC at 1.5 ml/L</strong>.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -941,7 +942,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Swab cut bunch crown surfaces immediately with **Alum (Aluminum potassium sulfate) paste**, or spray crowns with Carbendazim **1g/L**.</p>
+                                                <p>Swab cut bunch crown surfaces immediately with <strong>Alum (Aluminum potassium sulfate) paste</strong>, or spray crowns with Carbendazim <strong>1g/L</strong>.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -989,7 +990,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Treat harvested bunch stalk ends with **Benomyl 50% WP at 0.5g per Liter** or dip crowns in chlorine-treated washing water pools.</p>
+                                                <p>Treat harvested bunch stalk ends with <strong>Benomyl 50% WP at 0.5g per Liter</strong> or dip crowns in chlorine-treated washing water pools.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>
@@ -1038,7 +1039,7 @@
                                         <div class="disease-treatment-row">
                                             <div class="treatment-box pesticide">
                                                 <h5>🧪 Chemical & Pesticide Dosage</h5>
-                                                <p>Dip harvested bunches in **Guazatine at 0.5g/L** or spray systemic **Thiabendazole (1g/L)** before shipping to cool markets.</p>
+                                                <p>Dip harvested bunches in <strong>Guazatine at 0.5g/L</strong> or spray systemic <strong>Thiabendazole (1g/L)</strong> before shipping to cool markets.</p>
                                             </div>
                                             <div class="treatment-box nutrient">
                                                 <h5>🌱 Fertilizer & Nutrient Care</h5>

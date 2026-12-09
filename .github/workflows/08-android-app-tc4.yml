@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: "Stage 2: Verify Android API Config"
-        run: test -f android_app/app/src/main/assets/firebase-config.js || exit 1
+        run: test -f android_app/app/google-services.json || exit 1
 
       - name: "Stage 3: Publish Mobile API Summary"
         if: always()

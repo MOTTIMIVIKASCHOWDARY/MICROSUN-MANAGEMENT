@@ -294,10 +294,11 @@
             transition: opacity 0.3s ease !important;
         }
 
-        .sidebar-overlay.open {
-            display: block !important;
+        .modal-overlay.open {
+            display: flex !important;
             opacity: 1 !important;
             pointer-events: auto !important;
+            z-index: 999999 !important;
         }
     </style>
 </head>
@@ -330,13 +331,13 @@
                     <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🚜</span></div>
                     <span class="menu-text notranslate" translate="no">RENTROX AI</span>
                 </li>
-                <li class="menu-item has-submenu" id="bananaArmorToggle" onclick="window.location.href='pest_watch_guidance.html'">
+                <li class="menu-item has-submenu" id="bananaArmorToggle" onclick="toggleBananaArmorMenu(event)">
                     <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <div class="menu-icon-circle"><span style="font-size: 1.8rem;">🍌</span></div>
                             <span class="menu-text notranslate" translate="no">BANANA ARMOR AI</span>
                         </div>
-                        <span class="submenu-indicator" style="font-size: 0.8rem; margin-right: 12px; color: #ffffff;">▼</span>
+                        <span class="submenu-indicator" onclick="toggleBananaArmorMenu(event)" style="font-size: 0.9rem; margin-right: 12px; color: #ffffff; cursor: pointer; padding: 4px;">▼</span>
                     </div>
                 </li>
                 <ul class="submenu-list" id="bananaArmorSubmenu" style="display: none; list-style: none; padding: 4px 0 8px 65px; margin: 0;">
@@ -439,7 +440,7 @@
                             <span>👤 User Profile & Agri-Enterprise Control</span>
                         </div>
 
-                        <!-- 5 Tab Bar Options -->
+                        <!-- 4 Tab Bar Options -->
                         <div class="prof-tab-bar">
                             <button type="button" class="prof-tab-btn active" data-target="secPersonal">
                                 👨‍🌾 Personal & Contact
@@ -449,9 +450,6 @@
                             </button>
                             <button type="button" class="prof-tab-btn" data-target="secEscrow">
                                 💳 Escrow & Bank Payout
-                            </button>
-                            <button type="button" class="prof-tab-btn" data-target="secCert">
-                                📜 GI Tags & Quality
                             </button>
                             <button type="button" class="prof-tab-btn" data-target="secAlerts">
                                 🔔 Alerts & SMS Intel
@@ -496,45 +494,18 @@
                                     </div>
                                 </div>
 
-                                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                                     <div class="form-grp">
-                                        <label>🌐 Preferred App Language</label>
-                                        <select id="profLang">
-                                            <option value="en">English (Global Standard)</option>
-                                            <option value="hi">हिन्दी (Hindi)</option>
-                                            <option value="ta">தமிழ் (Tamil)</option>
-                                            <option value="te">తెలుగు (Telugu)</option>
-                                            <option value="kn">ಕನ್ನಡ (Kannada)</option>
-                                            <option value="ml">മലയാളം (Malayalam)</option>
-                                            <option value="mr">मराठी (Marathi)</option>
-                                            <option value="bn">বাংলা (Bengali)</option>
-                                            <option value="gu">ગુજરાતી (Gujarati)</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-grp">
-                                        <label>📍 Farm Location State (16 States)</label>
-                                        <select id="profState" onchange="updateDigitalPassportCard()" required>
-                                            <option value="Tamil Nadu">Tamil Nadu (Trichy / Madurai Hub)</option>
-                                            <option value="Andhra Pradesh">Andhra Pradesh (Anantapur / Guntur)</option>
-                                            <option value="Maharashtra">Maharashtra (Jalgaon / Solapur)</option>
-                                            <option value="Karnataka">Karnataka (Theni / Bengaluru)</option>
-                                            <option value="Kerala">Kerala (Thrissur / Wayanad)</option>
-                                            <option value="Gujarat">Gujarat (Anand / Bharuch)</option>
-                                            <option value="Uttar Pradesh">Uttar Pradesh (Gorakhpur / Varanasi)</option>
-                                            <option value="Bihar">Bihar (Vaishali / Hajipur)</option>
-                                            <option value="West Bengal">West Bengal (Nadia / Hooghly)</option>
-                                            <option value="Odisha">Odisha (Cuttack / Khordha)</option>
-                                            <option value="Telangana">Telangana (Khammam / Nizamabad)</option>
-                                            <option value="Punjab">Punjab (Abohar / Bathinda)</option>
-                                            <option value="Haryana">Haryana (Yamunanagar / Sirsa)</option>
-                                            <option value="Madhya Pradesh">Madhya Pradesh (Burhanpur / Indore)</option>
-                                            <option value="Rajasthan">Rajasthan (Banswara / Chittorgarh)</option>
-                                            <option value="Assam">Assam (Kamrup / Barpeta)</option>
+                                        <label>📍 Farm Location State (All States & UTs)</label>
+                                        <select id="profState" onchange="handleProfileStateChange()" required>
+                                            <!-- Populated dynamically with all 36 Indian States & UTs -->
                                         </select>
                                     </div>
                                     <div class="form-grp">
                                         <label>🗺️ District & Tehsil / Mandal</label>
-                                        <input type="text" id="profDistrict" placeholder="e.g. Trichy / Lalgudi Block" value="Trichy / Lalgudi Block" required>
+                                        <select id="profDistrict" onchange="updateDigitalPassportCard()" required>
+                                            <!-- Populated dynamically with state districts -->
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -636,7 +607,7 @@
                                     <div style="display: flex; align-items: center; gap: 10px;">
                                         <span style="font-size: 1.5rem;">🔒</span>
                                         <div>
-                                            <div style="font-size: 0.95rem; font-weight: 900; color: #1b5e20;">Escrow Direct Payout Verification: ACTIVE</div>
+                                             <div style="font-size: 0.95rem; font-weight: 900; color: #1b5e20;">Escrow Direct Payout Verification: ACTIVE</div>
                                             <div style="font-size: 0.8rem; font-weight: 800; color: #333333;">100% Funds Auto-Settled via RBI Compliant Escrow Partner Gateway</div>
                                         </div>
                                     </div>
@@ -644,48 +615,7 @@
                                 </div>
                             </div>
 
-                            <!-- TAB 4: Certifications & GI Tags -->
-                            <div id="secCert" class="prof-tab-section" style="display: none;">
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                                    <div class="form-grp">
-                                        <label>🏷️ GI Tag Certification Status</label>
-                                        <select id="profGiTag">
-                                            <option value="Sirumalai Hill GI Tag">Sirumalai Hill GI Tag Certified</option>
-                                            <option value="Virupakshi Kodaikanal GI Tag">Virupakshi (Kodaikanal Hill) GI Tag</option>
-                                            <option value="Kamalapur Red GI Tag">Kamalapur Red GI Tag</option>
-                                            <option value="Nanjanagud Rasabale GI Tag">Nanjanagud Rasabale GI Tag</option>
-                                            <option value="Chengalikodan Nendran GI Tag">Chengalikodan Nendran GI Tag</option>
-                                            <option value="None">Commercial Non-GI Grade</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-grp">
-                                        <label>🌱 Organic & Quality Standard</label>
-                                        <select id="profOrganicCert">
-                                            <option value="APEDA Organic Certified">APEDA Certified Organic Producer</option>
-                                            <option value="Export Class A+ Standard">Export Class A+ Standard</option>
-                                            <option value="Zero Budget Natural Farming">Zero Budget Natural Farming (ZBNF)</option>
-                                            <option value="GAP Certified">Global GAP Certified</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                                    <div class="form-grp">
-                                        <label>📜 FSSAI License Number</label>
-                                        <input type="text" id="profFssai" placeholder="10020042000123" value="10020042000123">
-                                    </div>
-                                    <div class="form-grp">
-                                        <label>📦 Default Packaging Standard</label>
-                                        <select id="profPackaging">
-                                            <option value="Export Corrugated Cartons (13.5 Kg)">Export Corrugated Cartons (13.5 Kg)</option>
-                                            <option value="Returnable Plastic Crates (20 Kg)">Returnable Plastic Crates (20 Kg)</option>
-                                            <option value="Raw Bunch Loose Loading">Raw Bunch Loose Loading</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- TAB 5: Alerts & SMS Intel -->
+                            <!-- TAB 4: Alerts & SMS Intel -->
                             <div id="secAlerts" class="prof-tab-section" style="display: none;">
                                 <div style="background: rgba(255, 255, 255, 0.7); border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px;">
                                     
@@ -719,18 +649,87 @@
                             <!-- Save Button Row -->
                             <div style="display: flex; gap: 12px; margin-top: 1.5rem;">
                                 <button type="submit" class="btn-save-profile" style="flex: 2;">
-                                    💾 Save Master Profile Settings
+                                    💾 Save Master Profile
                                 </button>
                                 <button type="button" class="btn-save-profile" onclick="downloadAgriPass()" style="flex: 1; background: linear-gradient(135deg, #1565c0, #0d47a1); box-shadow: 0 6px 20px rgba(21, 101, 192, 0.4);">
                                     📄 Export Agri-Pass
-                                </button>
-                                <button type="button" class="btn-save-profile" onclick="resetProfileDefaults()" style="flex: 1; background: rgba(0,0,0,0.7); box-shadow: none;">
-                                    ⚡ Reset Defaults
                                 </button>
                             </div>
 
                         </form>
 
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- 5. REAL-TIME ACCOUNT ACTIVITY & DEALS (Polished White Glass Card) -->
+                    <!-- ========================================== -->
+                    <div class="studio-card" id="liveAccountActivityCard" style="background: rgba(255, 255, 255, 0.28) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; border: 1.8px solid rgba(255, 255, 255, 0.6) !important; border-radius: 20px; padding: 1.8rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);">
+                        
+                        <!-- Header Title & Live Counter Badge -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(255, 255, 255, 0.5); padding-bottom: 12px; margin-bottom: 1.2rem;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 1.6rem;">📊</span>
+                                <div>
+                                    <h3 style="margin: 0; font-size: 1.35rem; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: -0.3px;">LIVE ACCOUNT ACTIVITY</h3>
+                                    <div style="font-size: 0.84rem; font-weight: 800; color: #1b5e20;">Real-time B2C Produce Listings, Escrow Trade Contracts & Inquiries</div>
+                                </div>
+                            </div>
+                            <span id="badgeActiveActivityCount" style="background: rgba(22, 163, 74, 0.2); color: #15803d; font-size: 0.85rem; font-weight: 900; padding: 6px 14px; border-radius: 12px; border: 1.5px solid #16a34a; box-shadow: 0 2px 8px rgba(22,163,74,0.2);">
+                                3 ACTIVE
+                            </span>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+
+                            <!-- 1. Active B2C Produce Listings Sub-Card -->
+                            <div style="background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1.5px solid rgba(56, 189, 248, 0.7); border-radius: 18px; padding: 1.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 1.3rem;">📦</span>
+                                        <div>
+                                            <span style="font-size: 1.05rem; font-weight: 900; color: #0f172a;">Active B2C Produce Listings</span>
+                                            <div style="font-size: 0.78rem; font-weight: 700; color: #64748b;">Direct farmgate harvest lots & buying requirements posted to market</div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span id="badgeB2COrdersCount" style="background: rgba(2, 132, 199, 0.15); color: #0284c7; font-size: 0.78rem; font-weight: 900; padding: 4px 10px; border-radius: 8px; border: 1px solid #38bdf8;">
+                                            1 Live
+                                        </span>
+                                        <a href="b2c_selling.html" style="font-size: 0.8rem; font-weight: 900; color: #0284c7; text-decoration: none; background: #e0f2fe; padding: 4px 10px; border-radius: 8px; border: 1px solid #bae6fd; transition: all 0.2s;">+ Post New</a>
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Listings Container -->
+                                <div id="activityB2COrdersList" style="display: flex; flex-direction: column; gap: 8px;">
+                                    <!-- Populated dynamically via profile.js -->
+                                </div>
+                            </div>
+
+                            <!-- 2. Executed & Active Escrow Trade Contracts Sub-Card -->
+                            <div style="background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1.5px solid rgba(16, 185, 129, 0.7); border-radius: 18px; padding: 1.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 1.3rem;">🤝</span>
+                                        <div>
+                                            <span style="font-size: 1.05rem; font-weight: 900; color: #0f172a;">Escrow Trade Contracts & Inquiries</span>
+                                            <div style="font-size: 0.78rem; font-weight: 700; color: #64748b;">Direct trading deals with verified buyers, hotels & exporters</div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span id="badgeContractsCount" style="background: rgba(22, 163, 74, 0.15); color: #15803d; font-size: 0.78rem; font-weight: 900; padding: 4px 10px; border-radius: 8px; border: 1px solid #16a34a;">
+                                            1 Done • 1 Active
+                                        </span>
+                                        <a href="market.html" style="font-size: 0.8rem; font-weight: 900; color: #15803d; text-decoration: none; background: #dcfce7; padding: 4px 10px; border-radius: 8px; border: 1px solid #bbf7d0; transition: all 0.2s;">Explore Buyers</a>
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Contracts Container -->
+                                <div id="activityContractsList" style="display: flex; flex-direction: column; gap: 10px;">
+                                    <!-- Populated dynamically via profile.js -->
+                                </div>
+                            </div>
+
+                        </div>
                     </div>
 
                     <!-- Digital Farmer Identity Passport Live Card -->
@@ -838,8 +837,14 @@
         </div>
     </div>
 
+    <!-- Firebase SDK (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js?v=2.0"></script>
+
     <script src="translations.js"></script>
-    <script src="profile.js"></script>
+    <script src="profile.js?v=20260831_1"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const langSwitch = document.getElementById('lang-switch');

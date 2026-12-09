@@ -213,6 +213,23 @@ function initRentingApp() {
     renderRentingGrid();
     renderLaborGrid();
     populateCategoryDropdown('machine');
+
+    // Real-Time Live Firestore Synchronization
+    if (typeof listenToEquipmentInFirestore === 'function') {
+        listenToEquipmentInFirestore((remoteEquipment) => {
+            if (remoteEquipment && remoteEquipment.length > 0) {
+                remoteEquipment.forEach(eq => {
+                    const idx = MACHINERY_DB.findIndex(m => m.id === eq.id);
+                    if (idx >= 0) {
+                        MACHINERY_DB[idx] = { ...MACHINERY_DB[idx], ...eq };
+                    } else {
+                        MACHINERY_DB.unshift(eq);
+                    }
+                });
+                renderRentingGrid();
+            }
+        });
+    }
 }
 
 function loadUserListings() {
@@ -719,16 +736,23 @@ function handleListMachineSubmit(e) {
             category: document.getElementById('lst-category').value || 'tillage',
             hp: 'Verified Equipment',
             rate: rate,
+            ratePerHour: rate,
             unit: unit,
             owner: owner,
             phone: phone,
+            ownerPhone: phone,
             distance: distance,
+            location: distance,
+            available: true,
             image: previewImg || 'john_deere_tractor.png',
             badge: 'User Listed',
             desc: `Available for hire directly from ${owner}.`
         };
 
         MACHINERY_DB.unshift(newMachine);
+        if (typeof saveEquipmentToFirestore === 'function') {
+            saveEquipmentToFirestore(newMachine);
+        }
         saveUserListings();
         renderRentingGrid();
         switchRentingTab('equipment');

@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: "Stage 2: Verify Load Test Data"
-        run: test -f web_app/LOAD_TEST_REPORT.md || exit 1
+        run: test -f docs/LOAD_TEST_REPORT.md || exit 1
 
       - name: "Stage 3: Publish Load Test Summary"
         if: always()

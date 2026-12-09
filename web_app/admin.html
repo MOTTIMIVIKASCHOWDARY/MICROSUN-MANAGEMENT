@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Admin Control Center - MICROSUN MANAGEMENT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html, body {
+            height: auto !important;
+            min-height: 100vh !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            background-color: #081109 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            font-family: 'Outfit', sans-serif;
+            color: #0f172a;
+        }
+
+        .bg-overlay {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            pointer-events: none !important;
+            z-index: 0 !important;
+        }
+
+        .admin-wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 4rem 1rem;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .admin-header-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.98));
+            border-radius: 20px;
+            padding: 1.4rem 2rem;
+            color: #000000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35);
+            margin-bottom: 1.2rem;
+        }
+
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            border-radius: 16px;
+            padding: 1.1rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+        .admin-stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .admin-stat-val {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .admin-stat-lbl {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 6px;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .admin-tab-btn {
+            flex: 1;
+            padding: 12px 14px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .admin-tab-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .admin-section-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 1.8rem;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.88rem;
+        }
+
+        .data-table th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 0.76rem;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .badge-role {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+
+        .btn-action-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .hamburger-btn {
+            display: none !important;
+        }
+
+        /* Modal Styles */
+        .admin-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .admin-modal-overlay.open {
+            display: flex;
+        }
+        .admin-modal-box {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.8rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            border: 1.5px solid #cbd5e1;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay"></div>
+
+    <div class="admin-wrapper">
+        
+        <!-- Master Admin Header (No Home, No Profile buttons - Super Admin only) -->
+                <div class="admin-header-card">
+                    <div>
+                        <div style="font-size: 0.82rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;">🛡️ Master Control Center</div>
+                        <h1 style="margin: 3px 0 0 0; font-size: 1.75rem; font-weight: 900; letter-spacing: -0.5px;">MICROSUN Platform Administration</h1>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div style="text-align: right;">
+                            <span style="background: #000000; color: #fef08a; font-weight: 900; font-size: 0.8rem; padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(254, 240, 138, 0.4);">SUPER ADMIN ACTIVE</span>
+                            <div style="font-size: 0.8rem; font-weight: 800; margin-top: 3px; color: #000;">vikaschowdary.gamer@gamil.com</div>
+                        </div>
+                        <button onclick="localStorage.removeItem('isLoggedIn'); window.location.href='index.html'" style="background: #dc2626; color: #ffffff; border: none; padding: 9px 18px; border-radius: 12px; font-weight: 900; font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);">
+                            🚪 Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Emergency Broadcast Advisory Banner (Syncs live with Firestore) -->
+                <div id="adminAdvisoryBanner" style="background: #b45309; color: #ffffff; padding: 12px 18px; border-radius: 14px; margin-bottom: 1.2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(180, 83, 9, 0.25);">
+                    <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                        <span style="font-size: 1.3rem;">📢</span>
+                        <div>
+                            <div style="font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #fef08a;">Live Platform Advisory • Firestore Realtime Sync</div>
+                            <div id="adminAdvisoryText" style="font-size: 0.92rem; font-weight: 800; margin-top: 2px;">⚡ Advisory Active: Ensure optimal potassium spray schedule during shoot emergence.</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openEditAdvisoryModal()" style="background: rgba(255, 255, 255, 0.25); color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.5); padding: 7px 14px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap;">
+                        ✏️ Edit Advisory
+                    </button>
+                </div>
+
+                <!-- Admin Top Telemetry Stats (Live Firestore Synced) -->
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-val" id="statUsersCount" style="color: #0284c7;">--</div>
+                        <div class="admin-stat-lbl">Registered Farmers & Buyers</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-val" id="statOrdersCount" style="color: #16a34a;">--</div>
+                        <div class="admin-stat-lbl">Live Marketplace Batches</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-val" id="statEquipmentCount" style="color: #ea580c;">--</div>
+                        <div class="admin-stat-lbl">Machinery Fleet Units</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-val" id="statWorkersCount" style="color: #0d9488;">--</div>
+                        <div class="admin-stat-lbl">Verified Manpower Crews</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-val" id="statContractsCount" style="color: #f59e0b;">--</div>
+                        <div class="admin-stat-lbl">Escrow Trade Contracts</div>
+                    </div>
+                </div>
+
+                <!-- All 6 Admin Studio Tabs (Full parity with Android App) -->
+                <div class="admin-tabs">
+                    <button type="button" class="admin-tab-btn active" onclick="switchAdminTab('usersTab', this)">👥 Registered Users</button>
+                    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('b2cTab', this)">🛒 Live B2C Orders</button>
+                    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('equipmentTab', this)">🚜 Equipment Rentals</button>
+                    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('workersTab', this)">👷 Manpower Crews</button>
+                    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('mspTab', this)">🍌 24 Cultivars MSP</button>
+                    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('contractsTab', this)">🤝 Trade Contracts & Escrow</button>
+                </div>
+
+                <!-- TAB 1: User Directory -->
+                <div id="usersTab" class="admin-section-card admin-view">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;">
+                        <h2 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; margin: 0;">👥 Registered Platform Users (Live Cloud Sync)</h2>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="inpUserSearch" placeholder="🔍 Search name, phone, state..." onkeyup="filterUsersTable()" style="padding: 8px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem; outline: none;">
+                            <button type="button" onclick="openAddUserModal()" class="btn-action-small" style="background: #15803d; color: #fff; padding: 8px 14px;">➕ Add Farmer</button>
+                            <button type="button" onclick="loadLiveUsersFromFirestore()" class="btn-action-small" style="background: #0284c7; color: #fff; padding: 8px 14px;">🔄 Sync Live</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>User / Farmer</th>
+                                    <th>Role</th>
+                                    <th>Phone</th>
+                                    <th>State & Land</th>
+                                    <th>Escrow UPI</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="6" style="text-align: center; color: #64748b;">Loading live users from Firestore...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Live B2C Orders & Listings -->
+                <div id="b2cTab" class="admin-section-card admin-view" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h2 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; margin: 0;">🛒 Live B2C Harvests & Buyer Orders</h2>
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #64748b;">Direct producer-to-buyer transactions</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" onclick="openAddB2COrderModal()" class="btn-action-small" style="background: #15803d; color: #fff; padding: 8px 14px;">➕ Post New Harvest Batch</button>
+                            <button type="button" onclick="loadLiveB2COrders()" class="btn-action-small" style="background: #16a34a; color: #fff; padding: 8px 14px;">🔄 Refresh Marketplace</button>
+                        </div>
+                    </div>
+                    <div id="adminB2CListingsContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: Equipment Rentals Logistics -->
+                <div id="equipmentTab" class="admin-section-card admin-view" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h2 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; margin: 0;">🚜 Equipment & Machinery Rental Fleet</h2>
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #64748b;">Realtime machinery availability and dispatch hub</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" onclick="openAddEquipmentModal()" class="btn-action-small" style="background: #ea580c; color: #fff; padding: 8px 14px;">➕ Add Equipment</button>
+                            <button type="button" onclick="loadLiveEquipment()" class="btn-action-small" style="background: #475569; color: #fff; padding: 8px 14px;">🔄 Refresh Fleet</button>
+                        </div>
+                    </div>
+                    <div id="adminEquipmentContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 4: Manpower Crews -->
+                <div id="workersTab" class="admin-section-card admin-view" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h2 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; margin: 0;">👷 Verified Manpower & Harvesting Crews</h2>
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #64748b;">Skilled banana harvesting & precision crop care teams</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" onclick="openAddWorkerModal()" class="btn-action-small" style="background: #0d9488; color: #fff; padding: 8px 14px;">➕ Add Crew</button>
+                            <button type="button" onclick="loadLiveWorkers()" class="btn-action-small" style="background: #475569; color: #fff; padding: 8px 14px;">🔄 Refresh Crews</button>
+                        </div>
+                    </div>
+                    <div id="adminWorkersContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 5: 24 Variety MSP Controller -->
+                <div id="mspTab" class="admin-section-card admin-view" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h2 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; margin: 0;">🍌 24 Banana Cultivars Floor Rates & MSP Matrix</h2>
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #64748b;">Official ICAR-NRCB & Mandi Benchmark Pricing</div>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <input type="text" id="inpMspSearch" placeholder="🔍 Search cultivar..." onkeyup="filterMSPRates()" style="padding: 8px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem; outline: none;">
+                            <select id="selMspCategory" onchange="filterMSPRates()" style="padding: 8px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.85rem;">
+                                <option value="ALL">All 4 Categories</option>
+                                <option value="Commercial Dessert">Commercial Dessert</option>
+                                <option value="Processing & Cooking">Processing & Cooking</option>
+                                <option value="Premium & Medicinal">Premium & Medicinal</option>
+                                <option value="ICAR-NRCB Elite">ICAR-NRCB Elite</option>
+                            </select>
+                            <button type="button" onclick="saveAdminMSPRates()" class="btn-action-small" style="background: #2563eb; color: #fff; padding: 8px 16px;">💾 Save Rate Matrix</button>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px;" id="mspRatesGrid">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 6: Trade Contracts & Escrow -->
+                <div id="contractsTab" class="admin-section-card admin-view" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <h2 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; margin: 0;">🤝 Escrow Trade Contracts Ledger</h2>
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #64748b;">Direct Escrow Settlements & Multi-party Verification</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" onclick="openAddContractModal()" class="btn-action-small" style="background: #f59e0b; color: #000; padding: 8px 14px;">➕ Create Escrow Contract</button>
+                            <button type="button" onclick="loadLiveContracts()" class="btn-action-small" style="background: #0284c7; color: #fff; padding: 8px 14px;">🔄 Refresh Contracts</button>
+                        </div>
+                    </div>
+                    <div id="adminContractsContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+                </div>
+
+            </div>
+
+    <!-- MODAL 1: Inspect User Details -->
+    <div id="modalInspectUser" class="admin-modal-overlay">
+        <div class="admin-modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 1rem;">
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 900; color: #0f172a;" id="inspectUserName">User Profile Details</h3>
+                <button type="button" onclick="closeAdminModals()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+            </div>
+            <div id="inspectUserContent" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem;">
+                <!-- Dynamically injected -->
+            </div>
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button type="button" onclick="closeAdminModals()" style="background: #e2e8f0; color: #0f172a; border: none; padding: 8px 18px; border-radius: 10px; font-weight: 800; cursor: pointer;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Edit User Profile (Full Master Editor Access) -->
+    <div id="modalEditUser" class="admin-modal-overlay">
+        <div class="admin-modal-box" style="max-width: 720px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 1.2rem;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.3rem; font-weight: 900; color: #0f172a;">✏️ Master User Profile Editor</h3>
+                    <p style="margin: 3px 0 0 0; font-size: 0.8rem; font-weight: 700; color: #64748b;">Super Admin Authorization: Full access to modify all farmer & buyer profile credentials</p>
+                </div>
+                <button type="button" onclick="closeAdminModals()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+            </div>
+
+            <form onsubmit="handleSaveEditedUser(event)" style="display: flex; flex-direction: column; gap: 14px;">
+                <input type="hidden" id="editUserId">
+
+                <!-- SECTION 1: Personal & Contact Identity -->
+                <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px;">
+                    <div style="font-size: 0.85rem; font-weight: 900; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <span>👤</span> 1. Personal & Contact Credentials
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Full Name / Enterprise Title</label>
+                            <input type="text" id="editUserName" required style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Role / Category</label>
+                            <select id="editUserRole" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem;">
+                                <option value="Farmer">🌾 Farmer (Agricultural Producer)</option>
+                                <option value="Hotels & Resorts Association">🏨 Hotels & Resorts Association</option>
+                                <option value="Chips & Snack Processors">🍟 Chips & Snack Processors</option>
+                                <option value="Gulf & Middle East Agro Exporters">🚢 Gulf & Middle East Agro Exporters</option>
+                                <option value="Fresh / Smart Bazaar">🏬 Fresh / Smart Bazaar</option>
+                                <option value="Buyer">🛒 Verified Buyer / Wholesaler</option>
+                                <option value="Trader">🤝 Produce Trader / Commission Agent</option>
+                                <option value="SuperAdmin">🛡️ Super Admin / Operator</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Email Address</label>
+                            <input type="email" id="editUserEmail" required style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Phone Number</label>
+                            <input type="tel" id="editUserPhone" required style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: Land & Location Attributes -->
+                <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px;">
+                    <div style="font-size: 0.85rem; font-weight: 900; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <span>🗺️</span> 2. Farm Location & Soil Classification
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Farm Location State</label>
+                            <select id="editUserState" onchange="handleAdminEditStateChange()" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem;">
+                                <!-- Dynamically populated from indianDistrictsData -->
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">District & Tehsil / Mandal</label>
+                            <select id="editUserDistrict" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem;">
+                                <!-- Dynamically populated from selected state -->
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Farm Size (Acres)</label>
+                            <input type="number" step="0.1" id="editUserFarmSize" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Soil Type</label>
+                            <select id="editUserSoilType" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem;">
+                                <option value="alluvial">Alluvial Soil (River Basin)</option>
+                                <option value="red_laterite">Red Laterite Soil</option>
+                                <option value="black_cotton">Black Cotton Soil (Regur)</option>
+                                <option value="clay_loam">Clay Loam (High Retention)</option>
+                                <option value="sandy_loam">Sandy Loam (Optimal Drainage)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Irrigation Facility</label>
+                            <select id="editUserIrrigation" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem;">
+                                <option value="drip">Automated Precision Drip</option>
+                                <option value="borewell">Solar Borewell Pump</option>
+                                <option value="canal">Canal Gravity Flow</option>
+                                <option value="sprinkler">Micro-Sprinkler</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: Banana Cultivar & Dates -->
+                <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px;">
+                    <div style="font-size: 0.85rem; font-weight: 900; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <span>🍌</span> 3. Cultivar & Harvest Schedule
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Primary Banana Variety (24 Cultivars)</label>
+                        <select id="editUserCropVariety" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.88rem;">
+                            <option value="Grand Naine (G9)">Grand Naine (G9) [Export Standard]</option>
+                            <option value="Robusta (Harichhal)">Robusta (Harichhal) [Commercial Leader]</option>
+                            <option value="Nendran (Ethakkaya)">Nendran (Ethakkaya) [Chips Grade]</option>
+                            <option value="Red Banana (Seevazhai)">Red Banana (Seevazhai) [Premium Superfood]</option>
+                            <option value="Poovan (Mysore)">Poovan (Mysore) [Traditional Table]</option>
+                            <option value="Rasthali (Silk)">Rasthali (Silk) [Sweet Aromatic]</option>
+                            <option value="Yelakki (Yelakkibale)">Yelakki (Yelakkibale) [Mini Table]</option>
+                            <option value="Monthan (Raw Banana)">Monthan (Raw Banana) [Cooking Grade]</option>
+                            <option value="Karpuravalli">Karpuravalli [High Sugar]</option>
+                            <option value="Pachanadan">Pachanadan [Drought Tolerant]</option>
+                            <option value="Sirumalai Hill Banana">Sirumalai Hill GI Banana [GI Tag Certified]</option>
+                            <option value="Giant Governor">Giant Governor [High Yield]</option>
+                            <option value="Ney Poovan">Ney Poovan (Elakki Bale) [Aromatic Fragrance]</option>
+                            <option value="Matti Banana">Matti Banana [Kanyakumari GI Tag]</option>
+                            <option value="Champa Banana">Champa (Desi Banana) [Eastern Desi]</option>
+                            <option value="Srimanti">Srimanti [Tissue Culture]</option>
+                            <option value="Kanthali">Kanthali [Regional Favorite]</option>
+                            <option value="Dwarf Cavendish">Dwarf Cavendish [Global Benchmark]</option>
+                            <option value="Malbhog">Malbhog [Bihar GI Special]</option>
+                            <option value="Grand Naine Class A+">Grand Naine Export Class A+ [Class A+ Export]</option>
+                            <option value="Virupakshi">Virupakshi (Kodaikanal Hill) [Kodaikanal GI Tag]</option>
+                            <option value="Kamalapur Red Banana">Kamalapur Red Banana [Karnataka GI Tag]</option>
+                            <option value="Nanjanagud Rasabale">Nanjanagud Rasabale [Heritage GI Tag]</option>
+                            <option value="Chengalikodan Nendran">Chengalikodan Nendran [Thrissur GI Tag]</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Planting Date</label>
+                            <input type="date" id="editUserPlantingDate" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Target Harvest Readiness Date</label>
+                            <input type="date" id="editUserHarvestDate" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: Escrow & Bank Details -->
+                <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px;">
+                    <div style="font-size: 0.85rem; font-weight: 900; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <span>💳</span> 4. Escrow Payout & Banking Configuration
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Direct Escrow UPI ID</label>
+                            <input type="text" id="editUserUpiId" placeholder="farmer@upi" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Bank Account Number</label>
+                            <input type="text" id="editUserBankAcc" placeholder="918237465012" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Bank Name</label>
+                            <input type="text" id="editUserBankName" placeholder="State Bank of India" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Bank IFSC Code</label>
+                            <input type="text" id="editUserIfsc" placeholder="SBIN0004812" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.78rem; font-weight: 800; display: block; margin-bottom: 4px; color: #475569;">Account Beneficiary</label>
+                            <input type="text" id="editUserHolder" placeholder="Ramesh Kumar" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 5: Advisory Notifications & Alerts -->
+                <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px;">
+                    <div style="font-size: 0.85rem; font-weight: 900; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <span>🔔</span> 5. Alerts & Platform Intelligence
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
+                            <input type="checkbox" id="editUserSmsAlerts" checked style="width: 18px; height: 18px;">
+                            <span>SMS Weather & Pest</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
+                            <input type="checkbox" id="editUserWhatsappAlerts" checked style="width: 18px; height: 18px;">
+                            <span>WhatsApp Digest</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
+                            <input type="checkbox" id="editUserPriceAlerts" checked style="width: 18px; height: 18px;">
+                            <span>Daily Mandi Rates</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 6px;">
+                    <button type="submit" style="flex: 1; background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none; padding: 13px; border-radius: 12px; font-weight: 900; font-size: 0.98rem; cursor: pointer; box-shadow: 0 4px 15px rgba(22, 163, 74, 0.35);">
+                        💾 Save Master User Update to Firestore
+                    </button>
+                    <button type="button" onclick="closeAdminModals()" style="background: #e2e8f0; color: #0f172a; border: none; padding: 13px 20px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer;">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Add New Farmer -->
+    <div id="modalAddUser" class="admin-modal-overlay">
+        <div class="admin-modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 1rem;">
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 900; color: #0f172a;">➕ Register New Farmer Partner</h3>
+                <button type="button" onclick="closeAdminModals()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+            </div>
+            <form onsubmit="handleCreateNewFarmer(event)" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label style="font-size: 0.82rem; font-weight: 800; display: block; margin-bottom: 4px;">Farmer Full Name</label>
+                    <input type="text" id="addUserName" placeholder="e.g. Ramesh Kumar" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: 800; display: block; margin-bottom: 4px;">Email Address</label>
+                        <input type="email" id="addUserEmail" placeholder="farmer@microsun.ai" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: 800; display: block; margin-bottom: 4px;">Mobile Phone</label>
+                        <input type="text" id="addUserPhone" placeholder="9842109876" required style="width: 100%; box-sizing: border-box; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800;">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: 800; display: block; margin-bottom: 4px;">Farm Size (Acres)</label>
+                        <input type="number" step="0.5" id="addUserFarmSize" value="10.0" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: 800; display: block; margin-bottom: 4px;">State Location</label>
+                        <input type="text" id="addUserState" value="Tamil Nadu (Trichy)" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800;">
+                    </div>
+                </div>
+                <button type="submit" style="background: #15803d; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 0.95rem; cursor: pointer; margin-top: 6px;">
+                    🚀 Register & Save to Live Cloud
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Edit Emergency Platform Advisory -->
+    <div id="modalEditAdvisory" class="admin-modal-overlay">
+        <div class="admin-modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 1rem;">
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 900; color: #b45309;">📢 Update Platform Emergency Advisory</h3>
+                <button type="button" onclick="closeAdminModals()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+            </div>
+            <form onsubmit="handleSaveAdvisory(event)" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label style="font-size: 0.82rem; font-weight: 800; display: block; margin-bottom: 4px;">Broadcast Advisory Message</label>
+                    <textarea id="inpAdvisoryContent" rows="4" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 800; font-size: 0.92rem;"></textarea>
+                </div>
+                <button type="submit" style="background: #b45309; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 0.95rem; cursor: pointer;">
+                    📢 Broadcast Live Across All Web & Mobile Apps
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+
+    <!-- App Scripts -->
+    <script src="firebase-config.js?v=20260831_1"></script>
+    <script src="indian_districts.js"></script>
+    <script src="translations.js"></script>
+    <script src="admin.js?v=20260831_2"></script>
+</body>
+</html>

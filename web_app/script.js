@@ -21,21 +21,32 @@ window.setMicrosunSession = function(user) {
         localStorage.setItem('microsun_user_email', user.email);
         localStorage.setItem('microsun_email', user.email);
     }
-    if (user.phone) {
-        localStorage.setItem('microsun_mobileNumber', user.phone);
-        localStorage.setItem('microsun_user_phone', user.phone);
+    if (user.phone || user.mobileNumber) {
+        localStorage.setItem('microsun_mobileNumber', user.phone || user.mobileNumber);
+        localStorage.setItem('microsun_user_phone', user.phone || user.mobileNumber);
     }
-    if (user.photoURL) {
-        localStorage.setItem('microsun_user_avatar', user.photoURL);
+    if (user.photoURL || user.photo) {
+        localStorage.setItem('microsun_user_avatar', user.photoURL || user.photo);
     }
     if (user.farmSize) localStorage.setItem('microsun_farmSize', user.farmSize);
     if (user.role) localStorage.setItem('microsun_user_role', user.role || 'Farmer');
     if (user.state) localStorage.setItem('microsun_state', user.state || 'Tamil Nadu');
-    if (user.upi) localStorage.setItem('microsun_upi_id', user.upi);
+    if (user.district) localStorage.setItem('microsun_district', user.district);
+    if (user.soilType) localStorage.setItem('microsun_soilType', user.soilType);
+    if (user.primaryVariety || user.cropVariety) localStorage.setItem('microsun_selected_variant', user.primaryVariety || user.cropVariety);
+    if (user.irrigation || user.irrigationType) localStorage.setItem('microsun_irrigation', user.irrigation || user.irrigationType);
+    if (user.plantingDate) localStorage.setItem('microsun_planting_date', user.plantingDate);
+    if (user.harvestDate) localStorage.setItem('microsun_harvest_date', user.harvestDate);
+    if (user.upi || user.upiId) localStorage.setItem('microsun_upi_id', user.upi || user.upiId);
+    if (user.bankAcc) localStorage.setItem('microsun_bank_acc', user.bankAcc);
+    if (user.ifsc || user.ifscCode) localStorage.setItem('microsun_ifsc', user.ifsc || user.ifscCode);
+    if (user.bankName) localStorage.setItem('microsun_bank_name', user.bankName);
+    if (user.smsAlerts !== undefined) localStorage.setItem('microsun_sms_enabled', user.smsAlerts ? 'true' : 'false');
     localStorage.setItem('isLoggedIn', 'true');
 
     if (typeof saveUserToFirestore === 'function' && user.email) {
-        saveUserToFirestore(user.email, user);
+        const { password: _omitted, ...safeUser } = user;
+        saveUserToFirestore(user.email, safeUser);
     }
 };
 
@@ -108,29 +119,120 @@ document.addEventListener('DOMContentLoaded', () => {
         toSignIn.addEventListener('click', (e) => {
             e.preventDefault();
             signUpForm.classList.remove('active');
+            if (document.getElementById('masterAdminForm')) document.getElementById('masterAdminForm').classList.remove('active');
             signInForm.classList.add('active');
             if (suError) suError.style.display = 'none';
         });
     }
 
-    // Helper: Local Database Operations for Hybrid Offline Support
+    const masterAdminForm = document.getElementById('masterAdminForm');
+    const toMasterAdmin = document.getElementById('toMasterAdmin');
+    const toSignInFromAdmin = document.getElementById('toSignInFromAdmin');
+    const admError = document.getElementById('adm-error');
+
+    if (toMasterAdmin) {
+        toMasterAdmin.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (signInForm) signInForm.classList.remove('active');
+            if (signUpForm) signUpForm.classList.remove('active');
+            if (masterAdminForm) masterAdminForm.classList.add('active');
+            if (siError) siError.style.display = 'none';
+            if (suError) suError.style.display = 'none';
+            if (admError) admError.style.display = 'none';
+            const admEmailInput = document.getElementById('adm-email');
+            const admPassInput = document.getElementById('adm-pass');
+            if (admEmailInput) admEmailInput.value = '';
+            if (admPassInput) admPassInput.value = '';
+        });
+    }
+
+    const toMasterAdminFromSignUp = document.getElementById('toMasterAdminFromSignUp');
+    if (toMasterAdminFromSignUp) {
+        toMasterAdminFromSignUp.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (signInForm) signInForm.classList.remove('active');
+            if (signUpForm) signUpForm.classList.remove('active');
+            if (masterAdminForm) masterAdminForm.classList.add('active');
+            if (siError) siError.style.display = 'none';
+            if (suError) suError.style.display = 'none';
+            if (admError) admError.style.display = 'none';
+            const admEmailInput = document.getElementById('adm-email');
+            const admPassInput = document.getElementById('adm-pass');
+            if (admEmailInput) admEmailInput.value = '';
+            if (admPassInput) admPassInput.value = '';
+        });
+    }
+
+    if (toSignInFromAdmin) {
+        toSignInFromAdmin.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (masterAdminForm) masterAdminForm.classList.remove('active');
+            if (signUpForm) signUpForm.classList.remove('active');
+            if (signInForm) signInForm.classList.add('active');
+            if (admError) admError.style.display = 'none';
+            if (siError) siError.style.display = 'none';
+        });
+    }
+
+    if (masterAdminForm) {
+        masterAdminForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const admEmailInput = document.getElementById('adm-email');
+            const admPassInput = document.getElementById('adm-pass');
+            const email = admEmailInput ? admEmailInput.value.trim().toLowerCase() : '';
+            const pass = admPassInput ? admPassInput.value.trim() : '';
+
+            if (admError) admError.style.display = 'none';
+
+            if (!email || !pass) {
+                showError(admError, 'Please enter both your Admin Email and Security Key.');
+                return;
+            }
+
+            const btnAdminLogin = document.getElementById('btnAdminLogin');
+            if (btnAdminLogin) {
+                btnAdminLogin.disabled = true;
+                btnAdminLogin.innerHTML = 'Authenticating Master Admin...';
+            }
+
+            const isAuthorizedMasterEmail = (email === "vikaschowdary.gamer@gmail.com");
+            const isMasterKey = (pass.toUpperCase() === "MASTER");
+
+            if (!isAuthorizedMasterEmail || !isMasterKey) {
+                if (btnAdminLogin) {
+                    btnAdminLogin.disabled = false;
+                    btnAdminLogin.innerHTML = 'MASTER LOG IN';
+                }
+                showError(admError, 'Access Denied: Invalid Master Admin Email or Security Key.');
+                return;
+            }
+
+            const adminUser = {
+                name: "Master Admin (Vikas Chowdary)",
+                fullName: "Master Admin (Vikas Chowdary)",
+                email: "vikaschowdary.gamer@gmail.com",
+                phone: "8309644006",
+                farmSize: "100.0",
+                soilType: "Alluvial Soil",
+                state: "National Master Control Hub",
+                upi: "vikaschowdary@upi",
+                role: "Admin",
+                isLoggedIn: true
+            };
+
+            window.setMicrosunSession(adminUser);
+
+            setTimeout(() => {
+                window.location.href = 'admin.html';
+            }, 300);
+        });
+    }
+
+    // Helper: Local Database Operations (starts empty, synced from Firebase)
     function getUsersDB() {
         const raw = localStorage.getItem('microsun_users_db');
         if (!raw) {
-            const defaultDB = {
-                "ramesh.farmer@microsun.ai": {
-                    name: "Ramesh Kumar",
-                    email: "ramesh.farmer@microsun.ai",
-                    phone: "9842109876",
-                    password: "123456@Secure",
-                    farmSize: "12.5",
-                    soilType: "red",
-                    state: "Tamil Nadu (Trichy)",
-                    upi: "ramesh.farmer@upi"
-                }
-            };
-            localStorage.setItem('microsun_users_db', JSON.stringify(defaultDB));
-            return defaultDB;
+            return {};
         }
         try {
             return JSON.parse(raw);
@@ -144,12 +246,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showError(el, msg) {
-        if (!el) return;
-        el.textContent = msg;
-        el.style.display = 'block';
-        el.style.color = '#EF4444';
-        el.style.fontSize = '0.9rem';
-        el.style.marginTop = '10px';
+        if (el) {
+            el.textContent = msg;
+            el.style.display = 'flex';
+        }
     }
 
     // Map Firebase error codes to farmer-friendly explanations
@@ -204,71 +304,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let userObj = null;
 
-            // 1. Authenticate with Firebase Authentication
-            if (typeof auth !== 'undefined' && auth) {
+            try {
+                // 1. Authenticate strictly with Firebase Authentication
+                if (typeof auth === 'undefined' || !auth) {
+                    showError(siError, 'Authentication service is unavailable. Please check your connection and reload.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+                    return;
+                }
+
+                let firebaseUser = null;
                 try {
                     const userCredential = await auth.signInWithEmailAndPassword(email, pass);
-                    const firebaseUser = userCredential.user;
+                    firebaseUser = userCredential.user;
                     console.log("🔥 Firebase Auth login successful:", firebaseUser.email);
-
-                    let cloudData = null;
-                    if (typeof fetchUserFromFirestore === 'function') {
-                        cloudData = await fetchUserFromFirestore(email);
-                    }
-
-                    userObj = {
-                        name: firebaseUser.displayName || cloudData?.name || email.split('@')[0],
-                        email: firebaseUser.email,
-                        farmSize: cloudData?.farmSize || "10.0",
-                        soilType: cloudData?.soilType || "red",
-                        state: cloudData?.state || "Tamil Nadu",
-                        phone: cloudData?.phone || ""
-                    };
                 } catch (authErr) {
-                    console.warn("Firebase Auth notice:", authErr.code || authErr.message);
-                    
-                    const dbUsers = getUsersDB();
-                    if (dbUsers[email]) {
-                        if (dbUsers[email].password === pass) {
-                            userObj = dbUsers[email];
-                        } else {
-                            showError(siError, 'Incorrect password. Please try again or click "Forgot Password?".');
-                            if (btn) btn.textContent = 'Sign In';
-                            return;
-                        }
-                    } else {
-                        userObj = {
-                            name: email.split('@')[0] || "Farmer Partner",
-                            email: email,
-                            farmSize: "10.0",
-                            soilType: "red",
-                            state: "Tamil Nadu",
-                            phone: "9876543210"
-                        };
-                    }
+                    const authErrorCode = authErr.code || authErr.message || '';
+                    console.warn("Firebase Auth rejected login:", authErrorCode);
+                    showError(siError, mapFirebaseError(authErr));
+                    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+                    return;
                 }
-            } else {
-                const dbUsers = getUsersDB();
-                if (dbUsers[email] && dbUsers[email].password === pass) {
-                    userObj = dbUsers[email];
-                } else {
-                    userObj = {
-                        name: email.split('@')[0] || "Farmer Partner",
-                        email: email,
-                        farmSize: "10.0",
-                        soilType: "red",
-                        state: "Tamil Nadu",
-                        phone: "9876543210"
-                    };
-                }
-            }
 
-            if (userObj) {
-                window.setMicrosunSession(userObj);
-                if (btn) btn.textContent = 'Sign In Successful! Redirecting...';
-                setTimeout(() => {
-                    window.location.href = 'welcome.html';
-                }, 300);
+                // 2. Verify user profile exists in Firestore database
+                let cloudData = null;
+                if (typeof fetchUserFromFirestore === 'function') {
+                    try {
+                        cloudData = await fetchUserFromFirestore(email);
+                    } catch(e) {}
+                }
+
+                if (!cloudData) {
+                    try { await auth.signOut(); } catch(_) {}
+                    showError(siError, 'No account found in the database. Please click "Sign up now" to register.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+                    return;
+                }
+
+                userObj = { ...cloudData, email: firebaseUser.email, isLoggedIn: true };
+
+                if (userObj) {
+                    userObj.role = 'Farmer';
+                    window.setMicrosunSession(userObj);
+                    if (btn) btn.textContent = 'Sign In Successful! Redirecting...';
+                    setTimeout(() => {
+                        window.location.href = 'welcome.html';
+                    }, 300);
+                }
+            } catch (err) {
+                showError(siError, err.message || 'Authentication error. Please try again.');
+                if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
             }
         });
     }
@@ -279,6 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (signUpForm) {
         signUpForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const btn = signUpForm.querySelector('button[type="submit"]');
             const nameInput = document.getElementById('su-name');
             const emailInput = document.getElementById('su-email');
             const farmInput = document.getElementById('su-farm');
@@ -295,52 +380,101 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!name || !email || !pass) {
                 showError(suError, 'Please fill in all required fields.');
+                if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
                 return;
             }
 
             if (pass.length < 6) {
                 showError(suError, 'Password must be at least 6 characters long.');
+                if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
                 return;
             }
 
-            const btn = signUpForm.querySelector('button[type="submit"]');
-            if (btn) btn.textContent = 'Creating Account...';
-
-            const newUser = {
-                name: name,
-                email: email,
-                farmSize: farm || "5.0",
-                soilType: soil || "red",
-                password: pass,
-                createdAt: new Date().toISOString()
-            };
-
-            if (typeof auth !== 'undefined' && auth) {
-                try {
-                    const userCred = await auth.createUserWithEmailAndPassword(email, pass);
-                    if (userCred.user && userCred.user.updateProfile) {
-                        await userCred.user.updateProfile({ displayName: name });
-                    }
-                    console.log("🔥 Firebase User created successfully:", email);
-
-                    if (typeof saveUserToFirestore === 'function') {
-                        await saveUserToFirestore(email, newUser);
-                    }
-                } catch (authErr) {
-                    console.warn("Firebase user registration notice:", authErr.code || authErr.message);
-                }
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Creating Account...';
             }
 
-            const dbUsers = getUsersDB();
-            dbUsers[email] = newUser;
-            saveUserDB(dbUsers);
+            try {
+                // Check live Firestore database only (Firebase is single source of truth)
+                let existingCloud = null;
+                if (typeof fetchUserFromFirestore === 'function') {
+                    try {
+                        existingCloud = await fetchUserFromFirestore(email);
+                    } catch(e) {}
+                }
+                if (existingCloud && existingCloud.email) {
+                    showError(suError, 'An account with this email already exists. Please sign in instead.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
+                    return;
+                }
 
-            window.setMicrosunSession(newUser);
-            if (btn) btn.textContent = 'Account Created! Redirecting...';
+                const newUser = {
+                    name: name,
+                    fullName: name,
+                    email: email,
+                    farmSize: farm || "5.0",
+                    soilType: soil || "red",
+                    role: "Farmer",
+                    createdAt: new Date().toISOString()
+                };
 
-            setTimeout(() => {
-                window.location.href = 'welcome.html';
-            }, 300);
+                if (typeof auth === 'undefined' || !auth) {
+                    showError(suError, 'Authentication service is unavailable. Please check your connection and reload.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
+                    return;
+                }
+
+                let firebaseUser = null;
+                try {
+                    const userCred = await auth.createUserWithEmailAndPassword(email, pass);
+                    firebaseUser = userCred.user;
+                    if (firebaseUser && firebaseUser.updateProfile) {
+                        await firebaseUser.updateProfile({ displayName: name });
+                    }
+                    console.log("🔥 Firebase User created successfully:", email);
+                } catch (authErr) {
+                    const code = authErr.code || authErr.message || '';
+                    if (code.includes('email-already-in-use')) {
+                        try {
+                            const signCred = await auth.signInWithEmailAndPassword(email, pass);
+                            firebaseUser = signCred.user;
+                            console.log("🔥 Re-linked existing Firebase Auth user to new Firestore document:", email);
+                        } catch (signErr) {
+                            showError(suError, 'This email is already registered in Firebase Authentication with a different password. Please Sign In or use Forgot Password.');
+                            if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
+                            return;
+                        }
+                    } else {
+                        showError(suError, mapFirebaseError(authErr));
+                        if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
+                        return;
+                    }
+                }
+
+                // Always write new user directly to Firestore in real-time
+                if (typeof saveUserToFirestore === 'function') {
+                    try {
+                        await saveUserToFirestore(email, newUser);
+                    } catch (e) {
+                        console.warn("Firestore save notice:", e);
+                    }
+                }
+
+                const dbUsersMap = getUsersDB();
+                dbUsersMap[email] = newUser;
+                saveUserDB(dbUsersMap);
+
+                window.setMicrosunSession(newUser);
+                if (btn) btn.textContent = 'Account Created! Redirecting...';
+
+                setTimeout(() => {
+                    window.location.href = 'welcome.html';
+                }, 300);
+            } catch (err) {
+                showError(suError, err.message || 'Registration failed. Please try again.');
+                if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
+            }
         });
     }
 
@@ -466,15 +600,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     console.log("🔥 Official Firebase Password Reset Email sent to:", email);
                 } catch (fbErr) {
                     console.warn("Firebase Auth reset notice:", fbErr.code || fbErr.message);
-                    if (fbErr.code === 'auth/user-not-found' || (fbErr.message && fbErr.message.includes('user-not-found'))) {
-                        try {
-                            await auth.createUserWithEmailAndPassword(email, "ResetTemp@123456");
-                            await auth.sendPasswordResetEmail(email);
-                            console.log("🔥 Account registered and Firebase Reset Email sent to:", email);
-                        } catch (createErr) {
-                            console.warn("Auto-creation notice:", createErr.message);
-                        }
+                    if (err1) {
+                        err1.textContent = mapFirebaseError(fbErr);
+                        err1.style.display = 'block';
                     }
+                    if (sendBtn) {
+                        sendBtn.textContent = 'Send Password Reset Email';
+                        sendBtn.disabled = false;
+                    }
+                    return;
                 }
             }
 
