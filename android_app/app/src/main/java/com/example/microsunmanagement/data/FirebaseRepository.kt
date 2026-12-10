@@ -41,6 +41,23 @@ class FirebaseRepository {
         }
 
         if (!authSuccess) {
+            val errMsg = authException?.message ?: ""
+            if (errMsg.contains("network-request-failed", ignoreCase = true)) {
+                return Result.failure(Exception("Network connection issue. Please check your internet connection."))
+            }
+            if (errMsg.contains("invalid-credential", ignoreCase = true) ||
+                errMsg.contains("wrong-password", ignoreCase = true) ||
+                errMsg.contains("user-not-found", ignoreCase = true)) {
+                val existsInDb = try {
+                    val d = firestore.collection("users").document(cleanDocKey(cleanEmail)).get().await()
+                    if (d.exists()) true else !firestore.collection("users").whereEqualTo("email", cleanEmail).limit(1).get().await().isEmpty
+                } catch (_: Exception) { false }
+                return if (!existsInDb) {
+                    Result.failure(Exception("No user found with this email. Please sign up."))
+                } else {
+                    Result.failure(Exception("Incorrect password. Please check and try again."))
+                }
+            }
             return Result.failure(Exception(mapFirebaseError(authException ?: Exception("Invalid email or password."))))
         }
 
@@ -60,27 +77,27 @@ class FirebaseRepository {
                     name = data?.get("name") as? String ?: (data?.get("fullName") as? String ?: cleanEmail.substringBefore("@")),
                     email = cleanEmail,
                     phone = data?.get("phone") as? String ?: (data?.get("mobileNumber") as? String ?: ""),
-                    farmSize = data?.get("farmSize") as? String ?: "5.0",
-                    soilType = data?.get("soilType") as? String ?: "Red Loamy Soil",
-                    state = data?.get("state") as? String ?: "Tamil Nadu",
-                    upi = data?.get("upi") as? String ?: "${cleanEmail.substringBefore("@")}@upi",
+                    farmSize = data?.get("farmSize") as? String ?: "",
+                    soilType = data?.get("soilType") as? String ?: "",
+                    state = data?.get("state") as? String ?: "",
+                    upi = data?.get("upi") as? String ?: "",
                     role = data?.get("role") as? String ?: "Farmer",
-                    district = data?.get("district") as? String ?: "Trichy / Lalgudi Block",
-                    primaryVariety = data?.get("primaryVariety") as? String ?: (data?.get("cropVariety") as? String ?: "Grand Naine (G9)"),
-                    irrigationType = data?.get("irrigationType") as? String ?: "Automated Precision Drip",
-                    plantingDate = data?.get("plantingDate") as? String ?: "2025-10-15",
-                    harvestDate = data?.get("harvestDate") as? String ?: "2026-08-01",
+                    district = data?.get("district") as? String ?: "",
+                    primaryVariety = data?.get("primaryVariety") as? String ?: (data?.get("cropVariety") as? String ?: ""),
+                    irrigationType = data?.get("irrigationType") as? String ?: "",
+                    plantingDate = data?.get("plantingDate") as? String ?: "",
+                    harvestDate = data?.get("harvestDate") as? String ?: "",
                     bankAcc = data?.get("bankAcc") as? String ?: "",
                     ifscCode = data?.get("ifscCode") as? String ?: "",
-                    bankName = data?.get("bankName") as? String ?: "State Bank of India - Trichy Main",
+                    bankName = data?.get("bankName") as? String ?: "",
                     giTag = data?.get("giTag") as? String ?: "",
                     organicCert = data?.get("organicCert") as? String ?: "",
                     fssai = data?.get("fssai") as? String ?: "",
-                    packagingStandard = data?.get("packagingStandard") as? String ?: "Export Corrugated Cartons (13.5 Kg)",
+                    packagingStandard = data?.get("packagingStandard") as? String ?: "",
                     smsAlerts = (data?.get("smsAlerts") as? Boolean) ?: true,
                     buyerAlerts = (data?.get("buyerAlerts") as? Boolean) ?: true,
                     escrowAlerts = (data?.get("escrowAlerts") as? Boolean) ?: true,
-                    farmerId = data?.get("farmerId") as? String ?: "IND-TN-${(cleanEmail.hashCode() and 0x7FFFFFFF) % 100000000}",
+                    farmerId = data?.get("farmerId") as? String ?: "",
                     isLoggedIn = true
                 )
             }
@@ -90,10 +107,10 @@ class FirebaseRepository {
             name = auth.currentUser?.displayName?.takeIf { it.isNotBlank() }
                 ?: cleanEmail.substringBefore("@").replace(".", " ").replaceFirstChar { it.uppercase() },
             email = cleanEmail,
-            farmSize = "5.0",
-            soilType = "Red Loamy Soil",
-            state = "Tamil Nadu",
-            upi = "${cleanEmail.substringBefore("@")}@upi",
+            farmSize = "",
+            soilType = "",
+            state = "",
+            upi = "",
             role = "Farmer",
             isLoggedIn = true
         ).also { rebuilt ->

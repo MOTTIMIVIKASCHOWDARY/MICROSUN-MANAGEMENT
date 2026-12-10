@@ -333,6 +333,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 } catch (authErr) {
                     const authErrorCode = authErr.code || authErr.message || '';
                     console.warn("Firebase Auth rejected login:", authErrorCode);
+
+                    if (authErrorCode === 'auth/network-request-failed') {
+                        showError(siError, 'Network connection issue while reaching Firebase. Please check your internet connection and try again.');
+                        if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+                        return;
+                    }
+
+                    if (authErrorCode === 'auth/invalid-credential' || authErrorCode === 'auth/wrong-password' || authErrorCode === 'auth/user-not-found') {
+                        let existingUser = null;
+                        if (typeof fetchUserFromFirestore === 'function') {
+                            try {
+                                existingUser = await fetchUserFromFirestore(email);
+                            } catch (_) {}
+                        }
+                        if (!existingUser) {
+                            showError(siError, 'No user found with this email. Please click "Sign up now" below.');
+                        } else {
+                            showError(siError, 'Incorrect password. Please try again or click "Forgot Password?".');
+                        }
+                        if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+                        return;
+                    }
+
                     showError(siError, mapFirebaseError(authErr));
                     if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
                     return;
@@ -354,22 +377,23 @@ document.addEventListener('DOMContentLoaded', () => {
                         name: fallbackName,
                         fullName: fallbackName,
                         email: firebaseUser.email,
-                        farmSize: "5.0",
-                        soilType: "red",
-                        state: "Tamil Nadu",
+                        farmSize: "",
+                        soilType: "",
+                        state: "",
                         phone: "",
-                        role: "Farmer",
+                        role: "",
+                        profileCompleted: false,
                         createdAt: new Date().toISOString(),
                         isLoggedIn: true
                     };
                 }
 
                 if (userObj) {
-                    userObj.role = 'Farmer';
+                    if (!userObj.role && userObj.profileCompleted) userObj.role = 'Farmer';
                     window.setMicrosunSession(userObj);
                     if (btn) btn.textContent = 'Sign In Successful! Redirecting...';
                     setTimeout(() => {
-                        window.location.href = 'welcome.html';
+                        window.location.href = userObj.profileCompleted ? 'welcome.html' : 'profile.html?onboarding=1';
                     }, 300);
                 }
             } catch (err) {
