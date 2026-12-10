@@ -205,6 +205,10 @@ function populateProfileStateOptions() {
     const selState = document.getElementById('profState');
     if (!selState) return;
     selState.innerHTML = '';
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent = '-- Select State / UT --';
+    selState.appendChild(emptyOpt);
     INDIA_ALL_STATES_DISTRICTS.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s.state;
@@ -219,10 +223,23 @@ function handleProfileStateChange(preselectedDistrict) {
     if (!selState || !selDistrict) return;
 
     const selectedStateName = selState.value;
+    selDistrict.innerHTML = '';
+    if (!selectedStateName) {
+        const emptyDist = document.createElement('option');
+        emptyDist.value = '';
+        emptyDist.textContent = '-- Select District --';
+        selDistrict.appendChild(emptyDist);
+        updateDigitalPassportCard();
+        return;
+    }
+
     const stateObj = INDIA_ALL_STATES_DISTRICTS.find(s => s.state === selectedStateName) || INDIA_ALL_STATES_DISTRICTS[0];
 
-    selDistrict.innerHTML = '';
-    
+    const emptyDist = document.createElement('option');
+    emptyDist.value = '';
+    emptyDist.textContent = '-- Select District --';
+    selDistrict.appendChild(emptyDist);
+
     // Add "All Districts / Regional Hub"
     const defaultOpt = document.createElement('option');
     defaultOpt.value = `All ${selectedStateName} Districts`;
@@ -249,7 +266,7 @@ function handleProfileStateChange(preselectedDistrict) {
     updateDigitalPassportCard();
 }
 
-// Load User Profile Data from localStorage with Smart Defaults
+// Load User Profile Data from localStorage (blank until user enters details)
 function loadUserProfile() {
     let currUser = null;
     try {
@@ -257,19 +274,28 @@ function loadUserProfile() {
         if (raw) currUser = JSON.parse(raw);
     } catch (e) {}
 
+    const rawSoil = (currUser && currUser.soilType) ? currUser.soilType : (localStorage.getItem('microsun_soilType') || '');
+    const soilMap = {
+        red: 'red_laterite',
+        laterite: 'red_laterite',
+        black: 'black_cotton',
+        alluvial: 'alluvial',
+        sandy: 'sandy_loam'
+    };
+    const soilType = soilMap[rawSoil] || rawSoil || '';
+
     const name = (currUser && (currUser.name || currUser.fullName)) ? (currUser.name || currUser.fullName) : (localStorage.getItem('microsun_fullName') || '');
-    const role = (currUser && currUser.role) ? currUser.role : (localStorage.getItem('microsun_user_role') || 'Farmer');
+    const role = (currUser && currUser.role) ? currUser.role : (localStorage.getItem('microsun_user_role') || '');
     const phone = (currUser && (currUser.phone || currUser.mobileNumber)) ? (currUser.phone || currUser.mobileNumber) : (localStorage.getItem('microsun_mobileNumber') || localStorage.getItem('microsun_user_phone') || '');
     const countryCode = localStorage.getItem('microsun_countryCode') || '+91';
-    const state = (currUser && currUser.state) ? currUser.state : (localStorage.getItem('microsun_state') || 'Tamil Nadu');
-    const district = (currUser && currUser.district) ? currUser.district : (localStorage.getItem('microsun_district') || 'Trichy (Tiruchirappalli)');
+    const state = (currUser && currUser.state) ? currUser.state : (localStorage.getItem('microsun_state') || '');
+    const district = (currUser && currUser.district) ? currUser.district : (localStorage.getItem('microsun_district') || '');
 
-    const farmSize = (currUser && currUser.farmSize) ? currUser.farmSize : (localStorage.getItem('microsun_farmSize') || '5.0');
-    const cropVariety = localStorage.getItem('microsun_selected_variant') || 'Grand Naine (G9)';
-    const soilType = (currUser && currUser.soilType) ? currUser.soilType : (localStorage.getItem('microsun_soilType') || 'clay_loam');
-    const irrigation = localStorage.getItem('microsun_irrigation') || 'drip';
-    const plantingDate = localStorage.getItem('microsun_planting_date') || '';
-    const harvestDate = localStorage.getItem('microsun_harvest_date') || '';
+    const farmSize = (currUser && currUser.farmSize) ? currUser.farmSize : (localStorage.getItem('microsun_farmSize') || '');
+    const cropVariety = (currUser && (currUser.primaryVariety || currUser.cropVariety)) ? (currUser.primaryVariety || currUser.cropVariety) : (localStorage.getItem('microsun_selected_variant') || '');
+    const irrigation = (currUser && (currUser.irrigation || currUser.irrigationType)) ? (currUser.irrigation || currUser.irrigationType) : (localStorage.getItem('microsun_irrigation') || '');
+    const plantingDate = (currUser && currUser.plantingDate) ? currUser.plantingDate : (localStorage.getItem('microsun_planting_date') || '');
+    const harvestDate = (currUser && currUser.harvestDate) ? currUser.harvestDate : (localStorage.getItem('microsun_harvest_date') || '');
 
     const upiId = (currUser && (currUser.upi || currUser.upiId)) ? (currUser.upi || currUser.upiId) : (localStorage.getItem('microsun_upi_id') || '');
     const bankAcc = (currUser && currUser.bankAcc) ? currUser.bankAcc : (localStorage.getItem('microsun_bank_acc') || '');
@@ -383,18 +409,19 @@ function setupTabSwitching() {
 // Live Update of Digital Identity Passport Card
 function updateDigitalPassportCard() {
     const name = document.getElementById('profFullName') ? (document.getElementById('profFullName').value.trim() || 'New Farmer') : 'New Farmer';
-    const role = document.getElementById('profUserRole') ? document.getElementById('profUserRole').value : 'Farmer';
+    const role = document.getElementById('profUserRole') ? (document.getElementById('profUserRole').value || 'Farmer') : 'Farmer';
     const countryCode = document.getElementById('profCountryCode') ? document.getElementById('profCountryCode').value : '+91';
     const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value.trim() : '';
-    const state = document.getElementById('profState') ? document.getElementById('profState').value : 'Tamil Nadu';
-    const district = document.getElementById('profDistrict') ? document.getElementById('profDistrict').value.trim() : 'Trichy';
-    const farmSize = document.getElementById('profFarmSize') ? (document.getElementById('profFarmSize').value.trim() || '0') : '0';
-    const variety = document.getElementById('profCropVariety') ? document.getElementById('profCropVariety').value : 'Grand Naine (G9)';
+    const state = document.getElementById('profState') ? (document.getElementById('profState').value || 'Not set') : 'Not set';
+    const district = document.getElementById('profDistrict') ? document.getElementById('profDistrict').value.trim() : '';
+    const farmSize = document.getElementById('profFarmSize') ? document.getElementById('profFarmSize').value.trim() : '';
+    const variety = document.getElementById('profCropVariety') ? (document.getElementById('profCropVariety').value || 'Not selected') : 'Not selected';
     const upi = document.getElementById('profUpiId') ? (document.getElementById('profUpiId').value.trim() || 'Not set') : 'Not set';
 
     // Compute Dynamic Verified Farmer ID based on State and Mobile Number
-    let stateCode = 'TN';
-    if (state.includes('Karnataka')) stateCode = 'KA';
+    let stateCode = 'IN';
+    if (state.includes('Tamil')) stateCode = 'TN';
+    else if (state.includes('Karnataka')) stateCode = 'KA';
     else if (state.includes('Kerala')) stateCode = 'KL';
     else if (state.includes('Andhra')) stateCode = 'AP';
     else if (state.includes('Maharashtra')) stateCode = 'MH';
@@ -411,12 +438,13 @@ function updateDigitalPassportCard() {
     else if (state.includes('Assam')) stateCode = 'AS';
 
     const lastDigits = phone.length >= 5 ? phone.slice(-5) : 'NEW';
-    const dynamicFarmerId = `IND-${stateCode}-${lastDigits}`;
+    const dynamicFarmerId = phone.length >= 5 ? `IND-${stateCode}-${lastDigits}` : 'Pending Setup';
     const mobileDisplay = phone ? `${countryCode} ${phone}` : 'Not provided';
+    const farmDisplay = farmSize ? `${farmSize} Acres` : '-- Acres';
 
     // Header Avatar Text
     if (document.getElementById('headerUserName')) document.getElementById('headerUserName').textContent = name;
-    if (document.getElementById('headerUserTitle')) document.getElementById('headerUserTitle').textContent = `🌾 Verified ${role} & Enterprise Owner`;
+    if (document.getElementById('headerUserTitle')) document.getElementById('headerUserTitle').textContent = `🌾 ${role || 'New Farmer'} Profile`;
 
     // Load Saved User Photo if present
     const savedPhoto = localStorage.getItem('microsun_user_photo');
@@ -428,16 +456,16 @@ function updateDigitalPassportCard() {
 
     // Top 4 Hero Stat Cards
     if (document.getElementById('statValFarmerId')) document.getElementById('statValFarmerId').textContent = dynamicFarmerId;
-    if (document.getElementById('statValFarm')) document.getElementById('statValFarm').textContent = `${farmSize} Acres`;
-    if (document.getElementById('statValRating')) document.getElementById('statValRating').textContent = '4.9 / 5.0 ⭐';
-    if (document.getElementById('statValInsurance')) document.getElementById('statValInsurance').textContent = 'Active 2026';
+    if (document.getElementById('statValFarm')) document.getElementById('statValFarm').textContent = farmDisplay;
+    if (document.getElementById('statValRating')) document.getElementById('statValRating').textContent = phone ? '4.9 / 5.0' : 'New';
+    if (document.getElementById('statValInsurance')) document.getElementById('statValInsurance').textContent = phone ? 'Active 2026' : 'Pending';
 
     // Digital Identity Passport Card Display
     if (document.getElementById('passName')) document.getElementById('passName').textContent = name;
-    if (document.getElementById('passRole')) document.getElementById('passRole').textContent = `🌾 ${role} • Verified Enterprise`;
+    if (document.getElementById('passRole')) document.getElementById('passRole').textContent = `🌾 ${role}`;
     if (document.getElementById('passMobile')) document.getElementById('passMobile').textContent = mobileDisplay;
     if (document.getElementById('passState')) document.getElementById('passState').textContent = state;
-    if (document.getElementById('passFarm')) document.getElementById('passFarm').textContent = `${farmSize} Acres`;
+    if (document.getElementById('passFarm')) document.getElementById('passFarm').textContent = farmDisplay;
     if (document.getElementById('passVariety')) document.getElementById('passVariety').textContent = variety;
     if (document.getElementById('passUpi')) document.getElementById('passUpi').textContent = upi;
 
@@ -445,8 +473,8 @@ function updateDigitalPassportCard() {
     if (document.getElementById('certName')) document.getElementById('certName').textContent = name;
     if (document.getElementById('certRole')) document.getElementById('certRole').textContent = `${role} (Agricultural Producer)`;
     if (document.getElementById('certMobile')) document.getElementById('certMobile').textContent = mobileDisplay;
-    if (document.getElementById('certState')) document.getElementById('certState').textContent = `${state} (${district})`;
-    if (document.getElementById('certLand')) document.getElementById('certLand').textContent = `${farmSize} Acres`;
+    if (document.getElementById('certState')) document.getElementById('certState').textContent = district ? `${state} (${district})` : state;
+    if (document.getElementById('certLand')) document.getElementById('certLand').textContent = farmDisplay;
     if (document.getElementById('certVariety')) document.getElementById('certVariety').textContent = variety;
     if (document.getElementById('certUpi')) document.getElementById('certUpi').textContent = upi;
 }
@@ -546,6 +574,7 @@ async function saveUserProfile(e) {
         ifscCode: ifsc,
         bankName: bankName,
         smsAlerts: smsAlerts,
+        profileCompleted: true,
         updatedAt: new Date().toISOString()
     };
 

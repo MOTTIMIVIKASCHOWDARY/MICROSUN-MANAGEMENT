@@ -454,7 +454,7 @@
                 <!-- Top 4 Glass Stat Cards -->
                 <div class="prof-stats-grid">
                     <div class="prof-stat-card">
-                        <div class="prof-stat-val" id="statValFarmerId" style="color: #2e7d32;">IND-TN-NEW</div>
+                        <div class="prof-stat-val" id="statValFarmerId" style="color: #2e7d32;">--</div>
                         <div class="prof-stat-lbl">Verified Farmer ID</div>
                     </div>
                     <div class="prof-stat-card">
@@ -462,11 +462,11 @@
                         <div class="prof-stat-lbl">Registered Plantation</div>
                     </div>
                     <div class="prof-stat-card">
-                        <div class="prof-stat-val" id="statValRating" style="color: #ef6c00;">4.9 / 5.0 ⭐</div>
-                        <div class="prof-stat-lbl">Escrow Rating (Tier-1)</div>
+                        <div class="prof-stat-val" id="statValRating" style="color: #ef6c00;">New</div>
+                        <div class="prof-stat-lbl">Escrow Rating</div>
                     </div>
                     <div class="prof-stat-card">
-                        <div class="prof-stat-val" id="statValInsurance" style="color: #6a1b9a;">Active 2026</div>
+                        <div class="prof-stat-val" id="statValInsurance" style="color: #6a1b9a;">Pending</div>
                         <div class="prof-stat-lbl">Agri-Insurance Coverage</div>
                     </div>
                 </div>
@@ -509,7 +509,8 @@
                                     </div>
                                     <div class="form-grp">
                                         <label>🌾 Role / Entity Category</label>
-                                        <select id="profUserRole" onchange="updateDigitalPassportCard()" required>
+                                        <select id="profUserRole" onchange="updateDigitalPassportCard()">
+                                            <option value="">-- Select Role / Category --</option>
                                             <option value="Farmer">🌾 Farmer (Agricultural Producer / Grower)</option>
                                             <option value="Hotels & Resorts Association">🏨 Hotels & Resorts Association</option>
                                             <option value="Chips & Snack Processors">🍟 Chips & Snack Processors</option>
@@ -538,13 +539,13 @@
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                                     <div class="form-grp">
                                         <label>📍 Farm Location State (All States & UTs)</label>
-                                        <select id="profState" onchange="handleProfileStateChange()" required>
+                                        <select id="profState" onchange="handleProfileStateChange()">
                                             <!-- Populated dynamically with all 36 Indian States & UTs -->
                                         </select>
                                     </div>
                                     <div class="form-grp">
                                         <label>🗺️ District & Tehsil / Mandal</label>
-                                        <select id="profDistrict" onchange="updateDigitalPassportCard()" required>
+                                        <select id="profDistrict" onchange="updateDigitalPassportCard()">
                                             <!-- Populated dynamically with state districts -->
                                         </select>
                                     </div>
@@ -560,7 +561,8 @@
                                     </div>
                                     <div class="form-grp">
                                         <label>🍌 Primary Banana Variety (24 Varieties)</label>
-                                        <select id="profCropVariety" onchange="updateDigitalPassportCard()" required>
+                                        <select id="profCropVariety" onchange="updateDigitalPassportCard()">
+                                            <option value="">-- Select Banana Variety --</option>
                                             <option value="Grand Naine (G9)">🍌 Grand Naine (G9) [Export Standard]</option>
                                             <option value="Robusta (Harichhal)">🍌 Robusta (Harichhal) [Commercial Leader]</option>
                                             <option value="Nendran (Ethakkaya)">🍌 Nendran (Ethakkaya) [Chips Grade]</option>
@@ -590,6 +592,7 @@
                                     <div class="form-grp">
                                         <label>🪴 Soil Type Classification</label>
                                         <select id="profSoilType">
+                                            <option value="">-- Select Soil Type --</option>
                                             <option value="clay_loam">Clay Loam (High Retention)</option>
                                             <option value="sandy_loam">Sandy Loam (Optimal Drainage)</option>
                                             <option value="alluvial">Alluvial Soil (River Basin)</option>
@@ -603,6 +606,7 @@
                                     <div class="form-grp">
                                         <label>💧 Irrigation Facility</label>
                                         <select id="profIrrigation">
+                                            <option value="">-- Select Irrigation Facility --</option>
                                             <option value="drip">Automated Precision Drip</option>
                                             <option value="canal">Canal Gravity Flow</option>
                                             <option value="borewell">Solar Borewell Pump</option>
@@ -898,7 +902,7 @@
     <script src="firebase-config.js?v=2.0"></script>
 
     <script src="translations.js"></script>
-    <script src="profile.js?v=20261210_4"></script>
+    <script src="profile.js?v=20261210_5"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const langSwitch = document.getElementById('lang-switch');

@@ -151,10 +151,10 @@ class FirebaseRepository {
             name = fullName.trim().ifEmpty { cleanEmail.substringBefore("@").replace(".", " ").replaceFirstChar { it.uppercase() } },
             email = cleanEmail,
             phone = cleanPhone,
-            farmSize = farmSize.trim().ifEmpty { "5.0" },
-            soilType = soilType.ifEmpty { "Red Loamy Soil" },
-            state = "Tamil Nadu",
-            upi = "${cleanEmail.substringBefore("@")}@upi",
+            farmSize = farmSize.trim(),
+            soilType = soilType.trim(),
+            state = "",
+            upi = "",
             role = "Farmer",
             isLoggedIn = true
         )

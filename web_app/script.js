@@ -42,8 +42,8 @@ window.setMicrosunSession = function(user) {
         localStorage.setItem('microsun_user_avatar', user.photoURL || user.photo);
     }
     if (user.farmSize) localStorage.setItem('microsun_farmSize', user.farmSize);
-    if (user.role) localStorage.setItem('microsun_user_role', user.role || 'Farmer');
-    if (user.state) localStorage.setItem('microsun_state', user.state || 'Tamil Nadu');
+    if (user.role) localStorage.setItem('microsun_user_role', user.role);
+    if (user.state) localStorage.setItem('microsun_state', user.state);
     if (user.district) localStorage.setItem('microsun_district', user.district);
     if (user.soilType) localStorage.setItem('microsun_soilType', user.soilType);
     if (user.primaryVariety || user.cropVariety) localStorage.setItem('microsun_selected_variant', user.primaryVariety || user.cropVariety);
@@ -439,9 +439,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     email: email,
                     phone: phone,
                     mobileNumber: phone,
-                    farmSize: farm || "5.0",
-                    soilType: soil || "red",
-                    role: "Farmer",
+                    farmSize: farm || "",
+                    soilType: soil || "",
+                    role: "",
+                    state: "",
+                    profileCompleted: false,
                     createdAt: new Date().toISOString()
                 };
 
