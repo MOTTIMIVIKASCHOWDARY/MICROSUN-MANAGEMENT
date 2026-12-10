@@ -38,7 +38,8 @@ data class DrawerMenuItem(
     val route: String,
     val emoji: String,
     val hasDropdown: Boolean = false,
-    val isHomeButton: Boolean = false
+    val isHomeButton: Boolean = false,
+    val isLogoutButton: Boolean = false
 )
 
 data class DrawerSubMenuItem(
@@ -62,7 +63,8 @@ val APP_DRAWER_MENU_ITEMS = listOf(
     DrawerMenuItem("MARKETX AI", Routes.MARKET, "💰"),
     DrawerMenuItem("B2C PRODUCE SELLING", Routes.B2C_SELLING, "📦"),
     DrawerMenuItem("USER PROFILE", Routes.PROFILE, "👤"),
-    DrawerMenuItem("BACK TO MAIN HUB", Routes.MAIN_HUB, "🏠", isHomeButton = true)
+    DrawerMenuItem("BACK TO MAIN HUB", Routes.MAIN_HUB, "🏠", isHomeButton = true),
+    DrawerMenuItem("LOGOUT", Routes.AUTH, "🚪", isLogoutButton = true)
 )
 
 @Composable
@@ -180,11 +182,14 @@ fun AppDrawerSheet(
                                 textAlign = TextAlign.Center
                             )
                         } else {
-                            // Regular Circular Glass Pill Button
+                            // Regular Circular Glass Pill Button (red accent for Logout)
                             Surface(
                                 shape = CircleShape,
-                                color = Color(0xFF1E2D20).copy(alpha = 0.85f),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                                color = if (item.isLogoutButton) Color(0xFF7F1D1D).copy(alpha = 0.85f) else Color(0xFF1E2D20).copy(alpha = 0.85f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (item.isLogoutButton) Color(0xFFFCA5A5).copy(alpha = 0.7f) else Color.White.copy(alpha = 0.35f)
+                                ),
                                 modifier = Modifier.size(70.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -223,7 +228,7 @@ fun AppDrawerSheet(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = AppFontFamily,
-                                    color = Color.White,
+                                    color = if (item.isLogoutButton) Color(0xFFFCA5A5) else Color.White,
                                     textAlign = TextAlign.Center,
                                     letterSpacing = 0.5.sp
                                 )

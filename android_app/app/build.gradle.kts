@@ -70,7 +70,6 @@ dependencies {
   implementation(libs.androidx.appcompat)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.activity.compose)
-  implementation("androidx.webkit:webkit:1.11.0")
 
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)
@@ -106,4 +105,18 @@ dependencies {
   // Icons
   implementation("androidx.compose.material:material-icons-core:1.7.5")
   implementation("androidx.compose.material:material-icons-extended:1.7.5")
+}
+
+// Keep app/build/outputs/apk/debug updated for manual APK sharing/installation
+tasks.matching { it.name == "assembleDebug" }.configureEach {
+    val srcApkDir = layout.buildDirectory.dir("outputs/apk/debug").get().asFile
+    val dstApkDir = layout.projectDirectory.dir("build/outputs/apk/debug").asFile
+    doLast {
+        dstApkDir.mkdirs()
+        srcApkDir.listFiles()?.forEach { file ->
+            if (file.isFile) {
+                file.copyTo(File(dstApkDir, file.name), overwrite = true)
+            }
+        }
+    }
 }

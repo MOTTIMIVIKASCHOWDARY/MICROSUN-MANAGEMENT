@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.microsunmanagement.R
@@ -1974,11 +1975,10 @@ fun PrecisionNutrientCareView() {
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Output Header + Pure NPK Badge
-                    Row(
+                    // Output Header + Pure NPK Summary Pill (stacked cleanly so large kg values never wrap mid-word)
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "📊 RECOMMENDED RESULTS",
@@ -1988,93 +1988,79 @@ fun PrecisionNutrientCareView() {
                             letterSpacing = 0.5.sp
                         )
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color.White.copy(alpha = 0.12f),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.White.copy(alpha = 0.10f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
                         ) {
-                            Text(
-                                text = "N:${nPure.toInt()}kg P:${pPure.toInt()}kg K:${kPure.toInt()}kg",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "N: ${nPure.toInt()} kg",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF93C5FD),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Text("•", fontSize = 10.sp, color = Color.White.copy(alpha = 0.4f))
+                                Text(
+                                    text = "P: ${pPure.toInt()} kg",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFD8B4FE),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Text("•", fontSize = 10.sp, color = Color.White.copy(alpha = 0.4f))
+                                Text(
+                                    text = "K: ${kPure.toInt()} kg",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFFDBA74),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
 
-                    // Futuristic NPK Visualizer Deck
+                    // Futuristic NPK Visualizer Deck (equal height & non-wrapping labels)
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Max),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // Nitrogen Gauge
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF0066FF).copy(alpha = 0.15f),
-                            border = BorderStroke(1.dp, Color(0xFF0066FF).copy(alpha = 0.4f)),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text("NITROGEN (N)", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color(0xFF60A5FA))
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Surface(shape = CircleShape, color = Color(0xFF0066FF), modifier = Modifier.size(28.dp)) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text("N", fontSize = 12.sp, fontWeight = FontWeight.Black, color = Color.White)
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text("${String.format("%.1f", nPure)} kg", fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White)
-                            }
-                        }
-
-                        // Phosphorus Gauge
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF9333EA).copy(alpha = 0.15f),
-                            border = BorderStroke(1.dp, Color(0xFF9333EA).copy(alpha = 0.4f)),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text("PHOSPHORUS (P)", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color(0xFFC084FC))
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Surface(shape = CircleShape, color = Color(0xFF9333EA), modifier = Modifier.size(28.dp)) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text("P", fontSize = 12.sp, fontWeight = FontWeight.Black, color = Color.White)
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text("${String.format("%.1f", pPure)} kg", fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White)
-                            }
-                        }
-
-                        // Potassium Gauge
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFEA580C).copy(alpha = 0.15f),
-                            border = BorderStroke(1.dp, Color(0xFFEA580C).copy(alpha = 0.4f)),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text("POTASSIUM (K)", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color(0xFFFB923C))
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Surface(shape = CircleShape, color = Color(0xFFEA580C), modifier = Modifier.size(28.dp)) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text("K", fontSize = 12.sp, fontWeight = FontWeight.Black, color = Color.White)
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text("${String.format("%.1f", kPure)} kg", fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White)
-                            }
-                        }
+                        NpkGaugeCard(
+                            title = "NITROGEN (N)",
+                            symbol = "N",
+                            valueKg = nPure,
+                            accentColor = Color(0xFF0066FF),
+                            titleColor = Color(0xFF60A5FA),
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                        NpkGaugeCard(
+                            title = "PHOSPHORUS (P)",
+                            symbol = "P",
+                            valueKg = pPure,
+                            accentColor = Color(0xFF9333EA),
+                            titleColor = Color(0xFFC084FC),
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
+                        NpkGaugeCard(
+                            title = "POTASSIUM (K)",
+                            symbol = "K",
+                            valueKg = kPure,
+                            accentColor = Color(0xFFEA580C),
+                            titleColor = Color(0xFFFB923C),
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        )
                     }
 
                     // Commercial Fertilizer Formulation Cards Deck
@@ -2474,6 +2460,63 @@ fun PrecisionNutrientCareView() {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun NpkGaugeCard(
+    title: String,
+    symbol: String,
+    valueKg: Float,
+    accentColor: Color,
+    titleColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = accentColor.copy(alpha = 0.15f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = title,
+                fontSize = 8.sp,
+                fontWeight = FontWeight.Black,
+                color = titleColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Surface(shape = CircleShape, color = accentColor, modifier = Modifier.size(28.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(symbol, fontSize = 12.sp, fontWeight = FontWeight.Black, color = Color.White)
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = String.format("%.1f", valueKg),
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                maxLines = 1,
+                softWrap = false
+            )
+            Text(
+                text = "kg",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White.copy(alpha = 0.78f),
+                maxLines = 1
+            )
         }
     }
 }

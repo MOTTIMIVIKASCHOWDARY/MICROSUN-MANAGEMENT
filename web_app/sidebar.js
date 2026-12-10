@@ -106,9 +106,104 @@
         }
     };
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initSidebarController);
-    } else {
+    function initBackToHubButton() {
+        const pageName = (window.location.pathname.split('/').pop() || '').toLowerCase();
+        const excludedPages = ['', 'index.html', 'main_hub.html', 'welcome.html', 'admin.html', 'preview.html', 'load_test.html'];
+        if (excludedPages.includes(pageName) || document.getElementById('hubBackBtn')) {
+            return;
+        }
+
+        if (!document.getElementById('hubBackBtnStyle')) {
+            const style = document.createElement('style');
+            style.id = 'hubBackBtnStyle';
+            style.textContent = `
+                .hub-back-btn {
+                    position: fixed;
+                    top: 20px;
+                    left: 78px;
+                    z-index: 950;
+                    width: 46px;
+                    height: 46px;
+                    border-radius: 14px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    text-decoration: none;
+                    cursor: pointer;
+                    background: linear-gradient(145deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.16));
+                    backdrop-filter: blur(22px) saturate(160%);
+                    -webkit-backdrop-filter: blur(22px) saturate(160%);
+                    border: 1.5px solid rgba(255, 255, 255, 0.62);
+                    box-shadow:
+                        0 8px 24px rgba(0, 0, 0, 0.18),
+                        inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.68),
+                        inset -1px -1px 2px rgba(255, 255, 255, 0.22);
+                    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+                }
+                .hub-back-btn svg {
+                    width: 22px;
+                    height: 22px;
+                    stroke: #ffffff;
+                    stroke-width: 2.6;
+                    stroke-linecap: round;
+                    stroke-linejoin: round;
+                    fill: none;
+                    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+                    transition: transform 0.25s ease;
+                }
+                .hub-back-btn:hover {
+                    background: linear-gradient(145deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.26));
+                    transform: translateX(-2px) scale(1.05);
+                    box-shadow:
+                        0 10px 28px rgba(0, 0, 0, 0.24),
+                        inset 1.5px 1.5px 1.5px rgba(255, 255, 255, 0.8);
+                }
+                .hub-back-btn:hover svg {
+                    transform: translateX(-2px);
+                }
+                .hub-back-btn:active {
+                    transform: scale(0.95);
+                }
+                body.sidebar-opened .hub-back-btn {
+                    opacity: 0;
+                    pointer-events: none;
+                    transform: scale(0.9);
+                }
+                @media (max-width: 720px) {
+                    .hub-back-btn.hub-back-mobile-below {
+                        top: 76px;
+                        left: 20px;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        const backBtn = document.createElement('a');
+        backBtn.id = 'hubBackBtn';
+        backBtn.href = 'main_hub.html';
+        backBtn.className = pageName === 'pest_watch_guidance.html'
+            ? 'hub-back-btn hub-back-mobile-below'
+            : 'hub-back-btn';
+        backBtn.title = 'Back to Farmer Central Hub';
+        backBtn.setAttribute('aria-label', 'Back to Farmer Central Hub');
+        backBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>';
+        backBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            window.location.href = 'main_hub.html';
+        });
+
+        document.body.appendChild(backBtn);
+    }
+
+    function initAll() {
         initSidebarController();
+        initBackToHubButton();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAll);
+    } else {
+        initAll();
     }
 })();
