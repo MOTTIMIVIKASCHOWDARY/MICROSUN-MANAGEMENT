@@ -64,6 +64,11 @@ fun AppNavGraph(
                         popUpTo(Routes.AUTH) { inclusive = true }
                     }
                 },
+                onSignUpSuccess = {
+                    navController.navigate(Routes.PROFILE) {
+                        popUpTo(Routes.AUTH) { inclusive = true }
+                    }
+                },
                 onAdminLoginSuccess = {
                     navController.navigate(Routes.ADMIN_DASHBOARD) {
                         popUpTo(Routes.AUTH) { inclusive = true }

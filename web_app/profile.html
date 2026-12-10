@@ -401,7 +401,7 @@
                             <input type="file" id="profPhotoInput" accept="image/*" style="display: none;" onchange="handleProfilePhotoUpload(event)">
                         </div>
                         <div>
-                            <h2 style="font-size: 1.25rem; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.5); margin: 0 0 0.15rem 0;" id="headerUserName">Ramesh Kumar</h2>
+                            <h2 style="font-size: 1.25rem; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.5); margin: 0 0 0.15rem 0;" id="headerUserName">New Farmer</h2>
                             <p style="font-size: 0.88rem; color: #ffffff; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.5); margin: 0 0 0.35rem 0;" id="headerUserTitle">🌾 Verified Farmer & Enterprise Owner</p>
                             <label for="profPhotoInput" style="display: inline-flex; align-items: center; gap: 5px; background: #ffffff; color: #1b5e20; font-size: 0.8rem; font-weight: 800; padding: 4px 12px; border-radius: 16px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.12); transition: all 0.2s ease;">
                                 📷 Upload Profile Photo
@@ -413,11 +413,11 @@
                 <!-- Top 4 Glass Stat Cards -->
                 <div class="prof-stats-grid">
                     <div class="prof-stat-card">
-                        <div class="prof-stat-val" id="statValFarmerId" style="color: #2e7d32;">IND-TN-98421</div>
+                        <div class="prof-stat-val" id="statValFarmerId" style="color: #2e7d32;">IND-TN-NEW</div>
                         <div class="prof-stat-lbl">Verified Farmer ID</div>
                     </div>
                     <div class="prof-stat-card">
-                        <div class="prof-stat-val" id="statValFarm" style="color: #1565c0;">12.5 Acres</div>
+                        <div class="prof-stat-val" id="statValFarm" style="color: #1565c0;">-- Acres</div>
                         <div class="prof-stat-lbl">Registered Plantation</div>
                     </div>
                     <div class="prof-stat-card">
@@ -464,7 +464,7 @@
                                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
                                     <div class="form-grp">
                                         <label>👤 Full Name / Enterprise Title</label>
-                                        <input type="text" id="profFullName" placeholder="e.g. Ramesh Kumar" value="Ramesh Kumar" required oninput="updateDigitalPassportCard()">
+                                        <input type="text" id="profFullName" placeholder="Enter your full name" value="" required oninput="updateDigitalPassportCard()">
                                     </div>
                                     <div class="form-grp">
                                         <label>🌾 Role / Entity Category</label>
@@ -489,7 +489,7 @@
                                                 <option value="+1">🇺🇸 +1</option>
                                                 <option value="+44">🇬🇧 +44</option>
                                             </select>
-                                            <input type="tel" id="profMobileNumber" placeholder="9842109876" value="9842109876" pattern="[0-9]{10}" required oninput="updateDigitalPassportCard()">
+                                            <input type="tel" id="profMobileNumber" placeholder="Enter 10-digit mobile number" value="" pattern="[0-9]{10}" oninput="updateDigitalPassportCard()">
                                         </div>
                                     </div>
                                 </div>
@@ -515,7 +515,7 @@
                                 <div style="display: grid; grid-template-columns: 1.2fr 1.8fr 1fr; gap: 14px;">
                                     <div class="form-grp">
                                         <label>📏 Farm Plantation Size (Acres)</label>
-                                        <input type="number" id="profFarmSize" step="0.5" placeholder="12.5" value="12.5" required oninput="updateDigitalPassportCard()">
+                                        <input type="number" id="profFarmSize" step="0.5" placeholder="e.g. 5.0" value="" oninput="updateDigitalPassportCard()">
                                     </div>
                                     <div class="form-grp">
                                         <label>🍌 Primary Banana Variety (24 Varieties)</label>
@@ -570,11 +570,11 @@
                                     </div>
                                     <div class="form-grp">
                                         <label>📅 Planting Date</label>
-                                        <input type="date" id="profPlantingDate" value="2025-10-15" required>
+                                        <input type="date" id="profPlantingDate" value="">
                                     </div>
                                     <div class="form-grp">
                                         <label>🔮 Target Harvest Readiness</label>
-                                        <input type="date" id="profHarvestDate" value="2026-08-01" required>
+                                        <input type="date" id="profHarvestDate" value="">
                                     </div>
                                 </div>
                             </div>
@@ -584,22 +584,22 @@
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                                     <div class="form-grp">
                                         <label>⚡ Direct UPI ID (Instant Payout)</label>
-                                        <input type="text" id="profUpiId" placeholder="e.g. ramesh.farmer@upi" value="ramesh.farmer@upi" required oninput="updateDigitalPassportCard()">
+                                        <input type="text" id="profUpiId" placeholder="e.g. yourname@upi" value="" oninput="updateDigitalPassportCard()">
                                     </div>
                                     <div class="form-grp">
                                         <label>🏦 Bank Account Number</label>
-                                        <input type="text" id="profBankAcc" placeholder="918237465012" value="918237465012" required>
+                                        <input type="text" id="profBankAcc" placeholder="Enter bank account number" value="">
                                     </div>
                                 </div>
 
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                                     <div class="form-grp">
                                         <label>🏛️ Bank IFSC Code</label>
-                                        <input type="text" id="profIfsc" placeholder="SBIN0004812" value="SBIN0004812" required>
+                                        <input type="text" id="profIfsc" placeholder="e.g. SBIN0001234" value="">
                                     </div>
                                     <div class="form-grp">
                                         <label>🏬 Bank Name & Branch</label>
-                                        <input type="text" id="profBankName" placeholder="State Bank of India - Trichy Main" value="State Bank of India - Trichy Main" required>
+                                        <input type="text" id="profBankName" placeholder="Enter bank name & branch" value="">
                                     </div>
                                 </div>
 
@@ -782,9 +782,14 @@
             <p style="font-size: 0.95rem; font-weight: 800; color: #333333; margin-bottom: 1.5rem;">
                 Your Master Farmer Profile, Escrow Payout Accounts, and Crop Plantation Records have been updated successfully and synced across all MICROSUN AI modules.
             </p>
-            <button type="button" class="btn-save-profile" onclick="closeProfileModal()">
-                👍 OK, Continue
-            </button>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" class="btn-save-profile" onclick="window.location.href='main_hub.html'">
+                    🚀 Go to Central Hub
+                </button>
+                <button type="button" class="btn-save-profile" style="background: #f1f5f9; color: #0f172a; border: 1.5px solid #cbd5e1;" onclick="closeProfileModal()">
+                    Stay on Profile
+                </button>
+            </div>
         </div>
     </div>
 
@@ -844,7 +849,7 @@
     <script src="firebase-config.js?v=2.0"></script>
 
     <script src="translations.js"></script>
-    <script src="profile.js?v=20260831_1"></script>
+    <script src="profile.js?v=20261210_2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const langSwitch = document.getElementById('lang-switch');

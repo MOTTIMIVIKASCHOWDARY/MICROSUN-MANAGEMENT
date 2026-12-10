@@ -257,25 +257,24 @@ function loadUserProfile() {
         if (raw) currUser = JSON.parse(raw);
     } catch (e) {}
 
-    const name = (currUser && (currUser.name || currUser.fullName)) ? (currUser.name || currUser.fullName) : (localStorage.getItem('microsun_fullName') || 'Ramesh Kumar');
+    const name = (currUser && (currUser.name || currUser.fullName)) ? (currUser.name || currUser.fullName) : (localStorage.getItem('microsun_fullName') || '');
     const role = (currUser && currUser.role) ? currUser.role : (localStorage.getItem('microsun_user_role') || 'Farmer');
-    const phone = (currUser && currUser.phone) ? currUser.phone : (localStorage.getItem('microsun_mobileNumber') || localStorage.getItem('microsun_user_phone') || '9842109876');
+    const phone = (currUser && (currUser.phone || currUser.mobileNumber)) ? (currUser.phone || currUser.mobileNumber) : (localStorage.getItem('microsun_mobileNumber') || localStorage.getItem('microsun_user_phone') || '');
     const countryCode = localStorage.getItem('microsun_countryCode') || '+91';
     const state = (currUser && currUser.state) ? currUser.state : (localStorage.getItem('microsun_state') || 'Tamil Nadu');
     const district = (currUser && currUser.district) ? currUser.district : (localStorage.getItem('microsun_district') || 'Trichy (Tiruchirappalli)');
 
-    const farmSize = (currUser && currUser.farmSize) ? currUser.farmSize : (localStorage.getItem('microsun_farmSize') || '12.5');
+    const farmSize = (currUser && currUser.farmSize) ? currUser.farmSize : (localStorage.getItem('microsun_farmSize') || '5.0');
     const cropVariety = localStorage.getItem('microsun_selected_variant') || 'Grand Naine (G9)';
     const soilType = (currUser && currUser.soilType) ? currUser.soilType : (localStorage.getItem('microsun_soilType') || 'clay_loam');
     const irrigation = localStorage.getItem('microsun_irrigation') || 'drip';
-    const plantingDate = localStorage.getItem('microsun_planting_date') || '2025-10-15';
-    const harvestDate = localStorage.getItem('microsun_harvest_date') || '2026-08-01';
+    const plantingDate = localStorage.getItem('microsun_planting_date') || '';
+    const harvestDate = localStorage.getItem('microsun_harvest_date') || '';
 
-    const cleanNameSlug = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const upiId = (currUser && currUser.upi) ? currUser.upi : (localStorage.getItem('microsun_upi_id') || `${cleanNameSlug || 'farmer'}@upi`);
-    const bankAcc = localStorage.getItem('microsun_bank_acc') || '918237465012';
-    const ifsc = localStorage.getItem('microsun_ifsc') || 'SBIN0004812';
-    const bankName = localStorage.getItem('microsun_bank_name') || 'State Bank of India - Trichy';
+    const upiId = (currUser && (currUser.upi || currUser.upiId)) ? (currUser.upi || currUser.upiId) : (localStorage.getItem('microsun_upi_id') || '');
+    const bankAcc = (currUser && currUser.bankAcc) ? currUser.bankAcc : (localStorage.getItem('microsun_bank_acc') || '');
+    const ifsc = (currUser && (currUser.ifsc || currUser.ifscCode)) ? (currUser.ifsc || currUser.ifscCode) : (localStorage.getItem('microsun_ifsc') || '');
+    const bankName = (currUser && currUser.bankName) ? currUser.bankName : (localStorage.getItem('microsun_bank_name') || '');
 
     const smsAlerts = localStorage.getItem('microsun_sms_enabled') !== 'false';
 
@@ -383,15 +382,15 @@ function setupTabSwitching() {
 
 // Live Update of Digital Identity Passport Card
 function updateDigitalPassportCard() {
-    const name = document.getElementById('profFullName') ? document.getElementById('profFullName').value.trim() : 'Ramesh Kumar';
+    const name = document.getElementById('profFullName') ? (document.getElementById('profFullName').value.trim() || 'New Farmer') : 'New Farmer';
     const role = document.getElementById('profUserRole') ? document.getElementById('profUserRole').value : 'Farmer';
     const countryCode = document.getElementById('profCountryCode') ? document.getElementById('profCountryCode').value : '+91';
-    const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value.trim() : '9842109876';
+    const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value.trim() : '';
     const state = document.getElementById('profState') ? document.getElementById('profState').value : 'Tamil Nadu';
     const district = document.getElementById('profDistrict') ? document.getElementById('profDistrict').value.trim() : 'Trichy';
-    const farmSize = document.getElementById('profFarmSize') ? document.getElementById('profFarmSize').value.trim() : '12.5';
+    const farmSize = document.getElementById('profFarmSize') ? (document.getElementById('profFarmSize').value.trim() || '0') : '0';
     const variety = document.getElementById('profCropVariety') ? document.getElementById('profCropVariety').value : 'Grand Naine (G9)';
-    const upi = document.getElementById('profUpiId') ? document.getElementById('profUpiId').value.trim() : 'ramesh.farmer@upi';
+    const upi = document.getElementById('profUpiId') ? (document.getElementById('profUpiId').value.trim() || 'Not set') : 'Not set';
 
     // Compute Dynamic Verified Farmer ID based on State and Mobile Number
     let stateCode = 'TN';
@@ -411,8 +410,9 @@ function updateDigitalPassportCard() {
     else if (state.includes('Rajasthan')) stateCode = 'RJ';
     else if (state.includes('Assam')) stateCode = 'AS';
 
-    const lastDigits = phone.length >= 5 ? phone.slice(-5) : '98421';
+    const lastDigits = phone.length >= 5 ? phone.slice(-5) : 'NEW';
     const dynamicFarmerId = `IND-${stateCode}-${lastDigits}`;
+    const mobileDisplay = phone ? `${countryCode} ${phone}` : 'Not provided';
 
     // Header Avatar Text
     if (document.getElementById('headerUserName')) document.getElementById('headerUserName').textContent = name;
@@ -435,7 +435,7 @@ function updateDigitalPassportCard() {
     // Digital Identity Passport Card Display
     if (document.getElementById('passName')) document.getElementById('passName').textContent = name;
     if (document.getElementById('passRole')) document.getElementById('passRole').textContent = `🌾 ${role} • Verified Enterprise`;
-    if (document.getElementById('passMobile')) document.getElementById('passMobile').textContent = `${countryCode} ${phone}`;
+    if (document.getElementById('passMobile')) document.getElementById('passMobile').textContent = mobileDisplay;
     if (document.getElementById('passState')) document.getElementById('passState').textContent = state;
     if (document.getElementById('passFarm')) document.getElementById('passFarm').textContent = `${farmSize} Acres`;
     if (document.getElementById('passVariety')) document.getElementById('passVariety').textContent = variety;
@@ -444,7 +444,7 @@ function updateDigitalPassportCard() {
     // Agri-Pass Certificate Modal Display
     if (document.getElementById('certName')) document.getElementById('certName').textContent = name;
     if (document.getElementById('certRole')) document.getElementById('certRole').textContent = `${role} (Agricultural Producer)`;
-    if (document.getElementById('certMobile')) document.getElementById('certMobile').textContent = `${countryCode} ${phone}`;
+    if (document.getElementById('certMobile')) document.getElementById('certMobile').textContent = mobileDisplay;
     if (document.getElementById('certState')) document.getElementById('certState').textContent = `${state} (${district})`;
     if (document.getElementById('certLand')) document.getElementById('certLand').textContent = `${farmSize} Acres`;
     if (document.getElementById('certVariety')) document.getElementById('certVariety').textContent = variety;
@@ -485,24 +485,24 @@ function handleProfilePhotoUpload(e) {
 async function saveUserProfile(e) {
     if (e) e.preventDefault();
 
-    const name = document.getElementById('profFullName') ? document.getElementById('profFullName').value.trim() : 'Ramesh Kumar';
+    const name = document.getElementById('profFullName') ? document.getElementById('profFullName').value.trim() : '';
     const role = document.getElementById('profUserRole') ? document.getElementById('profUserRole').value : 'Farmer';
     const countryCode = document.getElementById('profCountryCode') ? document.getElementById('profCountryCode').value : '+91';
-    const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value.trim() : '9842109876';
+    const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value.trim() : '';
     const state = document.getElementById('profState') ? document.getElementById('profState').value : 'Tamil Nadu';
     const district = document.getElementById('profDistrict') ? document.getElementById('profDistrict').value : 'Trichy (Tiruchirappalli)';
 
-    const farmSize = document.getElementById('profFarmSize') ? document.getElementById('profFarmSize').value.trim() : '12.5';
+    const farmSize = document.getElementById('profFarmSize') ? (document.getElementById('profFarmSize').value.trim() || '5.0') : '5.0';
     const cropVariety = document.getElementById('profCropVariety') ? document.getElementById('profCropVariety').value : 'Grand Naine (G9)';
     const soilType = document.getElementById('profSoilType') ? document.getElementById('profSoilType').value : 'clay_loam';
     const irrigation = document.getElementById('profIrrigation') ? document.getElementById('profIrrigation').value : 'drip';
-    const plantingDate = document.getElementById('profPlantingDate') ? document.getElementById('profPlantingDate').value : '2025-10-15';
-    const harvestDate = document.getElementById('profHarvestDate') ? document.getElementById('profHarvestDate').value : '2026-08-01';
+    const plantingDate = document.getElementById('profPlantingDate') ? document.getElementById('profPlantingDate').value : '';
+    const harvestDate = document.getElementById('profHarvestDate') ? document.getElementById('profHarvestDate').value : '';
 
-    const upiId = document.getElementById('profUpiId') ? document.getElementById('profUpiId').value.trim() : `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}@upi`;
-    const bankAcc = document.getElementById('profBankAcc') ? document.getElementById('profBankAcc').value.trim() : '918237465012';
-    const ifsc = document.getElementById('profIfsc') ? document.getElementById('profIfsc').value.trim() : 'SBIN0004812';
-    const bankName = document.getElementById('profBankName') ? document.getElementById('profBankName').value.trim() : 'State Bank of India - Trichy Main';
+    const upiId = document.getElementById('profUpiId') ? document.getElementById('profUpiId').value.trim() : '';
+    const bankAcc = document.getElementById('profBankAcc') ? document.getElementById('profBankAcc').value.trim() : '';
+    const ifsc = document.getElementById('profIfsc') ? document.getElementById('profIfsc').value.trim() : '';
+    const bankName = document.getElementById('profBankName') ? document.getElementById('profBankName').value.trim() : '';
 
     const smsAlerts = document.getElementById('chkSmsAlerts') ? document.getElementById('chkSmsAlerts').checked : true;
 
@@ -514,9 +514,9 @@ async function saveUserProfile(e) {
     const cleanNameSlug = name.toLowerCase().replace(/[^a-z0-9]/g, '');
     const userEmail = (currUser && currUser.email) || localStorage.getItem('microsun_user_email') || localStorage.getItem('microsun_email') || `${cleanNameSlug || 'farmer'}@microsun.ai`;
 
-    // Unique user ID for isolated multi-user database storage
-    const cleanUserPhone = phone.replace(/[^0-9]/g, '') || '9842109876';
-    const userDocId = typeof cleanDocKey === 'function' ? cleanDocKey(cleanUserPhone) : `user_${cleanUserPhone}`;
+    // Unique user ID for isolated multi-user database storage (prefer email key, never fake phone)
+    const cleanUserPhone = phone.replace(/[^0-9]/g, '');
+    const userDocId = typeof cleanDocKey === 'function' ? cleanDocKey(userEmail || cleanUserPhone || 'user_default') : `user_${userEmail || cleanUserPhone}`;
 
     const profileData = {
         id: userDocId,
@@ -528,7 +528,7 @@ async function saveUserProfile(e) {
         countryCode: countryCode,
         phone: phone,
         mobileNumber: phone,
-        fullPhone: `${countryCode} ${phone}`,
+        fullPhone: phone ? `${countryCode} ${phone}` : '',
         state: state,
         district: district,
         farmSize: farmSize,
@@ -591,10 +591,9 @@ async function saveUserProfile(e) {
     localStorage.setItem('microsun_bank_name', bankName);
     localStorage.setItem('microsun_sms_enabled', smsAlerts ? 'true' : 'false');
 
-    // 5. Save to Live Cloud Firebase Firestore Database (Dual sync by email and phone)
+    // 5. Save to Live Cloud Firebase Firestore Database (by email)
     if (typeof saveUserToFirestore === 'function') {
         if (userEmail) saveUserToFirestore(userEmail, profileData);
-        if (cleanUserPhone) saveUserToFirestore(cleanUserPhone, profileData);
     }
 
     // 6. Update Digital Identity Passport Card live
@@ -617,16 +616,16 @@ function closeProfileModal() {
 }
 
 function downloadAgriPass() {
-    const name = document.getElementById('profFullName') ? document.getElementById('profFullName').value : 'Ramesh Kumar';
+    const name = document.getElementById('profFullName') ? (document.getElementById('profFullName').value.trim() || 'Farmer') : 'Farmer';
     const role = document.getElementById('profUserRole') ? document.getElementById('profUserRole').value : 'Farmer';
     const countryCode = document.getElementById('profCountryCode') ? document.getElementById('profCountryCode').value : '+91';
-    const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value : '9842109876';
+    const phone = document.getElementById('profMobileNumber') ? document.getElementById('profMobileNumber').value.trim() : '';
     const state = document.getElementById('profState') ? document.getElementById('profState').value : 'Tamil Nadu';
     const district = document.getElementById('profDistrict') ? document.getElementById('profDistrict').value : 'Trichy / Lalgudi';
-    const farmSize = document.getElementById('profFarmSize') ? document.getElementById('profFarmSize').value : '12.5';
+    const farmSize = document.getElementById('profFarmSize') ? (document.getElementById('profFarmSize').value.trim() || '0') : '0';
     const variety = document.getElementById('profCropVariety') ? document.getElementById('profCropVariety').value : 'Grand Naine (G9)';
-    const upi = document.getElementById('profUpiId') ? document.getElementById('profUpiId').value : 'ramesh.farmer@upi';
-    const passId = document.getElementById('statValFarmerId') ? document.getElementById('statValFarmerId').textContent : 'IND-TN-98421';
+    const upi = document.getElementById('profUpiId') ? (document.getElementById('profUpiId').value.trim() || 'Not set') : 'Not set';
+    const passId = document.getElementById('statValFarmerId') ? document.getElementById('statValFarmerId').textContent : 'IND-TN-NEW';
 
     // Update preview certificate modal fields
     if (document.getElementById('certName')) document.getElementById('certName').textContent = name;
@@ -712,47 +711,12 @@ function printAgriPassPDF() {
 // REAL-TIME LIVE ACCOUNT ACTIVITY & CONTRACTS
 // ==========================================
 
-const DEFAULT_SAMPLE_B2C_ORDERS = [
-    {
-        id: "DEAL-781923",
-        name: "Harvest Listing: Farmer Live Offer",
-        variety: "Grand Naine (G9)",
-        qty: "5.0 Tons",
-        price: 38500,
-        location: "Trichy, Tamil Nadu (Doorstep Pickup)",
-        grade: "Export Grade A+"
-    }
-];
-
-const DEFAULT_SAMPLE_CONTRACTS = [
-    {
-        contractId: "DEAL-836724",
-        counterparty: "Reliance Fresh Procurement",
-        varietyName: "Grand Naine (G9)",
-        volume: "3.0 Tons",
-        agreedPrice: "₹39,500 / Ton",
-        totalEscrow: "₹1,18,500",
-        status: "PENDING DEAL",
-        deliveryLocation: "Trichy APMC Mandi"
-    },
-    {
-        contractId: "DEAL-491028",
-        counterparty: "ITC Grand Chola Exim",
-        varietyName: "Robusta (Harichhal)",
-        volume: "8.5 Tons",
-        agreedPrice: "₹36,200 / Ton",
-        totalEscrow: "₹3,07,700",
-        status: "COMPLETED",
-        deliveryLocation: "Chennai Koyambedu Hub"
-    }
-];
-
 function getStoredB2COrders() {
     try {
         const raw = localStorage.getItem('microsun_b2c_user_orders');
         if (raw) return JSON.parse(raw);
     } catch(e) {}
-    return DEFAULT_SAMPLE_B2C_ORDERS;
+    return [];
 }
 
 function getStoredContracts() {
@@ -760,7 +724,7 @@ function getStoredContracts() {
         const raw = localStorage.getItem('microsun_trade_contracts');
         if (raw) return JSON.parse(raw);
     } catch(e) {}
-    return DEFAULT_SAMPLE_CONTRACTS;
+    return [];
 }
 
 function saveStoredB2COrders(orders) {

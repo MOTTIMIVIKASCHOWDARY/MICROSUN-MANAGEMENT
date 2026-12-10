@@ -276,13 +276,19 @@ fun ProfileScreen(
     var showSavedModal by remember { mutableStateOf(false) }
     var showAgriPassModal by remember { mutableStateOf(false) }
 
-    // Filter user's activity
+    // Filter user's activity safely (avoid empty string matching every item)
     val myOrders = allB2COrders.filter {
-        it.isUserCreated || it.userEmail == user.email || it.contactName.contains(user.name, true) || it.phone.contains(user.phone)
+        (user.email.isNotBlank() && it.userEmail.equals(user.email, ignoreCase = true)) ||
+        (user.name.isNotBlank() && it.contactName.contains(user.name, ignoreCase = true)) ||
+        (user.phone.isNotBlank() && it.phone.contains(user.phone))
     }
     val myContracts = tradeContracts.filter {
-        (it.userId == user.email || it.counterparty.contains(user.name, true) || it.counterparty.contains(user.phone) || user.role == "Admin") &&
-        !it.status.contains("CANCELLED")
+        (
+            (user.email.isNotBlank() && it.userId.equals(user.email, ignoreCase = true)) ||
+            (user.name.isNotBlank() && it.counterparty.contains(user.name, ignoreCase = true)) ||
+            (user.phone.isNotBlank() && it.counterparty.contains(user.phone)) ||
+            user.role == "Admin"
+        ) && !it.status.contains("CANCELLED")
     }
     val completedDeals = myContracts.filter {
         it.status.contains("COMPLETED") || it.status.contains("DISBURSED") || it.status.contains("SETTLED")

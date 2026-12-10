@@ -14,6 +14,20 @@ window.togglePassVisibility = function(inputId, btnEl) {
 // Global User Session Helper
 window.setMicrosunSession = function(user) {
     if (!user) return;
+    const prevEmail = (localStorage.getItem('microsun_user_email') || localStorage.getItem('microsun_email') || '').trim().toLowerCase();
+    const nextEmail = (user.email || '').trim().toLowerCase();
+    if (nextEmail && prevEmail !== nextEmail) {
+        [
+            'microsun_fullName', 'microsun_mobileNumber', 'microsun_user_phone',
+            'microsun_user_avatar', 'microsun_user_photo', 'microsun_farmSize',
+            'microsun_user_role', 'microsun_state', 'microsun_district',
+            'microsun_soilType', 'microsun_selected_variant', 'microsun_irrigation',
+            'microsun_planting_date', 'microsun_harvest_date', 'microsun_upi_id',
+            'microsun_bank_acc', 'microsun_ifsc', 'microsun_bank_name',
+            'microsun_sms_enabled', 'microsun_b2c_user_orders', 'microsun_trade_contracts'
+        ].forEach(k => localStorage.removeItem(k));
+    }
+
     localStorage.setItem('microsun_current_user', JSON.stringify(user));
     localStorage.setItem('microsun_currentUser', JSON.stringify(user));
     if (user.name || user.fullName) localStorage.setItem('microsun_fullName', user.name || user.fullName);
@@ -21,10 +35,9 @@ window.setMicrosunSession = function(user) {
         localStorage.setItem('microsun_user_email', user.email);
         localStorage.setItem('microsun_email', user.email);
     }
-    if (user.phone || user.mobileNumber) {
-        localStorage.setItem('microsun_mobileNumber', user.phone || user.mobileNumber);
-        localStorage.setItem('microsun_user_phone', user.phone || user.mobileNumber);
-    }
+    const phoneVal = user.phone || user.mobileNumber || '';
+    localStorage.setItem('microsun_mobileNumber', phoneVal);
+    localStorage.setItem('microsun_user_phone', phoneVal);
     if (user.photoURL || user.photo) {
         localStorage.setItem('microsun_user_avatar', user.photoURL || user.photo);
     }
@@ -375,12 +388,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = signUpForm.querySelector('button[type="submit"]');
             const nameInput = document.getElementById('su-name');
             const emailInput = document.getElementById('su-email');
+            const phoneInput = document.getElementById('su-phone');
             const farmInput = document.getElementById('su-farm');
             const soilInput = document.getElementById('su-soil');
             const passInput = document.getElementById('su-pass');
 
             const name = nameInput ? nameInput.value.trim() : '';
             const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+            const phone = phoneInput ? phoneInput.value.trim() : '';
             const farm = farmInput ? farmInput.value.trim() : '5.0';
             const soil = soilInput ? soilInput.value : 'red';
             const pass = passInput ? passInput.value.trim() : '';
@@ -422,6 +437,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     name: name,
                     fullName: name,
                     email: email,
+                    phone: phone,
+                    mobileNumber: phone,
                     farmSize: farm || "5.0",
                     soilType: soil || "red",
                     role: "Farmer",
@@ -475,10 +492,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 saveUserDB(dbUsersMap);
 
                 window.setMicrosunSession(newUser);
-                if (btn) btn.textContent = 'Account Created! Redirecting...';
+                if (btn) btn.textContent = 'Account Created! Redirecting to Profile...';
 
                 setTimeout(() => {
-                    window.location.href = 'welcome.html';
+                    window.location.href = 'profile.html?onboarding=1';
                 }, 300);
             } catch (err) {
                 showError(suError, err.message || 'Registration failed. Please try again.');

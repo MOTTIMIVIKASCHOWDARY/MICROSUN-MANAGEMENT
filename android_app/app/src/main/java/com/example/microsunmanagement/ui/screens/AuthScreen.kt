@@ -36,6 +36,7 @@ import com.example.microsunmanagement.viewmodel.AppViewModel
 fun AuthScreen(
     viewModel: AppViewModel,
     onLoginSuccess: () -> Unit,
+    onSignUpSuccess: () -> Unit = onLoginSuccess,
     onAdminLoginSuccess: () -> Unit = onLoginSuccess
 ) {
     val context = LocalContext.current
@@ -483,7 +484,7 @@ fun AuthScreen(
                                     onClick = {
                                         keyboardController?.hide()
                                         viewModel.signUp(email, password, fullName, phone, farmSize, soilType) {
-                                            onLoginSuccess()
+                                            onSignUpSuccess()
                                         }
                                     },
                                     enabled = !isLoading,
