@@ -114,9 +114,9 @@ class AppViewModel(
                         id = id,
                         name = data["name"] as? String ?: "",
                         category = data["category"] as? String ?: "Machinery",
-                        ratePerHour = (data["ratePerHour"] as? Number)?.toInt()
-                            ?: (data["rate"] as? Number)?.toInt()
-                            ?: (data["price"] as? Number)?.toInt() ?: 800,
+                        ratePerHour = (data["ratePerHour"] as? Number)?.toDouble()
+                            ?: (data["rate"] as? Number)?.toDouble()
+                            ?: (data["price"] as? Number)?.toDouble() ?: 800.0,
                         location = data["location"] as? String ?: (data["distance"] as? String ?: ""),
                         available = data["available"] as? Boolean ?: true,
                         ownerPhone = data["ownerPhone"] as? String ?: (data["phone"] as? String ?: "")

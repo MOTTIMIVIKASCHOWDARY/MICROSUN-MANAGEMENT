@@ -6,7 +6,8 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
-layout.buildDirectory.set(file("C:/Users/unite/.android_builds/microsun_app"))
+layout.buildDirectory.set(file("${System.getProperty("user.home")}/.android_builds/microsun_app"))
+
 
 android {
     namespace = "com.example.microsunmanagement"
@@ -29,6 +30,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
     buildFeatures {
         compose = true
         aidl = false
@@ -43,8 +47,11 @@ android {
 }
 
 kotlin {
-    jvmToolchain(17)
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
+
 
 dependencies {
   val composeBom = platform(libs.androidx.compose.bom)
