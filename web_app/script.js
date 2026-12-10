@@ -444,17 +444,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
-                // Check live Firestore database only (Firebase is single source of truth)
+                if (typeof auth === 'undefined' || !auth) {
+                    showError(suError, 'Authentication service is unavailable. Please check your connection and reload.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
+                    return;
+                }
+
                 let existingCloud = null;
                 if (typeof fetchUserFromFirestore === 'function') {
                     try {
                         existingCloud = await fetchUserFromFirestore(email);
                     } catch(e) {}
-                }
-                if (existingCloud && existingCloud.email) {
-                    showError(suError, 'An account with this email already exists. Please sign in instead.');
-                    if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
-                    return;
                 }
 
                 const newUser = {
@@ -471,12 +471,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     createdAt: new Date().toISOString()
                 };
 
-                if (typeof auth === 'undefined' || !auth) {
-                    showError(suError, 'Authentication service is unavailable. Please check your connection and reload.');
-                    if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
-                    return;
-                }
-
                 let firebaseUser = null;
                 try {
                     const userCred = await auth.createUserWithEmailAndPassword(email, pass);
@@ -488,12 +482,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 } catch (authErr) {
                     const code = authErr.code || authErr.message || '';
                     if (code.includes('email-already-in-use')) {
+                        if (existingCloud && existingCloud.email) {
+                            showError(suError, 'An account with this email already exists. Please sign in instead.');
+                            if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
+                            return;
+                        }
                         try {
                             const signCred = await auth.signInWithEmailAndPassword(email, pass);
                             firebaseUser = signCred.user;
                             console.log("🔥 Re-linked existing Firebase Auth user to new Firestore document:", email);
                         } catch (signErr) {
-                            showError(suError, 'This email is already registered in Firebase Authentication with a different password. Please Sign In or use Forgot Password.');
+                            showError(suError, 'This email is already registered with a different password. Please Sign In or use Forgot Password.');
                             if (btn) { btn.disabled = false; btn.textContent = 'Sign Up'; }
                             return;
                         }

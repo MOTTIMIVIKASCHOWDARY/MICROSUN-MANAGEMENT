@@ -140,24 +140,23 @@ class FirebaseRepository {
             return Result.failure(Exception("Password must be at least 6 characters long."))
         }
 
-        // 1. Strict real-time check: Check if user already exists in Firestore!
-        try {
-            val doc = firestore.collection("users").document(cleanDocKey(cleanEmail)).get().await()
-            if (doc.exists()) {
-                return Result.failure(Exception("An account with this email already exists. Please sign in instead."))
-            }
-        } catch (_: Exception) {}
+        val existsInFirestore = try {
+            firestore.collection("users").document(cleanDocKey(cleanEmail)).get().await().exists()
+        } catch (_: Exception) { false }
 
-        // 2. Create in Firebase Auth
+        // 2. Create in Firebase Auth (authoritative check)
         try {
             auth.createUserWithEmailAndPassword(cleanEmail, cleanPass).await()
         } catch (e: Exception) {
             val errMsg = e.message ?: ""
             if (errMsg.contains("email-already-in-use", ignoreCase = true) || errMsg.contains("collision", ignoreCase = true)) {
+                if (existsInFirestore) {
+                    return Result.failure(Exception("An account with this email already exists. Please sign in instead."))
+                }
                 try {
                     auth.signInWithEmailAndPassword(cleanEmail, cleanPass).await()
                 } catch (_: Exception) {
-                    return Result.failure(Exception("This email is already registered in Firebase Authentication. Please Sign In with your existing password, or use Forgot Password."))
+                    return Result.failure(Exception("This email is already registered with a different password. Please Sign In or use Forgot Password."))
                 }
             } else {
                 return Result.failure(Exception(mapFirebaseError(e)))
