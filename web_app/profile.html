@@ -294,11 +294,36 @@
             transition: opacity 0.3s ease !important;
         }
 
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 999999;
+        }
+
         .modal-overlay.open {
             display: flex !important;
             opacity: 1 !important;
             pointer-events: auto !important;
             z-index: 999999 !important;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 22px;
+            padding: 2rem;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            border: 1.5px solid rgba(46, 125, 50, 0.25);
         }
     </style>
 </head>
@@ -849,7 +874,7 @@
     <script src="firebase-config.js?v=2.0"></script>
 
     <script src="translations.js"></script>
-    <script src="profile.js?v=20261210_2"></script>
+    <script src="profile.js?v=20261210_3"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const langSwitch = document.getElementById('lang-switch');

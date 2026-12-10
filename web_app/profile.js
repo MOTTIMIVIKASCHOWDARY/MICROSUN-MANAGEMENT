@@ -593,18 +593,17 @@ async function saveUserProfile(e) {
 
     // 5. Save to Live Cloud Firebase Firestore Database (by email)
     if (typeof saveUserToFirestore === 'function') {
-        if (userEmail) saveUserToFirestore(userEmail, profileData);
+        if (userEmail) await saveUserToFirestore(userEmail, profileData);
     }
 
     // 6. Update Digital Identity Passport Card live
     updateDigitalPassportCard();
 
-    // 6. Show Confirmation Modal
-    const modal = document.getElementById('profileSavedModal');
-    if (modal) {
-        modal.style.display = 'flex';
-        modal.classList.add('open');
-    }
+    // 7. Show confirmation toast and redirect directly to Central Hub
+    showToastNotification('✅ Profile Saved & Synced! Redirecting to Central Hub...');
+    setTimeout(() => {
+        window.location.href = 'main_hub.html';
+    }, 600);
 }
 
 function closeProfileModal() {
