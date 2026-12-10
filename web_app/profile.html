@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>User Profile - Master Farmer & Agri-Enterprise Control | MICROSUN AI</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -37,10 +40,18 @@
         }
 
         .prof-header p {
-            font-size: 1.15rem;
-            color: #1b5e20;
+            font-size: 1.05rem;
+            color: #000000;
             font-weight: 800;
-            margin: 0;
+            margin: 6px auto 0 auto;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
 
         /* Top 4 Hero Banner Stat Cards */
@@ -295,16 +306,19 @@
         }
 
         .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(15, 23, 42, 0.62) !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
             display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-            z-index: 999999;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 1.5rem !important;
+            box-sizing: border-box !important;
+            z-index: 999999 !important;
         }
 
         .modal-overlay.open {
@@ -315,15 +329,17 @@
         }
 
         .modal-box {
-            background: #ffffff;
-            color: #0f172a;
-            border-radius: 22px;
-            padding: 2rem;
-            max-width: 460px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
-            border: 1.5px solid rgba(46, 125, 50, 0.25);
+            background: #ffffff !important;
+            color: #000000 !important;
+            border-radius: 22px !important;
+            padding: 2rem !important;
+            max-width: 480px !important;
+            width: 100% !important;
+            text-align: center !important;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.38) !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-top: 5px solid #16a34a !important;
+            box-sizing: border-box !important;
         }
     </style>
 </head>
@@ -802,16 +818,24 @@
     <!-- Modal Receipt Confirmation -->
     <div id="profileSavedModal" class="modal-overlay">
         <div class="modal-box">
-            <div style="font-size: 3rem; margin-bottom: 8px;">✅</div>
-            <h2 style="margin: 0 0 10px 0; font-size: 1.6rem; font-weight: 900; color: #1b5e20;">Profile Saved & Synced Live!</h2>
-            <p style="font-size: 0.95rem; font-weight: 800; color: #333333; margin-bottom: 1.5rem;">
-                Your Master Farmer Profile, Escrow Payout Accounts, and Crop Plantation Records have been updated successfully and synced across all MICROSUN AI modules.
+            <div style="display: inline-block; background: #dcfce7; color: #000000; font-size: 0.78rem; font-weight: 900; padding: 5px 14px; border-radius: 999px; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 12px; border: 1px solid #86efac;">
+                PROFILE SYNCED
+            </div>
+            <h2 style="margin: 0 0 10px 0; font-size: 1.55rem; font-weight: 900; color: #000000;">Profile Saved &amp; Synced Live</h2>
+            <p style="font-size: 0.98rem; font-weight: 700; color: #000000; line-height: 1.55; margin: 0 0 1.25rem 0;">
+                Your Master Farmer Profile, Escrow Payout Accounts, and Crop Plantation Records have been updated and synced across all MICROSUN AI modules.
             </p>
-            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                <button type="button" class="btn-save-profile" onclick="window.location.href='main_hub.html'">
-                    🚀 Go to Central Hub
+            <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 1.4rem; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.86rem;">
+                <div><span style="color: #475569; font-weight: 700; display: block; font-size: 0.74rem; text-transform: uppercase;">Farmer</span><strong id="savedSumName" style="color: #000000;">--</strong></div>
+                <div><span style="color: #475569; font-weight: 700; display: block; font-size: 0.74rem; text-transform: uppercase;">Mobile</span><strong id="savedSumPhone" style="color: #000000;">--</strong></div>
+                <div><span style="color: #475569; font-weight: 700; display: block; font-size: 0.74rem; text-transform: uppercase;">Location</span><strong id="savedSumLocation" style="color: #000000;">--</strong></div>
+                <div><span style="color: #475569; font-weight: 700; display: block; font-size: 0.74rem; text-transform: uppercase;">Plantation</span><strong id="savedSumFarm" style="color: #000000;">--</strong></div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button type="button" class="btn-save-profile" style="flex: 1;" onclick="window.location.href='main_hub.html'">
+                    Go to Central Hub
                 </button>
-                <button type="button" class="btn-save-profile" style="background: #f1f5f9; color: #0f172a; border: 1.5px solid #cbd5e1;" onclick="closeProfileModal()">
+                <button type="button" class="btn-save-profile" style="flex: 1; background: #ffffff; color: #000000; border: 1.5px solid #cbd5e1; box-shadow: none;" onclick="closeProfileModal()">
                     Stay on Profile
                 </button>
             </div>
@@ -874,7 +898,7 @@
     <script src="firebase-config.js?v=2.0"></script>
 
     <script src="translations.js"></script>
-    <script src="profile.js?v=20261210_3"></script>
+    <script src="profile.js?v=20261210_4"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const langSwitch = document.getElementById('lang-switch');

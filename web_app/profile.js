@@ -599,11 +599,17 @@ async function saveUserProfile(e) {
     // 6. Update Digital Identity Passport Card live
     updateDigitalPassportCard();
 
-    // 7. Show confirmation toast and redirect directly to Central Hub
-    showToastNotification('✅ Profile Saved & Synced! Redirecting to Central Hub...');
-    setTimeout(() => {
-        window.location.href = 'main_hub.html';
-    }, 600);
+    // 7. Populate clean summary & show confirmation card
+    if (document.getElementById('savedSumName')) document.getElementById('savedSumName').textContent = name || 'Farmer';
+    if (document.getElementById('savedSumPhone')) document.getElementById('savedSumPhone').textContent = phone ? `${countryCode} ${phone}` : 'Not provided';
+    if (document.getElementById('savedSumLocation')) document.getElementById('savedSumLocation').textContent = district ? `${district}, ${state}` : state;
+    if (document.getElementById('savedSumFarm')) document.getElementById('savedSumFarm').textContent = `${farmSize} Acres`;
+
+    const modal = document.getElementById('profileSavedModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+    }
 }
 
 function closeProfileModal() {
