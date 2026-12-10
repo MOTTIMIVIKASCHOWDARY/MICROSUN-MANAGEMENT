@@ -86,12 +86,21 @@ class FirebaseRepository {
             }
         } catch (_: Exception) {}
 
-        if (firestoreUser == null) {
-            signOut()
-            return Result.failure(Exception("No account found in database. Please sign up first."))
+        val finalUser = firestoreUser ?: User(
+            name = auth.currentUser?.displayName?.takeIf { it.isNotBlank() }
+                ?: cleanEmail.substringBefore("@").replace(".", " ").replaceFirstChar { it.uppercase() },
+            email = cleanEmail,
+            farmSize = "5.0",
+            soilType = "Red Loamy Soil",
+            state = "Tamil Nadu",
+            upi = "${cleanEmail.substringBefore("@")}@upi",
+            role = "Farmer",
+            isLoggedIn = true
+        ).also { rebuilt ->
+            saveUserProfile(rebuilt)
         }
 
-        return Result.success(firestoreUser)
+        return Result.success(finalUser)
     }
 
     suspend fun signUp(

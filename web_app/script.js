@@ -333,14 +333,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     } catch(e) {}
                 }
 
-                if (!cloudData) {
-                    try { await auth.signOut(); } catch(_) {}
-                    showError(siError, 'No account found in the database. Please click "Sign up now" to register.');
-                    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
-                    return;
+                if (cloudData) {
+                    userObj = { ...cloudData, email: firebaseUser.email, isLoggedIn: true };
+                } else {
+                    const fallbackName = firebaseUser.displayName || email.split('@')[0];
+                    userObj = {
+                        name: fallbackName,
+                        fullName: fallbackName,
+                        email: firebaseUser.email,
+                        farmSize: "5.0",
+                        soilType: "red",
+                        state: "Tamil Nadu",
+                        phone: "",
+                        role: "Farmer",
+                        createdAt: new Date().toISOString(),
+                        isLoggedIn: true
+                    };
                 }
-
-                userObj = { ...cloudData, email: firebaseUser.email, isLoggedIn: true };
 
                 if (userObj) {
                     userObj.role = 'Farmer';
