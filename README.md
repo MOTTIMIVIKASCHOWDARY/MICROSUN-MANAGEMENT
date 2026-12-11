@@ -44,32 +44,46 @@ flowchart TD
 
 ---
 
-## ✨ All New & Core Innovations
+## ✨ Core Platform Features & Innovations
 
-### 1. 🎙️ Rotating 3D Voice Command Hub (`web_app/main_hub.html` & `MainHubScreen.kt`)
-- **360° Rotating Farm Diorama Orb**: Circular-cropped 3D banana command island (`voice_hub_orb.jpg`) centered beneath **Farmer Central Hub**, paired with a dashed orbital ring and expanding sonar ripples.
-- **Live Reactive Sound Waves**: Multi-layered glowing cyan, emerald, and gold waveforms plus radial equalizer ticks rendered via HTML5 `<canvas>` (`Web Audio API AnalyserNode`) on Web and Jetpack Compose `Canvas` (`SpeechRecognizer.onRmsChanged`) on Android.
-- **Standalone Trigger Pill (`🎙️ Tap to Speak`)**: Positioned cleanly below the orb and outer waves, showing real-time listening status, partial speech transcripts, error/retry prompts, and spoken TTS confirmation (`speechSynthesis` on Web).
-- **Phonetic Voice Routing**: Smart keyword matching routes spoken commands—including regional accent variations—straight to **Planter AI**, **Sky Intel AI**, **Rentrox AI**, **Banana Armor AI** *(Pest Watch, Disease Scan, Nutrient Care)*, **Yexa AI**, **MarketX AI**, **B2C Produce Selling**, **User Profile**, **Main Hub**, and **Logout**.
+1. **🎙️ Rotating 3D Voice Command Hub & Reactive Wave Engine** (`web_app/main_hub.html` & `MainHubScreen.kt`)
+   - Circular rotating 3D banana-farm command center orb with a standalone **`🎙️ Tap to Speak`** trigger pill below the orb, dashed orbital ring, and expanding sonar ripples.
+   - Real-time multi-harmonic cyan, emerald, and gold sound waves + radial equalizer bars powered by microphone audio (`Web Audio API AnalyserNode` on Web; `SpeechRecognizer.onRmsChanged` on Android).
+   - Phonetic voice routing with spoken TTS feedback opens any module hands-free (*Planter AI, Sky Intel AI, Rentrox AI, Banana Armor AI, Pest Watch, Disease Scan, Nutrient Care, Yexa AI, MarketX AI, B2C Produce Selling, User Profile, Main Hub,* and *Logout*).
 
-### 2. 🪟 Frosted White Liquid-Glass Back Navigation (`←`)
-- **Web App (`web_app/sidebar.js`)**: Automatically renders a frosted translucent white-glass `←` Back button (`#hubBackBtn`, `46×46 px`, `backdrop-filter: blur(22px)`) next to the hamburger menu across all 9 module pages, redirecting straight back to `main_hub.html`.
-- **Android App (`HubBackButton` in `AppDrawer.kt`)**: Shared frosted white-glass Compose Back button placed across all 8 module screens (`Analytics`, `B2C Selling`, `Climate Risk`, `Market`, `Pest Watch`, `Profile`, `Region`, `Renting`) to return directly to `Routes.MAIN_HUB`.
+2. **🪟 Frosted White Liquid-Glass Unified Navigation** (`web_app/sidebar.js` & `HubBackButton` in `AppDrawer.kt`)
+   - Consistent translucent white frosted-glass **Back to Farmer Central Hub (`←`)** button across every Web and Android module screen, paired with a global slide-out navigation drawer and dedicated Logout controls.
 
-### 3. 🤖 Google Gemini Vision Scanner & Precision Agronomy Calculators (`Banana Armor AI`)
-- **AI Leaf Disease Scan**: Analyzes uploaded or camera-captured leaf, pseudostem, corm, or bunch photos using **Google Gemini Vision API** (`gemini-2.5-flash`, `gemini-2.0-flash`, `gemini-1.5-flash`, `gemini-1.5-pro`) to detect Black Sigatoka, Panama Wilt TR4, Bunchy Top, Anthracnose, Weevil Borer, Erwinia Soft Rot, and Burrowing Nematode with stage, pathogen class, chemical cure, and bio-cure (backed by a built-in rule-based local diagnostic catalog).
-- **Nutrient Care & Dosage Deck**: Calculates pure NPK (`N`, `P`, `K`) requirements alongside commercial **Urea (46% N)**, **SSP (16% P)**, and **MOP (60% K)** quantities in kg and 50 kg bags, plus a 4-step split-application timeline—rendered with a non-wrapping summary pill and equal-height NPK cards (`NpkGaugeCard`).
-- **Pest Watch Spray Calculator**: Computes per-plant fluid requirements, chemical dilution per tank, and total spray tanks needed by growth phase.
+3. **🌱 Planter AI & Regional Crop Suitability** (`dashboard.html`, `region.html` / `RegionScreen.kt`)
+   - Interactive banana cultivation lifecycle management (Seedling, Vegetative, Flowering, Fruiting, Ratoon) across key Indian cultivars (*Grand Naine G9, Nendran, Poovan, Rasthali, Yelakki, Red Banana*).
+   - Pan-India state and district selector mapping local soil types and cultivar suitability.
 
-### 4. 🔐 Hardened Firebase Auth, Clean New-User Onboarding & Live Profile Sync
-- **Strict Sign-In Verification**: Enforces authentic Firebase Auth credential validation with clear user feedback (*"No user found"* vs *"Incorrect password"* vs *"Network connection issue"*), plus clean re-registration support if a user was deleted from Firebase Console.
-- **Empty New-User Master Profile**: Brand-new sign-ups route directly to **Farmer & Agri-Enterprise Master Profile** with blank personal fields and zero prefilled demo activity; saving redirects cleanly to **Farmer Central Hub** via a high-contrast confirmation card.
-- **Session & Logout Controls**: Dedicated **Logout** buttons on Farmer Central Hub (top-right pill), Profile, and Admin Control Center cleanly sign out Firebase Auth and clear the navigation stack.
+4. **🤖 Banana Armor AI — Vision Disease Scanner, Pest Watch & Nutrient Care** (`pest_watch_guidance.html` / `PestWatchScreen.kt`)
+   - **AI Leaf Disease Scan:** Analyzes uploaded or camera-captured leaf, stem, corm, or bunch photos using **Google Gemini Vision API** (`gemini-2.5-flash`, `gemini-2.0-flash`, `gemini-1.5-flash`, `gemini-1.5-pro`) with an offline diagnostic catalog for Black Sigatoka, Panama Wilt TR4, Bunchy Top, Anthracnose, Weevil Borer, Erwinia Soft Rot, and Burrowing Nematode—outputting severity stage, pathogen class, chemical cure, and organic bio-cure.
+   - **Nutrient Care & Dosage Deck:** Computes pure **NPK (`N`, `P`, `K`)** totals, commercial **Urea (46% N)**, **SSP (16% P)**, and **MOP (60% K)** requirements in kg and 50 kg bags, plus a 4-stage split-application schedule.
+   - **Pest Watch Spray Calculator:** Calculates per-plant spray fluid volume, chemical dilution per tank, and total spray tanks required by crop growth stage.
 
-### 5. 🤝 Zero-Commission B2C Escrow, Rentals & Action Intents
-- **Direct B2C Harvest & Escrow Deals**: Farmers list harvest batches directly to hotels, supermarkets, and wholesalers with `YES, COMPLETED` / `CANCEL` deal confirmation and native **UPI (`upi://pay`)**, **Dial (`tel:`)**, and **Email (`mailto:`)** intents.
-- **Rentrox AI**: Tractor, tiller, drone, harvester, and agricultural crew rentals with instant WhatsApp and phone call booking.
-- **Digital Agri-Pass**: Generates and exports a shareable farmer verification summary from `profile.html` / `ProfileScreen.kt`.
+5. **⛅ Sky Intel AI — Weather & Climate Risk Intelligence** (`climate_risk.html` / `ClimateRiskScreen.kt`)
+   - Live district weather telemetry, 7-day forecast (`WeatherAPI` & `Open-Meteo`), climate risk scoring, and growth-stage crop protection alerts.
+
+6. **🚜 Rentrox AI — Machinery & Farm Labor Marketplace** (`renting.html` / `RentingScreen.kt`)
+   - Peer-to-peer rental discovery, listing creation, and booking for tractors, tillers, agricultural drones, harvesters, and skilled farm labor crews with instant phone and WhatsApp booking.
+
+7. **📈 Yexa AI — Financial Yield & ROI Analytics** (`analytics.html` / `AnalyticsScreen.kt`)
+   - Farm expense tracking, cost-benefit breakdown, expected bunch yield estimation, and per-acre net profit/ROI analytics.
+
+8. **💰 MarketX AI — Live APMC Mandi Rates & Wholesale Trading** (`market.html` / `MarketScreen.kt`)
+   - Multi-state APMC mandi price discovery, demand trends, and wholesale B2B auction tracking for banana varieties.
+
+9. **📦 B2C Produce Selling & Direct Escrow Contracts** (`b2c_selling.html` / `B2CSellingScreen.kt`)
+   - Direct farmgate marketplace connecting banana growers with hotels, supermarkets, and verified bulk buyers at **0% APMC broker commission**, featuring escrow deal tracking and native **UPI (`upi://pay`)**, **Dial (`tel:`)**, and **Email (`mailto:`)** integration.
+
+10. **👤 Master Farmer Profile & Digital Agri-Pass** (`profile.html` / `ProfileScreen.kt`)
+    - Complete farmer & agri-enterprise profile storing farm size, crop variety, soil/irrigation metadata, bank/UPI payout accounts, live B2C & contract activity, and exportable **Digital Agri-Pass** credentials.
+
+11. **🛡️ Admin Control Center, Real-Time Firebase Sync & 12 Indian Languages** (`admin.html` / `AdminDashboardScreen.kt`)
+    - Platform oversight dashboard for user accounts, orders, and contracts.
+    - Real-time cloud synchronization between Web and native Android via **Firebase Authentication & Cloud Firestore**, plus a **12 Indian Language** localization engine across the web platform.
 
 ---
 
