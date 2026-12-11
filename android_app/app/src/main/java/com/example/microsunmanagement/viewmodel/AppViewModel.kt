@@ -311,7 +311,7 @@ class AppViewModel(
         }
 
         val isAuthorizedMasterEmail = (cleanEmail == "vikaschowdary.gamer@gmail.com")
-        val isMasterKey = cleanPass.equals("MASTER", ignoreCase = true)
+        val isMasterKey = (cleanPass == "vickyboss")
 
         if (!isAuthorizedMasterEmail || !isMasterKey) {
             _authError.value = "Access Denied: Invalid Master Admin Email or Security Key."

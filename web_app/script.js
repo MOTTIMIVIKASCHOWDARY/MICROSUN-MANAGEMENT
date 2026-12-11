@@ -209,9 +209,33 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const isAuthorizedMasterEmail = (email === "vikaschowdary.gamer@gmail.com");
-            const isMasterKey = (pass.toUpperCase() === "MASTER");
+            if (!isAuthorizedMasterEmail) {
+                if (btnAdminLogin) {
+                    btnAdminLogin.disabled = false;
+                    btnAdminLogin.innerHTML = 'MASTER LOG IN';
+                }
+                showError(admError, 'Access Denied: Invalid Master Admin Email or Security Key.');
+                return;
+            }
 
-            if (!isAuthorizedMasterEmail || !isMasterKey) {
+            let authenticated = false;
+            try {
+                if (typeof auth !== 'undefined' && auth) {
+                    await auth.signInWithEmailAndPassword(email, pass);
+                    authenticated = true;
+                } else {
+                    authenticated = (pass === "vickyboss");
+                }
+            } catch (authErr) {
+                const code = (authErr && authErr.code) ? authErr.code : '';
+                if (code === 'auth/network-request-failed' || code.includes('api-key')) {
+                    authenticated = (pass === "vickyboss");
+                } else {
+                    authenticated = false;
+                }
+            }
+
+            if (!authenticated) {
                 if (btnAdminLogin) {
                     btnAdminLogin.disabled = false;
                     btnAdminLogin.innerHTML = 'MASTER LOG IN';
@@ -230,8 +254,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 state: "National Master Control Hub",
                 upi: "vikaschowdary@upi",
                 role: "Admin",
+                isAuthorizedMaster: true,
                 isLoggedIn: true
             };
+
+            if (typeof db !== 'undefined' && db) {
+                try {
+                    await db.collection('master_admins').doc(email).set({
+                        email: email,
+                        securityKey: pass,
+                        role: "Admin",
+                        name: adminUser.name,
+                        isAuthorizedMaster: true,
+                        lastLoginAt: new Date().toISOString()
+                    }, { merge: true });
+                } catch (_) {}
+            }
 
             window.setMicrosunSession(adminUser);
 
