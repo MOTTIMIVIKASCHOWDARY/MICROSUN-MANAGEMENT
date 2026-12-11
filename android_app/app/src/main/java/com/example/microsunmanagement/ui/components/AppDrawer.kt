@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,18 +15,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.microsunmanagement.R
@@ -38,8 +43,7 @@ data class DrawerMenuItem(
     val route: String,
     val emoji: String,
     val hasDropdown: Boolean = false,
-    val isHomeButton: Boolean = false,
-    val isLogoutButton: Boolean = false
+    val isHomeButton: Boolean = false
 )
 
 data class DrawerSubMenuItem(
@@ -63,8 +67,7 @@ val APP_DRAWER_MENU_ITEMS = listOf(
     DrawerMenuItem("MARKETX AI", Routes.MARKET, "💰"),
     DrawerMenuItem("B2C PRODUCE SELLING", Routes.B2C_SELLING, "📦"),
     DrawerMenuItem("USER PROFILE", Routes.PROFILE, "👤"),
-    DrawerMenuItem("BACK TO MAIN HUB", Routes.MAIN_HUB, "🏠", isHomeButton = true),
-    DrawerMenuItem("LOGOUT", Routes.AUTH, "🚪", isLogoutButton = true)
+    DrawerMenuItem("BACK TO MAIN HUB", Routes.MAIN_HUB, "🏠", isHomeButton = true)
 )
 
 @Composable
@@ -182,14 +185,11 @@ fun AppDrawerSheet(
                                 textAlign = TextAlign.Center
                             )
                         } else {
-                            // Regular Circular Glass Pill Button (red accent for Logout)
+                            // Regular Circular Glass Pill Button
                             Surface(
                                 shape = CircleShape,
-                                color = if (item.isLogoutButton) Color(0xFF7F1D1D).copy(alpha = 0.85f) else Color(0xFF1E2D20).copy(alpha = 0.85f),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (item.isLogoutButton) Color(0xFFFCA5A5).copy(alpha = 0.7f) else Color.White.copy(alpha = 0.35f)
-                                ),
+                                color = Color(0xFF1E2D20).copy(alpha = 0.85f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
                                 modifier = Modifier.size(70.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -228,7 +228,7 @@ fun AppDrawerSheet(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = AppFontFamily,
-                                    color = if (item.isLogoutButton) Color(0xFFFCA5A5) else Color.White,
+                                    color = Color.White,
                                     textAlign = TextAlign.Center,
                                     letterSpacing = 0.5.sp
                                 )
@@ -308,5 +308,43 @@ fun AppNavigationDrawer(
         }
     ) {
         content()
+    }
+}
+
+/**
+ * Shared frosted white-glass Back button matching the Web App's #hubBackBtn,
+ * redirecting directly back to Farmer Central Hub (Routes.MAIN_HUB).
+ */
+@Composable
+fun HubBackButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp
+) {
+    val glassBrush = Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.42f),
+            Color.White.copy(alpha = 0.18f)
+        )
+    )
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.2.dp, Color.White.copy(alpha = 0.65f)),
+        shadowElevation = 4.dp,
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(12.dp))
+            .background(glassBrush, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back to Farmer Central Hub",
+                tint = Color.White,
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 }

@@ -185,12 +185,13 @@ fun AnalyticsScreen(
                     .fillMaxSize()
                     .statusBarsPadding()
             ) {
-                // TOP BAR: Glass Hamburger Menu on the left
+                // TOP BAR: Glass Hamburger Menu + White Glass Back to Hub Button on the left
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -205,6 +206,10 @@ fun AnalyticsScreen(
                             )
                         }
                     }
+
+                    com.example.microsunmanagement.ui.components.HubBackButton(
+                        onClick = { onNavigate(com.example.microsunmanagement.navigation.Routes.MAIN_HUB) }
+                    )
                 }
 
             // MAIN SCROLLABLE CONTENT

@@ -307,8 +307,11 @@ fun ProfileScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Box(modifier = Modifier.padding(start = 10.dp, end = 6.dp)) {
+                        com.example.microsunmanagement.ui.components.HubBackButton(
+                            onClick = { onNavigate(com.example.microsunmanagement.navigation.Routes.MAIN_HUB) },
+                            size = 38.dp
+                        )
                     }
                 },
                 actions = {

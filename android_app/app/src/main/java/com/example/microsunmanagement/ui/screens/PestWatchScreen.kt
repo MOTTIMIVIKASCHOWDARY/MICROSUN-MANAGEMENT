@@ -103,8 +103,18 @@ fun PestWatchScreen(
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Default.Menu, contentDescription = "Menu / Drawer", tint = Color.White)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(start = 6.dp, end = 6.dp)
+                        ) {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                Icon(Icons.Default.Menu, contentDescription = "Menu / Drawer", tint = Color.White)
+                            }
+                            com.example.microsunmanagement.ui.components.HubBackButton(
+                                onClick = { onNavigate(com.example.microsunmanagement.navigation.Routes.MAIN_HUB) },
+                                size = 38.dp
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(

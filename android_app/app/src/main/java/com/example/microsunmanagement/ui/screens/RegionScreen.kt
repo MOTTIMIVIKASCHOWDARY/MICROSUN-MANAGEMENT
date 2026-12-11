@@ -176,20 +176,29 @@ fun RegionScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.Black.copy(alpha = 0.35f),
-                        modifier = Modifier.size(40.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        IconButton(onClick = {
-                            if (currentStep == 2) currentStep = 1 else scope.launch { drawerState.open() }
-                        }) {
-                            Icon(
-                                imageVector = if (currentStep == 2) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
-                                contentDescription = "Menu / Back",
-                                tint = Color.White
-                            )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color.Black.copy(alpha = 0.35f),
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            IconButton(onClick = {
+                                if (currentStep == 2) currentStep = 1 else scope.launch { drawerState.open() }
+                            }) {
+                                Icon(
+                                    imageVector = if (currentStep == 2) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
+                                    contentDescription = "Menu / Back",
+                                    tint = Color.White
+                                )
+                            }
                         }
+
+                        com.example.microsunmanagement.ui.components.HubBackButton(
+                            onClick = { onNavigate(com.example.microsunmanagement.navigation.Routes.MAIN_HUB) }
+                        )
                     }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {

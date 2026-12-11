@@ -284,19 +284,28 @@ fun ClimateRiskScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    // Top-Left Glass Menu Button
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.Black.copy(alpha = 0.5f),
-                        modifier = Modifier.size(40.dp)
+                    // Top-Left Glass Menu Button + White Glass Back to Hub Button
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Menu / Drawer",
-                                tint = Color.White
-                            )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color.Black.copy(alpha = 0.5f),
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
+                                Icon(
+                                    imageVector = Icons.Default.Menu,
+                                    contentDescription = "Menu / Drawer",
+                                    tint = Color.White
+                                )
+                            }
                         }
+
+                        com.example.microsunmanagement.ui.components.HubBackButton(
+                            onClick = { onNavigate(com.example.microsunmanagement.navigation.Routes.MAIN_HUB) }
+                        )
                     }
 
                     // Top-Right Glass Search Bar

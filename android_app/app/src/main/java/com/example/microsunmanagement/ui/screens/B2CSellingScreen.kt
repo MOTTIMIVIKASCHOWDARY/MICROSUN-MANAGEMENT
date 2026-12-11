@@ -397,12 +397,13 @@ fun B2CSellingScreen(
                     .fillMaxSize()
                     .statusBarsPadding()
             ) {
-                // Top Bar with 3-line Glass Hamburger Menu (☰)
+                // Top Bar with 3-line Glass Hamburger Menu (☰) + White Glass Back to Hub Button
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Surface(
                         shape = CircleShape,
@@ -422,6 +423,11 @@ fun B2CSellingScreen(
                             )
                         }
                     }
+
+                    com.example.microsunmanagement.ui.components.HubBackButton(
+                        onClick = { onNavigate(com.example.microsunmanagement.navigation.Routes.MAIN_HUB) },
+                        size = 44.dp
+                    )
                 }
 
                 // Main Scrollable Content
