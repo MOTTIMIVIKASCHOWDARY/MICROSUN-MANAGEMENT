@@ -1,6 +1,7 @@
 /**
- * MICROSUN BANANA ARMOR AI — Offline Supervised ML Trainer (MLP Neural Network)
- * Architecture: 16 Computer-Vision Features -> 24 ReLU Hidden Units -> 7 Softmax Disease Classes
+ * MICROSUN BANANA ARMOR AI — Offline Supervised ML Trainer (8-Class MLP Neural Network)
+ * Classes: 7 Major Banana Diseases + Healthy Banana Leaf/Canopy
+ * Architecture: 16 Computer-Vision Features -> 24 ReLU Hidden Units -> 8 Softmax Classes
  * Optimizer: Mini-batch Adam + Cross-Entropy Loss + L2 Regularization
  */
 
@@ -14,7 +15,8 @@ const CLASSES = [
     'anthracnose',
     'weevil-borer',
     'erwinia-rot',
-    'burrowing-nematode'
+    'burrowing-nematode',
+    'healthy-banana'
 ];
 
 const FEATURE_NAMES = [
@@ -25,7 +27,6 @@ const FEATURE_NAMES = [
     'edgeGradientDensity', 'centerDarkness', 'borderYellowRatio', 'meanSaturation'
 ];
 
-// Deterministic PRNG (Mulberry32) for reproducible ML training & train/test split
 function createRng(seed) {
     let a = seed >>> 0;
     return function() {
@@ -45,7 +46,21 @@ function gaussianNoise(rng) {
 const rawPath = path.join(__dirname, 'extracted_leaf_features.json');
 const rawRecords = JSON.parse(fs.readFileSync(rawPath, 'utf8').replace(/^\uFEFF/, ''));
 
-// Build stratified augmented dataset (160 samples per class = 1,120 total samples)
+// Export raw 65 unaugmented image-patch CSV
+const rawCsvLines = [
+    ['sample_id', 'label', 'source_image', 'crop_region', ...FEATURE_NAMES].join(',')
+];
+rawRecords.forEach((r, idx) => {
+    rawCsvLines.push([
+        `RAW_${String(idx + 1).padStart(3, '0')}`,
+        r.label,
+        r.source,
+        r.crop || 'patch',
+        ...r.features.map(v => Number(v).toFixed(5))
+    ].join(','));
+});
+fs.writeFileSync(path.join(__dirname, 'banana_disease_raw_features.csv'), rawCsvLines.join('\n'), 'utf8');
+
 const rng = createRng(20261222);
 const byClass = {};
 for (const c of CLASSES) byClass[c] = [];
@@ -56,7 +71,11 @@ for (const r of rawRecords) {
 const trainSet = [];
 const testSet = [];
 const unseenPatchSet = [];
+const fullCsvRows = [
+    ['sample_id', 'label', 'source_image', 'crop_region', 'is_augmented', 'split', ...FEATURE_NAMES].join(',')
+];
 
+let sampleSeq = 1;
 for (let ci = 0; ci < CLASSES.length; ci++) {
     const cls = CLASSES[ci];
     const baseSamples = byClass[cls];
@@ -64,14 +83,39 @@ for (let ci = 0; ci < CLASSES.length; ci++) {
         throw new Error(`No extracted samples found for class ${cls}`);
     }
 
-    // Hold out the 5th crop (index % 5 === 4) of each source image strictly for unseen-patch validation
+    // Disjoint spatial split: crop index % 5 === 4 is held out exclusively for validation/test
     const trainPatches = baseSamples.filter((_, idx) => (idx % 5) !== 4);
     const heldOutPatches = baseSamples.filter((_, idx) => (idx % 5) === 4);
-    heldOutPatches.forEach(p => unseenPatchSet.push({ x: p.features, y: ci }));
 
-    const makeAug = (src) => {
+    trainPatches.forEach(p => {
+        trainSet.push({ x: p.features.slice(), y: ci });
+        fullCsvRows.push([
+            `MIC_${String(sampleSeq++).padStart(4, '0')}`,
+            cls,
+            p.source,
+            p.crop || 'patch',
+            'false',
+            'train',
+            ...p.features.map(v => Number(v).toFixed(5))
+        ].join(','));
+    });
+
+    heldOutPatches.forEach(p => {
+        unseenPatchSet.push({ x: p.features.slice(), y: ci });
+        testSet.push({ x: p.features.slice(), y: ci });
+        fullCsvRows.push([
+            `MIC_${String(sampleSeq++).padStart(4, '0')}`,
+            cls,
+            p.source,
+            p.crop || 'patch',
+            'false',
+            'test',
+            ...p.features.map(v => Number(v).toFixed(5))
+        ].join(','));
+    });
+
+    const makeAug = (src, splitName) => {
         const vec = src.features.map((v, fi) => {
-            // Simulate realistic camera white-balance, illumination & natural variance (±8% scale + ±0.025 jitter)
             const scale = 1.0 + gaussianNoise(rng) * 0.08;
             const jitter = gaussianNoise(rng) * 0.025;
             let val = v * scale + jitter;
@@ -80,18 +124,32 @@ for (let ci = 0; ci < CLASSES.length; ci++) {
             }
             return val;
         });
+        fullCsvRows.push([
+            `MIC_${String(sampleSeq++).padStart(4, '0')}`,
+            cls,
+            src.source,
+            src.crop || 'patch',
+            'true',
+            splitName,
+            ...vec.map(v => Number(v).toFixed(5))
+        ].join(','));
         return { x: vec, y: ci };
     };
 
-    for (let k = 0; k < 128; k++) {
-        trainSet.push(makeAug(trainPatches[k % trainPatches.length]));
+    const trainAugCount = 128 - trainPatches.length;
+    for (let k = 0; k < trainAugCount; k++) {
+        trainSet.push(makeAug(trainPatches[k % trainPatches.length], 'train'));
     }
-    for (let k = 0; k < 32; k++) {
-        testSet.push(makeAug(heldOutPatches[k % heldOutPatches.length]));
+
+    const testAugCount = 32 - heldOutPatches.length;
+    for (let k = 0; k < testAugCount; k++) {
+        testSet.push(makeAug(heldOutPatches[k % heldOutPatches.length], 'test'));
     }
 }
 
-// Global shuffle
+fs.writeFileSync(path.join(__dirname, 'banana_disease_dataset.csv'), fullCsvRows.join('\n'), 'utf8');
+console.log(`Exported CSV datasets: 65 raw patches & ${fullCsvRows.length - 1} total rows`);
+
 function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(rng() * (i + 1));
@@ -103,9 +161,8 @@ shuffle(testSet);
 
 const D = FEATURE_NAMES.length; // 16
 const H = 24;                   // Hidden ReLU layer
-const C = CLASSES.length;       // 7
+const C = CLASSES.length;       // 8
 
-// Compute Z-score normalization parameters strictly on trainSet
 const mean = new Array(D).fill(0);
 const std = new Array(D).fill(0);
 for (const s of trainSet) {
@@ -130,7 +187,6 @@ function standardize(x) {
     return out;
 }
 
-// Initialize weights (He initialization for W1, Xavier for W2)
 function initMatrix(rows, cols, scale) {
     const m = [];
     for (let r = 0; r < rows; r++) {
@@ -146,7 +202,6 @@ let b1 = new Array(H).fill(0);
 let W2 = initMatrix(C, H, Math.sqrt(1.0 / H));
 let b2 = new Array(C).fill(0);
 
-// Adam state
 let mW1 = initMatrix(H, D, 0), vW1 = initMatrix(H, D, 0);
 let mb1 = new Array(H).fill(0), vb1 = new Array(H).fill(0);
 let mW2 = initMatrix(C, H, 0), vW2 = initMatrix(C, H, 0);
@@ -173,7 +228,7 @@ function forward(xn) {
         const wRow = W1[h];
         for (let d = 0; d < D; d++) sum += wRow[d] * xn[d];
         z1[h] = sum;
-        a1[h] = sum > 0 ? sum : 0; // ReLU
+        a1[h] = sum > 0 ? sum : 0;
     }
     const logits = new Array(C);
     for (let c = 0; c < C; c++) {
@@ -212,7 +267,6 @@ for (let ep = 1; ep <= epochs; ep++) {
             const { z1, a1, probs } = forward(xn);
             epochLoss += -Math.log(Math.max(1e-12, probs[sample.y]));
 
-            // Output gradient dLogits = probs - oneHot(y)
             const dLogits = probs.slice();
             dLogits[sample.y] -= 1.0;
 
@@ -301,8 +355,8 @@ function roundArr(arr) { return arr.map(v => Number(v.toFixed(6))); }
 function roundMat(mat) { return mat.map(r => roundArr(r)); }
 
 const exportedModel = {
-    modelName: 'Microsun-BananaArmor-MLP-v1',
-    architecture: '16-24(ReLU)-7(Softmax)',
+    modelName: 'Microsun-BananaArmor-MLP-v2',
+    architecture: '16-24(ReLU)-8(Softmax)',
     classes: CLASSES,
     featureNames: FEATURE_NAMES,
     trainAccuracyPct: Number(trainEval.acc.toFixed(2)),

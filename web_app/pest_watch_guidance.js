@@ -191,6 +191,18 @@ const BANANA_DISEASE_DB = [
         chemImg: 'carbendazim.png',
         bioCure: 'Apply Castor / Neem Cake @ 500g per plant basin + Intercrop with African Marigold (Tagetes erecta) for root nematicidal exudates.',
         bioImg: 'neem_cake.png'
+    },
+    {
+        id: 'healthy-banana',
+        name: 'Healthy Banana Canopy (No Disease Detected)',
+        confidence: '99% On-Device ML Match',
+        stage: 'Vigorous Healthy Vegetative / Reproductive Canopy',
+        image: 'disease_images/healthy_banana.png',
+        symptoms: 'Uniform deep chlorophyll green lamina, intact leaf margins, zero necrotic eye-spots, zero marginal yellowing, and clean pseudostem collar.',
+        chemCure: 'No chemical fungicide or pesticide required. Continue standard balanced NPK fertigation (N:P:K 200:50:300 g/plant split schedule).',
+        chemImg: 'propiconazole.png',
+        bioCure: 'Maintain preventive soil health with Trichoderma viride bio-enriched vermicompost @ 2kg/plant and periodic Neem Cake @ 250g/plant.',
+        bioImg: 'neem_cake.png'
     }
 ];
 
@@ -230,6 +242,7 @@ function openScanChoiceModal() {
                         <button onclick="selectSampleDisease('weevil-borer')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🪲 Weevil Borer</button>
                         <button onclick="selectSampleDisease('erwinia-rot')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🧫 Erwinia Corm Rot</button>
                         <button onclick="selectSampleDisease('burrowing-nematode')" style="background: rgba(240,245,240,0.8); border: 1.5px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #111;">🪱 Burrowing Nematode</button>
+                        <button onclick="selectSampleDisease('healthy-banana')" style="background: rgba(232,245,233,0.95); border: 1.5px solid rgba(46,125,50,0.28); border-radius: 10px; padding: 7px 9px; font-size: 0.8rem; font-weight: 800; text-align: left; cursor: pointer; color: #1b5e20; grid-column: span 2;">🌿 Healthy Banana Canopy (Control Sample)</button>
                     </div>
                 </div>
 
@@ -439,7 +452,7 @@ async function startPathogenScan(scannedImage, fileName) {
     const defaultDisease = detectPathogenFromImage(scannedImage, fileName);
     const displayImage = scannedImage || defaultDisease.image;
 
-    // Run 100% Offline On-Device Computer Vision + 16-24-7 MLP Neural Network Inference
+    // Run 100% Offline On-Device Computer Vision + 16-24-8 MLP Neural Network Inference
     let mlPromise = null;
     if (typeof window !== 'undefined' && window.BananaMLEngine && displayImage) {
         mlPromise = window.BananaMLEngine.classifyBananaImageSrc(displayImage).catch(err => {
@@ -480,7 +493,7 @@ async function startPathogenScan(scannedImage, fileName) {
             } else if (progress < 65) {
                 statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#fbc02d; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Extracting Leaf Chlorosis, Necrosis & Sobel Edge Gradients...`;
             } else if (progress < 90) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#2196f3; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Running 16-24-7 MLP Neural Network Softmax Inference...`;
+                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#2196f3; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Running 16-24-8 MLP Neural Network Softmax Inference...`;
             } else {
                 statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%;"></span> Finalizing Offline ML Pathogen Report (Zero API Dependency)...`;
             }
@@ -503,11 +516,12 @@ async function startPathogenScan(scannedImage, fileName) {
                 const mlResult = await mlPromise;
                 if (mlResult && mlResult.diseaseId) {
                     const template = BANANA_DISEASE_DB.find(d => d.id === mlResult.diseaseId) || defaultDisease;
+                    const oodFlag = mlResult.isOutOfDistribution;
                     finalDisease = {
                         id: mlResult.diseaseId,
-                        name: template.name,
-                        confidence: `${mlResult.confidencePct}% On-Device MLP Match`,
-                        stage: template.stage,
+                        name: oodFlag ? `Atypical / Unclassified Symptom (Closest: ${template.name})` : template.name,
+                        confidence: oodFlag ? `${mlResult.confidencePct}% Low-Confidence OOD Match` : `${mlResult.confidencePct}% On-Device MLP Match`,
+                        stage: oodFlag ? 'Out-of-Distribution / Unfamiliar Symptom — Agronomist Verification Advised' : template.stage,
                         symptoms: template.symptoms,
                         chemCure: template.chemCure,
                         bioCure: template.bioCure,
@@ -545,7 +559,8 @@ function renderDiseaseBoardReport(disease) {
         'anthracnose': 'anthracnose',
         'weevil-borer': 'weevil',
         'erwinia-rot': 'erwinia',
-        'burrowing-nematode': 'nematode'
+        'burrowing-nematode': 'nematode',
+        'healthy-banana': 'sigatoka'
     };
     currentDiagnosedDiseaseKey = diseaseKeyMap[disease.id] || 'sigatoka';
     localStorage.setItem('microsun_scanned_disease_key', currentDiagnosedDiseaseKey);
@@ -567,6 +582,8 @@ function renderDiseaseBoardReport(disease) {
             reportPathogen.textContent = 'Erwinia carotovora / Dickeya (Bacterial Soft Rot)';
         } else if (disease.id === 'burrowing-nematode') {
             reportPathogen.textContent = 'Radopholus similis (Burrowing Endoparasitic Nematode)';
+        } else if (disease.id === 'healthy-banana') {
+            reportPathogen.textContent = 'None — Healthy Chlorophyll & Vascular Canopy';
         } else {
             reportPathogen.textContent = 'Pathogen Chlorosis & Cellular Degeneration';
         }
@@ -575,7 +592,7 @@ function renderDiseaseBoardReport(disease) {
     if (reportSymptoms) {
         const ml = disease.mlMetrics;
         const mlSummary = ml
-            ? `On-Device 16-24-7 MLP Neural Net (${ml.inferenceTimeMs} ms, Offline) • Chlorosis: <strong>${ml.features.chlorosisPct}%</strong> | Necrosis: <strong>${ml.features.darkNecrosisPct}%</strong> | Edge Density: <strong>${ml.features.edgeTextureDensity}</strong> | Runner-up: ${ml.runnerUpId} (${ml.runnerUpPct}%)`
+            ? `On-Device 16-24-8 MLP Neural Net (${ml.inferenceTimeMs} ms, Offline, Z-dist=${ml.oodRmsZ}) • Chlorosis: <strong>${ml.features.chlorosisPct}%</strong> | Necrosis: <strong>${ml.features.darkNecrosisPct}%</strong> | Edge Density: <strong>${ml.features.edgeTextureDensity}</strong> | Runner-up: ${ml.runnerUpId} (${ml.runnerUpPct}%)`
             : `Foliar chlorosis & tissue necrosis confirmed via On-Device ML Vision model.`;
         reportSymptoms.innerHTML = `
             <li style="display:flex; align-items:flex-start; gap:8px;">✅ <span>${disease.symptoms}</span></li>

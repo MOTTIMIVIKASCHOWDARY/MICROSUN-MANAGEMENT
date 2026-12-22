@@ -110,11 +110,15 @@ const jsContent = `/**
         const H = MODEL.b1.length;
         const C = MODEL.b2.length;
 
-        // 1. Z-Score Standardization
+        // 1. Z-Score Standardization & Out-of-Distribution (OOD) RMS Z-distance
         const xn = new Array(D);
+        let zSqSum = 0;
         for (let i = 0; i < D; i++) {
-            xn[i] = (rawFeatures[i] - MODEL.mean[i]) / MODEL.std[i];
+            const z = (rawFeatures[i] - MODEL.mean[i]) / MODEL.std[i];
+            xn[i] = z;
+            zSqSum += z * z;
         }
+        const rmsZDist = Math.sqrt(zSqSum / D);
 
         // 2. Hidden Layer (Dense + ReLU)
         const a1 = new Array(H);
@@ -152,12 +156,15 @@ const jsContent = `/**
         const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
         const top = ranked[0];
         const runnerUp = ranked[1];
+        const isOutOfDistribution = (top.probability < 0.55) || (rmsZDist > 5.0);
 
         return {
             diseaseId: top.diseaseId,
             confidencePct: (top.probability * 100).toFixed(2),
             runnerUpId: runnerUp.diseaseId,
             runnerUpPct: (runnerUp.probability * 100).toFixed(2),
+            isOutOfDistribution,
+            oodRmsZ: Number(rmsZDist.toFixed(2)),
             probabilities: ranked,
             features: {
                 chlorosisPct: (rawFeatures[8] * 100).toFixed(1),
@@ -251,12 +258,14 @@ data class BananaMLPrediction(
     val reddishLesionPct: Double,
     val edgeTextureDensity: Double,
     val inferenceTimeMs: Double,
+    val isOutOfDistribution: Boolean = false,
+    val oodRmsZ: Double = 0.0,
     val modelName: String = "${model.modelName}",
     val architecture: String = "${model.architecture}"
 )
 
 /**
- * MICROSUN BANANA ARMOR AI — Offline On-Device Neural Network Classifier (16-24-7 MLP)
+ * MICROSUN BANANA ARMOR AI — Offline On-Device Neural Network Classifier (${model.architecture})
  * Trained on banana pathology image features (${model.trainAccuracyPct}% train / ${model.testAccuracyPct}% test accuracy).
  * Runs 100% locally on Android with zero external API calls.
  */
@@ -389,6 +398,9 @@ object BananaDiseaseMLClassifier {
         val cCount = B2.size
 
         val xn = DoubleArray(dCount) { i -> (rawFeatures[i] - MEAN[i]) / STD[i] }
+        var zSqSum = 0.0
+        for (z in xn) zSqSum += z * z
+        val rmsZDist = sqrt(zSqSum / dCount)
 
         val a1 = DoubleArray(hCount) { h ->
             var sum = B1[h]
@@ -420,6 +432,8 @@ object BananaDiseaseMLClassifier {
         val secondIdx = indices[1]
         val elapsedMs = max(0.2, (System.nanoTime() - inferenceStartNs) / 1_000_000.0)
 
+        val isOod = (probs[topIdx] < 0.55) || (rmsZDist > 5.0)
+
         return BananaMLPrediction(
             diseaseId = CLASSES[topIdx],
             confidencePct = (probs[topIdx] * 100.0),
@@ -430,7 +444,9 @@ object BananaDiseaseMLClassifier {
             darkNecrosisPct = rawFeatures[10] * 100.0,
             reddishLesionPct = rawFeatures[11] * 100.0,
             edgeTextureDensity = rawFeatures[12],
-            inferenceTimeMs = elapsedMs
+            inferenceTimeMs = elapsedMs,
+            isOutOfDistribution = isOod,
+            oodRmsZ = rmsZDist
         )
     }
 

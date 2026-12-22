@@ -18,6 +18,7 @@ recs.forEach((r, i) => {
             'true=' + r.label.padEnd(18),
             'pred=' + p.diseaseId.padEnd(18),
             p.confidencePct + '%',
+            'z=' + p.oodRmsZ + (p.isOutOfDistribution ? ' [OOD]' : ''),
             'features(chl=' + p.features.chlorosisPct + '%, grn=' + p.features.healthyGreenPct + '%, nec=' + p.features.darkNecrosisPct + '%)'
         );
     }

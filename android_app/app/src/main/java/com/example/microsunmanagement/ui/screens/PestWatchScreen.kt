@@ -937,7 +937,7 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
         coroutineScope.launch {
             var mlReport: ScannedPathogenReport? = null
 
-            // Run 100% Offline On-Device Computer Vision + 16-24-7 MLP Neural Network Inference
+            // Run 100% Offline On-Device Computer Vision + 16-24-8 MLP Neural Network Inference
             val mlJob = launch(Dispatchers.Default) {
                 mlReport = detectPathogenFromBitmap(bitmap)
             }
@@ -949,7 +949,7 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
                 scanStatusText = when {
                     p < 30 -> "🟢 Initializing On-Device CV Feature Extractor (128×128)..."
                     p < 65 -> "🟡 Extracting Chlorosis, Necrosis & Sobel Edge Gradients..."
-                    p < 90 -> "🔵 Running 16-24-7 MLP Neural Network Softmax Inference..."
+                    p < 90 -> "🔵 Running 16-24-8 MLP Neural Network Softmax Inference..."
                     else -> "🟢 Finalizing Offline ML Pathogen Report (0 API Calls)..."
                 }
             }
@@ -1049,9 +1049,13 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
                     OutlinedButton(
                         onClick = {
                             showChoiceDialog = false
-                            // Instant Field Sample Test (Sigatoka / Panama)
-                            val sampleBitmap = Bitmap.createBitmap(300, 300, Bitmap.Config.ARGB_8888)
-                            sampleBitmap.eraseColor(android.graphics.Color.rgb(50, 110, 50))
+                            // Instant Field Sample Test on real Black Sigatoka dataset image
+                            val sampleBitmap = android.graphics.BitmapFactory.decodeResource(
+                                context.resources,
+                                R.drawable.black_sigatoka
+                            ) ?: Bitmap.createBitmap(300, 300, Bitmap.Config.ARGB_8888).apply {
+                                eraseColor(android.graphics.Color.rgb(50, 110, 50))
+                            }
                             processLeafImage(sampleBitmap)
                         },
                         shape = RoundedCornerShape(12.dp),
@@ -1491,11 +1495,16 @@ suspend fun analyzeImageWithGemini(base64Image: String): ScannedPathogenReport? 
 fun detectPathogenFromBitmap(bitmap: Bitmap): ScannedPathogenReport {
     val prediction = BananaDiseaseMLClassifier.classifyBitmap(bitmap)
     val template = BANANA_AI_DISEASE_DB.find { it.id == prediction.diseaseId } ?: BANANA_AI_DISEASE_DB[0]
-    val confText = String.format(java.util.Locale.ENGLISH, "%.2f%% On-Device MLP Match", prediction.confidencePct)
+    val confText = if (prediction.isOutOfDistribution) {
+        String.format(java.util.Locale.ENGLISH, "%.2f%% Low-Confidence OOD Match", prediction.confidencePct)
+    } else {
+        String.format(java.util.Locale.ENGLISH, "%.2f%% On-Device MLP Match", prediction.confidencePct)
+    }
     val mlTelemetry = String.format(
         java.util.Locale.ENGLISH,
-        "16-24-7 MLP Neural Net (%.1f ms, Offline) • Chlorosis: %.1f%% | Necrosis: %.1f%% | Edge Density: %.3f | Runner-up: %s (%.1f%%)",
+        "16-24-8 MLP Neural Net (%.1f ms, Offline, Z=%.2f) • Chlorosis: %.1f%% | Necrosis: %.1f%% | Edge Density: %.3f | Runner-up: %s (%.1f%%)",
         prediction.inferenceTimeMs,
+        prediction.oodRmsZ,
         prediction.chlorosisPct,
         prediction.darkNecrosisPct,
         prediction.edgeTextureDensity,
@@ -1503,7 +1512,9 @@ fun detectPathogenFromBitmap(bitmap: Bitmap): ScannedPathogenReport {
         prediction.runnerUpPct
     )
     return template.copy(
+        name = if (prediction.isOutOfDistribution) "Atypical / Unclassified Symptom (Closest: ${template.name})" else template.name,
         confidence = confText,
+        stage = if (prediction.isOutOfDistribution) "Out-of-Distribution Symptom — Agronomist Verification Advised" else template.stage,
         symptoms = template.symptoms + mlTelemetry
     )
 }
@@ -1624,6 +1635,21 @@ val BANANA_AI_DISEASE_DB = listOf(
         ),
         chemicalCure = "Soil drench Fluopyram 400 SC @ 0.6ml/L water or Carbosulfan 25% EC around root zone basin.",
         bioCure = "Apply Castor / Neem Cake @ 500g per plant basin + Intercrop with African Marigold (Tagetes erecta) for root nematicidal exudates."
+    ),
+    ScannedPathogenReport(
+        id = "healthy-banana",
+        name = "Healthy Banana Canopy (No Disease Detected)",
+        confidence = "99.50% On-Device ML Match",
+        stage = "Vigorous Healthy Canopy",
+        pathogenClass = "None — Healthy Chlorophyll & Vascular System",
+        symptoms = listOf(
+            "Uniform healthy chlorophyll coloration across foliage",
+            "Intact leaf lamina with zero necrotic eye-spots or streaking",
+            "Zero basal pseudostem splitting or soft rot discharge",
+            "Normal vigor and healthy bunch emergence"
+        ),
+        chemicalCure = "No chemical fungicide or pesticide required. Continue balanced NPK fertigation schedule.",
+        bioCure = "Maintain soil microbiome with Trichoderma viride bio-enriched vermicompost @ 2kg/plant and Neem Cake @ 250g/plant."
     )
 )
 

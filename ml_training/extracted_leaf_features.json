@@ -19,7 +19,8 @@
                          0.35392,
                          0.98413
                      ],
-        "source":  "black_sigatoka.jpg"
+        "source":  "black_sigatoka.jpg",
+        "crop":  "full_frame"
     },
     {
         "label":  "black-sigatoka",
@@ -41,7 +42,8 @@
                          0.46102,
                          0.97997
                      ],
-        "source":  "black_sigatoka.jpg"
+        "source":  "black_sigatoka.jpg",
+        "crop":  "top_left_75"
     },
     {
         "label":  "black-sigatoka",
@@ -63,7 +65,8 @@
                          0.35701,
                          0.98198
                      ],
-        "source":  "black_sigatoka.jpg"
+        "source":  "black_sigatoka.jpg",
+        "crop":  "top_right_75"
     },
     {
         "label":  "black-sigatoka",
@@ -85,7 +88,8 @@
                          0.50342,
                          0.97915
                      ],
-        "source":  "black_sigatoka.jpg"
+        "source":  "black_sigatoka.jpg",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "black-sigatoka",
@@ -107,7 +111,8 @@
                          0.41545,
                          0.9781
                      ],
-        "source":  "black_sigatoka.jpg"
+        "source":  "black_sigatoka.jpg",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "black-sigatoka",
@@ -129,7 +134,8 @@
                          0.06999,
                          0.49661
                      ],
-        "source":  "black_sigatoka_disease.png"
+        "source":  "black_sigatoka_disease.png",
+        "crop":  "full_frame"
     },
     {
         "label":  "black-sigatoka",
@@ -151,7 +157,8 @@
                          0.12663,
                          0.46028
                      ],
-        "source":  "black_sigatoka_disease.png"
+        "source":  "black_sigatoka_disease.png",
+        "crop":  "top_left_75"
     },
     {
         "label":  "black-sigatoka",
@@ -173,7 +180,8 @@
                          0.05461,
                          0.36958
                      ],
-        "source":  "black_sigatoka_disease.png"
+        "source":  "black_sigatoka_disease.png",
+        "crop":  "top_right_75"
     },
     {
         "label":  "black-sigatoka",
@@ -195,7 +203,8 @@
                          0.10343,
                          0.589
                      ],
-        "source":  "black_sigatoka_disease.png"
+        "source":  "black_sigatoka_disease.png",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "black-sigatoka",
@@ -217,7 +226,8 @@
                          0.0599,
                          0.481
                      ],
-        "source":  "black_sigatoka_disease.png"
+        "source":  "black_sigatoka_disease.png",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "panama-wilt",
@@ -239,7 +249,8 @@
                          0.21826,
                          0.24032
                      ],
-        "source":  "panama_wilt.jpg"
+        "source":  "panama_wilt.jpg",
+        "crop":  "full_frame"
     },
     {
         "label":  "panama-wilt",
@@ -261,7 +272,8 @@
                          0.4174,
                          0.2239
                      ],
-        "source":  "panama_wilt.jpg"
+        "source":  "panama_wilt.jpg",
+        "crop":  "top_left_75"
     },
     {
         "label":  "panama-wilt",
@@ -283,7 +295,8 @@
                          0.40584,
                          0.22318
                      ],
-        "source":  "panama_wilt.jpg"
+        "source":  "panama_wilt.jpg",
+        "crop":  "top_right_75"
     },
     {
         "label":  "panama-wilt",
@@ -305,7 +318,8 @@
                          0.42253,
                          0.23686
                      ],
-        "source":  "panama_wilt.jpg"
+        "source":  "panama_wilt.jpg",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "panama-wilt",
@@ -327,7 +341,8 @@
                          0.59644,
                          0.21313
                      ],
-        "source":  "panama_wilt.jpg"
+        "source":  "panama_wilt.jpg",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "panama-wilt",
@@ -349,7 +364,8 @@
                          0.34757,
                          0.69404
                      ],
-        "source":  "panama_wilt_disease.png"
+        "source":  "panama_wilt_disease.png",
+        "crop":  "full_frame"
     },
     {
         "label":  "panama-wilt",
@@ -371,7 +387,8 @@
                          0.58057,
                          0.6896
                      ],
-        "source":  "panama_wilt_disease.png"
+        "source":  "panama_wilt_disease.png",
+        "crop":  "top_left_75"
     },
     {
         "label":  "panama-wilt",
@@ -393,7 +410,8 @@
                          0.41138,
                          0.73041
                      ],
-        "source":  "panama_wilt_disease.png"
+        "source":  "panama_wilt_disease.png",
+        "crop":  "top_right_75"
     },
     {
         "label":  "panama-wilt",
@@ -415,7 +433,8 @@
                          0.57373,
                          0.70034
                      ],
-        "source":  "panama_wilt_disease.png"
+        "source":  "panama_wilt_disease.png",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "panama-wilt",
@@ -437,7 +456,8 @@
                          0.41382,
                          0.71644
                      ],
-        "source":  "panama_wilt_disease.png"
+        "source":  "panama_wilt_disease.png",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "bunchy-top",
@@ -459,7 +479,8 @@
                          0.09001,
                          0.50058
                      ],
-        "source":  "bunchy_top_disease.png"
+        "source":  "bunchy_top_disease.png",
+        "crop":  "full_frame"
     },
     {
         "label":  "bunchy-top",
@@ -481,7 +502,8 @@
                          0.16203,
                          0.55329
                      ],
-        "source":  "bunchy_top_disease.png"
+        "source":  "bunchy_top_disease.png",
+        "crop":  "top_left_75"
     },
     {
         "label":  "bunchy-top",
@@ -503,7 +525,8 @@
                          0.20199,
                          0.52965
                      ],
-        "source":  "bunchy_top_disease.png"
+        "source":  "bunchy_top_disease.png",
+        "crop":  "top_right_75"
     },
     {
         "label":  "bunchy-top",
@@ -525,7 +548,8 @@
                          0.19523,
                          0.53104
                      ],
-        "source":  "bunchy_top_disease.png"
+        "source":  "bunchy_top_disease.png",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "bunchy-top",
@@ -547,7 +571,8 @@
                          0.18245,
                          0.52995
                      ],
-        "source":  "bunchy_top_disease.png"
+        "source":  "bunchy_top_disease.png",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "anthracnose",
@@ -569,7 +594,8 @@
                          0.34123,
                          0.67536
                      ],
-        "source":  "anthracnose_disease.png"
+        "source":  "anthracnose_disease.png",
+        "crop":  "full_frame"
     },
     {
         "label":  "anthracnose",
@@ -591,7 +617,8 @@
                          0.51978,
                          0.68064
                      ],
-        "source":  "anthracnose_disease.png"
+        "source":  "anthracnose_disease.png",
+        "crop":  "top_left_75"
     },
     {
         "label":  "anthracnose",
@@ -613,7 +640,8 @@
                          0.57699,
                          0.67579
                      ],
-        "source":  "anthracnose_disease.png"
+        "source":  "anthracnose_disease.png",
+        "crop":  "top_right_75"
     },
     {
         "label":  "anthracnose",
@@ -635,7 +663,8 @@
                          0.41536,
                          0.67929
                      ],
-        "source":  "anthracnose_disease.png"
+        "source":  "anthracnose_disease.png",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "anthracnose",
@@ -657,7 +686,8 @@
                          0.50456,
                          0.67732
                      ],
-        "source":  "anthracnose_disease.png"
+        "source":  "anthracnose_disease.png",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "weevil-borer",
@@ -679,7 +709,8 @@
                          0.06242,
                          0.24683
                      ],
-        "source":  "banana_weevil_borer.jpg"
+        "source":  "banana_weevil_borer.jpg",
+        "crop":  "full_frame"
     },
     {
         "label":  "weevil-borer",
@@ -701,7 +732,8 @@
                          0.04264,
                          0.23967
                      ],
-        "source":  "banana_weevil_borer.jpg"
+        "source":  "banana_weevil_borer.jpg",
+        "crop":  "top_left_75"
     },
     {
         "label":  "weevil-borer",
@@ -723,7 +755,8 @@
                          0.09611,
                          0.22542
                      ],
-        "source":  "banana_weevil_borer.jpg"
+        "source":  "banana_weevil_borer.jpg",
+        "crop":  "top_right_75"
     },
     {
         "label":  "weevil-borer",
@@ -745,7 +778,8 @@
                          0.06405,
                          0.29555
                      ],
-        "source":  "banana_weevil_borer.jpg"
+        "source":  "banana_weevil_borer.jpg",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "weevil-borer",
@@ -767,7 +801,8 @@
                          0.09212,
                          0.25496
                      ],
-        "source":  "banana_weevil_borer.jpg"
+        "source":  "banana_weevil_borer.jpg",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "erwinia-rot",
@@ -789,7 +824,8 @@
                          0.01758,
                          0.2841
                      ],
-        "source":  "erwinia_corm_rot.jpg"
+        "source":  "erwinia_corm_rot.jpg",
+        "crop":  "full_frame"
     },
     {
         "label":  "erwinia-rot",
@@ -811,7 +847,8 @@
                          0.02132,
                          0.23322
                      ],
-        "source":  "erwinia_corm_rot.jpg"
+        "source":  "erwinia_corm_rot.jpg",
+        "crop":  "top_left_75"
     },
     {
         "label":  "erwinia-rot",
@@ -833,7 +870,8 @@
                          0.0245,
                          0.22371
                      ],
-        "source":  "erwinia_corm_rot.jpg"
+        "source":  "erwinia_corm_rot.jpg",
+        "crop":  "top_right_75"
     },
     {
         "label":  "erwinia-rot",
@@ -855,7 +893,8 @@
                          0.00846,
                          0.28524
                      ],
-        "source":  "erwinia_corm_rot.jpg"
+        "source":  "erwinia_corm_rot.jpg",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "erwinia-rot",
@@ -877,7 +916,8 @@
                          0.02181,
                          0.24368
                      ],
-        "source":  "erwinia_corm_rot.jpg"
+        "source":  "erwinia_corm_rot.jpg",
+        "crop":  "center_focus_76"
     },
     {
         "label":  "burrowing-nematode",
@@ -899,7 +939,8 @@
                          0.00252,
                          0.15417
                      ],
-        "source":  "burrowing_nematode.jpg"
+        "source":  "burrowing_nematode.jpg",
+        "crop":  "full_frame"
     },
     {
         "label":  "burrowing-nematode",
@@ -921,7 +962,8 @@
                          0.00423,
                          0.15124
                      ],
-        "source":  "burrowing_nematode.jpg"
+        "source":  "burrowing_nematode.jpg",
+        "crop":  "top_left_75"
     },
     {
         "label":  "burrowing-nematode",
@@ -943,7 +985,8 @@
                          0.0048,
                          0.16386
                      ],
-        "source":  "burrowing_nematode.jpg"
+        "source":  "burrowing_nematode.jpg",
+        "crop":  "top_right_75"
     },
     {
         "label":  "burrowing-nematode",
@@ -965,7 +1008,8 @@
                          0.00285,
                          0.14009
                      ],
-        "source":  "burrowing_nematode.jpg"
+        "source":  "burrowing_nematode.jpg",
+        "crop":  "bottom_left_75"
     },
     {
         "label":  "burrowing-nematode",
@@ -987,6 +1031,467 @@
                          0.00505,
                          0.15458
                      ],
-        "source":  "burrowing_nematode.jpg"
+        "source":  "burrowing_nematode.jpg",
+        "crop":  "center_focus_76"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.13537,
+                         0.13015,
+                         0.09542,
+                         0.26778,
+                         0.26758,
+                         0.21937,
+                         0.50738,
+                         0.4414,
+                         0.01172,
+                         0.07184,
+                         0.79407,
+                         0.07428,
+                         0.04612,
+                         0.57373,
+                         0.0013,
+                         0.09223
+                     ],
+        "source":  "banana_seedling.png",
+        "crop":  "full_frame"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.12624,
+                         0.12879,
+                         0.07854,
+                         0.24025,
+                         0.25288,
+                         0.167,
+                         0.5132,
+                         0.43664,
+                         0.01642,
+                         0.12158,
+                         0.79242,
+                         0.065,
+                         0.04814,
+                         0.69482,
+                         0.0061,
+                         0.11664
+                     ],
+        "source":  "banana_seedling.png",
+        "crop":  "top_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.12559,
+                         0.12809,
+                         0.07798,
+                         0.23955,
+                         0.25204,
+                         0.166,
+                         0.51316,
+                         0.43655,
+                         0.01575,
+                         0.12079,
+                         0.79401,
+                         0.06445,
+                         0.04764,
+                         0.56299,
+                         0.00635,
+                         0.11638
+                     ],
+        "source":  "banana_seedling.png",
+        "crop":  "top_right_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.18293,
+                         0.17036,
+                         0.12041,
+                         0.28523,
+                         0.28122,
+                         0.22478,
+                         0.50935,
+                         0.45239,
+                         0.01599,
+                         0.09772,
+                         0.7135,
+                         0.12756,
+                         0.05652,
+                         0.70679,
+                         0.00781,
+                         0.14667
+                     ],
+        "source":  "banana_seedling.png",
+        "crop":  "bottom_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.18802,
+                         0.1799,
+                         0.12371,
+                         0.28833,
+                         0.28973,
+                         0.22547,
+                         0.51202,
+                         0.45139,
+                         0.01648,
+                         0.11951,
+                         0.70227,
+                         0.1153,
+                         0.05547,
+                         0.58032,
+                         0.00236,
+                         0.14967
+                     ],
+        "source":  "banana_seedling.png",
+        "crop":  "center_focus_76"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.16122,
+                         0.18995,
+                         0.11858,
+                         0.25657,
+                         0.28828,
+                         0.22144,
+                         0.52503,
+                         0.43156,
+                         0.01508,
+                         0.24097,
+                         0.68512,
+                         0.02325,
+                         0.06213,
+                         0.31885,
+                         0.00391,
+                         0.15483
+                     ],
+        "source":  "banana_vegetative.png",
+        "crop":  "full_frame"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.16887,
+                         0.2172,
+                         0.11129,
+                         0.22476,
+                         0.2743,
+                         0.17182,
+                         0.53856,
+                         0.42468,
+                         0.0199,
+                         0.37085,
+                         0.60895,
+                         0.00293,
+                         0.06673,
+                         0.39111,
+                         0.01457,
+                         0.22064
+                     ],
+        "source":  "banana_vegetative.png",
+        "crop":  "top_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.18037,
+                         0.23196,
+                         0.11893,
+                         0.23025,
+                         0.28004,
+                         0.17633,
+                         0.54116,
+                         0.42523,
+                         0.02142,
+                         0.39417,
+                         0.58514,
+                         0.00269,
+                         0.07383,
+                         0.24268,
+                         0.01628,
+                         0.23322
+                     ],
+        "source":  "banana_vegetative.png",
+        "crop":  "top_right_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.21376,
+                         0.24698,
+                         0.15979,
+                         0.27647,
+                         0.30127,
+                         0.25168,
+                         0.5301,
+                         0.43845,
+                         0.02179,
+                         0.29626,
+                         0.58667,
+                         0.04077,
+                         0.06189,
+                         0.60059,
+                         0.00236,
+                         0.20833
+                     ],
+        "source":  "banana_vegetative.png",
+        "crop":  "bottom_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.18888,
+                         0.23752,
+                         0.12372,
+                         0.22764,
+                         0.27533,
+                         0.1736,
+                         0.54061,
+                         0.42788,
+                         0.02142,
+                         0.39185,
+                         0.57336,
+                         0.02423,
+                         0.07558,
+                         0.23096,
+                         0.00993,
+                         0.24515
+                     ],
+        "source":  "banana_vegetative.png",
+        "crop":  "center_focus_76"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.14616,
+                         0.15943,
+                         0.10576,
+                         0.24806,
+                         0.26703,
+                         0.20105,
+                         0.51674,
+                         0.43549,
+                         0.02393,
+                         0.18195,
+                         0.72125,
+                         0.042659999999999997,
+                         0.06091,
+                         0.45239,
+                         0.00553,
+                         0.1228
+                     ],
+        "source":  "banana_flowering.png",
+        "crop":  "full_frame"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.1779,
+                         0.20429,
+                         0.12403,
+                         0.24731,
+                         0.27845,
+                         0.1915,
+                         0.52666,
+                         0.43532,
+                         0.0332,
+                         0.28491,
+                         0.63684,
+                         0.02686,
+                         0.07035,
+                         0.34277,
+                         0.02075,
+                         0.17528
+                     ],
+        "source":  "banana_flowering.png",
+        "crop":  "top_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.18022,
+                         0.20708,
+                         0.12546,
+                         0.24627,
+                         0.27654,
+                         0.19016,
+                         0.52712,
+                         0.43551,
+                         0.03436,
+                         0.29211,
+                         0.6275,
+                         0.02771,
+                         0.0737,
+                         0.37036,
+                         0.01733,
+                         0.1801
+                     ],
+        "source":  "banana_flowering.png",
+        "crop":  "top_right_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.17697,
+                         0.18381,
+                         0.12674,
+                         0.26404,
+                         0.27437,
+                         0.21584,
+                         0.51598,
+                         0.44331,
+                         0.03693,
+                         0.17694,
+                         0.67212,
+                         0.073,
+                         0.06015,
+                         0.63794,
+                         0.0188,
+                         0.14572
+                     ],
+        "source":  "banana_flowering.png",
+        "crop":  "bottom_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.17851,
+                         0.20012,
+                         0.12127,
+                         0.24261,
+                         0.26916,
+                         0.18205,
+                         0.52512,
+                         0.43742,
+                         0.03735,
+                         0.27319,
+                         0.63336,
+                         0.04779,
+                         0.07015,
+                         0.37036,
+                         0.01245,
+                         0.18155
+                     ],
+        "source":  "banana_flowering.png",
+        "crop":  "center_focus_76"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.17315,
+                         0.19365,
+                         0.12188,
+                         0.25532,
+                         0.27351,
+                         0.20564,
+                         0.52307,
+                         0.43698,
+                         0.03955,
+                         0.25439,
+                         0.6618,
+                         0.02338,
+                         0.07284,
+                         0.32568,
+                         0.01457,
+                         0.16494
+                     ],
+        "source":  "banana_fruiting.png",
+        "crop":  "full_frame"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.192,
+                         0.23197,
+                         0.12759,
+                         0.22979,
+                         0.26353,
+                         0.17548,
+                         0.53609,
+                         0.43201,
+                         0.05249,
+                         0.38916,
+                         0.58069,
+                         0.00146,
+                         0.08024,
+                         0.36987,
+                         0.0389,
+                         0.23672
+                     ],
+        "source":  "banana_fruiting.png",
+        "crop":  "top_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.20458,
+                         0.24645,
+                         0.13777,
+                         0.23879,
+                         0.27262,
+                         0.18604,
+                         0.53764,
+                         0.43332,
+                         0.05231,
+                         0.40472,
+                         0.56305,
+                         0.00116,
+                         0.08412,
+                         0.3147,
+                         0.03841,
+                         0.24229
+                     ],
+        "source":  "banana_fruiting.png",
+        "crop":  "top_right_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.21885,
+                         0.23754,
+                         0.15135,
+                         0.27267,
+                         0.28183,
+                         0.2247,
+                         0.52622,
+                         0.44535,
+                         0.06342,
+                         0.28027,
+                         0.58643,
+                         0.04059,
+                         0.0806,
+                         0.51636,
+                         0.03304,
+                         0.21257
+                     ],
+        "source":  "banana_fruiting.png",
+        "crop":  "bottom_left_75"
+    },
+    {
+        "label":  "healthy-banana",
+        "features":  [
+                         0.21803,
+                         0.2547,
+                         0.14503,
+                         0.24133,
+                         0.26908,
+                         0.18449,
+                         0.53659,
+                         0.43772,
+                         0.06195,
+                         0.39392,
+                         0.54333,
+                         0.01996,
+                         0.08836,
+                         0.29443,
+                         0.03809,
+                         0.25185
+                     ],
+        "source":  "banana_fruiting.png",
+        "crop":  "center_focus_76"
     }
 ]

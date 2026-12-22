@@ -9,7 +9,11 @@ $imgMap = @(
     @{ label = "anthracnose";        path = "c:\Users\welcome\OneDrive\Desktop\PDD\APP\android_app\app\src\main\res\drawable\anthracnose_disease.png" },
     @{ label = "weevil-borer";       path = "c:\Users\welcome\OneDrive\Desktop\PDD\web_app\disease_images\banana_weevil_borer.jpg" },
     @{ label = "erwinia-rot";        path = "c:\Users\welcome\OneDrive\Desktop\PDD\web_app\disease_images\erwinia_corm_rot.jpg" },
-    @{ label = "burrowing-nematode"; path = "c:\Users\welcome\OneDrive\Desktop\PDD\web_app\disease_images\burrowing_nematode.jpg" }
+    @{ label = "burrowing-nematode"; path = "c:\Users\welcome\OneDrive\Desktop\PDD\web_app\disease_images\burrowing_nematode.jpg" },
+    @{ label = "healthy-banana";     path = "c:\Users\welcome\OneDrive\Desktop\PDD\APP\android_app\app\src\main\res\drawable\banana_seedling.png" },
+    @{ label = "healthy-banana";     path = "c:\Users\welcome\OneDrive\Desktop\PDD\APP\android_app\app\src\main\res\drawable\banana_vegetative.png" },
+    @{ label = "healthy-banana";     path = "c:\Users\welcome\OneDrive\Desktop\PDD\APP\android_app\app\src\main\res\drawable\banana_flowering.png" },
+    @{ label = "healthy-banana";     path = "c:\Users\welcome\OneDrive\Desktop\PDD\APP\android_app\app\src\main\res\drawable\banana_fruiting.png" }
 )
 
 function Get-FeaturesFromBitmap {
@@ -23,7 +27,7 @@ function Get-FeaturesFromBitmap {
     $N = 128 * 128
     $sumR = 0.0; $sumG = 0.0; $sumB = 0.0
     $sumR2 = 0.0; $sumG2 = 0.0; $sumB2 = 0.0
-    $sumSat = 0.0; $sumVal = 0.0
+    $sumSat = 0.0
     $chlorosis = 0; $healthyGreen = 0; $darkNecrosis = 0; $reddishBrown = 0
     $centerDark = 0; $centerN = 0; $borderYellow = 0; $borderN = 0
 
@@ -49,7 +53,7 @@ function Get-FeaturesFromBitmap {
                 if ($hue -lt 0) { $hue += 360.0 }
             }
 
-            $sumSat += $sat; $sumVal += $val
+            $sumSat += $sat
             $luma[$y * 128 + $x] = 0.299 * $r + 0.587 * $gr + 0.114 * $b
 
             $isYellow = ($hue -ge 35.0 -and $hue -le 72.0 -and $sat -gt 0.22 -and $val -gt 0.32)
@@ -110,6 +114,7 @@ function Get-FeaturesFromBitmap {
     )
 }
 
+$cropNames = @("full_frame", "top_left_75", "top_right_75", "bottom_left_75", "center_focus_76")
 $records = @()
 foreach ($item in $imgMap) {
     if (-not (Test-Path $item.path)) {
@@ -118,7 +123,6 @@ foreach ($item in $imgMap) {
     }
     $bmp = [System.Drawing.Bitmap]::FromFile($item.path)
     $W = $bmp.Width; $H = $bmp.Height
-    # Full image + 4 spatial crops per image so we have real multi-patch samples from actual photos
     $crops = @(
         @(0, 0, $W, $H),
         @(0, 0, [int]($W * 0.75), [int]($H * 0.75)),
@@ -126,9 +130,15 @@ foreach ($item in $imgMap) {
         @(0, [int]($H * 0.25), [int]($W * 0.75), [int]($H * 0.75)),
         @([int]($W * 0.12), [int]($H * 0.12), [int]($W * 0.76), [int]($H * 0.76))
     )
-    foreach ($cr in $crops) {
+    for ($ci = 0; $ci -lt $crops.Count; $ci++) {
+        $cr = $crops[$ci]
         $feats = Get-FeaturesFromBitmap -bmp $bmp -x0 $cr[0] -y0 $cr[1] -w $cr[2] -h $cr[3]
-        $records += @{ label = $item.label; source = [System.IO.Path]::GetFileName($item.path); features = $feats }
+        $records += @{
+            label    = $item.label
+            source   = [System.IO.Path]::GetFileName($item.path)
+            crop     = $cropNames[$ci]
+            features = $feats
+        }
     }
     $bmp.Dispose()
 }
