@@ -417,29 +417,63 @@ const climateData = {
             }
         }
 
-        // 4. District-Level Micro-Variance
-        let districtHash = 0;
-        for (let i = 0; i < district.length; i++) {
-            districtHash += district.charCodeAt(i);
+        // 4. Multi-Task MLP Neural Network Inference (Microsun-PlanterAI-MultiTaskMLP-v1)
+        const rainNums = (hClimate.avgRainfall || '').match(/\d+/g);
+        const avgRainNum = (!rainNums || rainNums.length === 0)
+            ? 1000
+            : (rainNums.length === 1 ? parseFloat(rainNums[0]) : (parseFloat(rainNums[0]) + parseFloat(rainNums[1])) / 2.0);
+        const stateMatchFlag = vInfo.states.includes(stateCode) ? 1 : 0;
+        const provenDistsArr = (vInfo.districts && vInfo.districts[stateCode]) ? vInfo.districts[stateCode] : [];
+        const distMatchFlag = (stateMatchFlag === 1 && provenDistsArr.some(d =>
+            district.toLowerCase().includes(d.toLowerCase()) || d.toLowerCase().includes(district.toLowerCase())
+        )) ? 1 : 0;
+        const adaptVal = adaptableKeys.includes(vKey) ? 2 : (endemicKeys.includes(vKey) ? 0 : 1);
+        const heatSensFlag = ["red_banana", "matti", "kaveri_sugantham"].includes(vKey) ? 1 : 0;
+        const humDepFlag = ["red_banana", "nendran", "robusta"].includes(vKey) ? 1 : 0;
+
+        let finalScore = Math.min(Math.max(score, 30), 98);
+        let mlPred = null;
+        if (typeof window !== 'undefined' && window.PlanterMLEngine && window.PlanterMLEngine.predict) {
+            const mlFeatures = [
+                avgRainNum,
+                maxTempNum,
+                minTempNum,
+                (hClimate.dryMonths || []).length,
+                isAridState ? 1 : 0,
+                monthIdx + 1,
+                seasonMatch ? 1 : 0,
+                stateMatchFlag,
+                distMatchFlag,
+                adaptVal,
+                heatSensFlag,
+                humDepFlag
+            ];
+            mlPred = window.PlanterMLEngine.predict(mlFeatures);
+            finalScore = mlPred.score;
+        } else {
+            let districtHash = 0;
+            for (let i = 0; i < district.length; i++) {
+                districtHash += district.charCodeAt(i);
+            }
+            const districtVariance = (districtHash % 7) - 3;
+            finalScore = Math.min(Math.max(score + districtVariance, 30), 98);
         }
-        const districtVariance = (districtHash % 7) - 3;
-        score += districtVariance;
 
-        const finalScore = Math.min(Math.max(score, 30), 98);
-
-        // Verdict & Decision
+        // Verdict & Decision driven by ML Classifier + Score Regressor
+        const mlTag = mlPred ? ` [ML: 12-24-[3+1] MLP • ${mlPred.classConfidencePct}% conf • ${mlPred.inferenceTimeMs}ms]` : '';
         let decision = "HIGHLY SUITABLE TO GROW";
         let badgeColor = "#2E7D32";
-        let verdictText = `Highly Recommended! ${vInfo.name} is ideally suited for ${district}, ${state} with ${finalScore}% compatibility.`;
+        let verdictText = `Highly Recommended! ${vInfo.name} is ideally suited for ${district}, ${state} with ${finalScore}% ML compatibility.${mlTag}`;
 
-        if (finalScore < 55) {
+        const predictedClass = mlPred ? mlPred.predictedClass : (finalScore < 55 ? 'HIGH_RISK' : (finalScore < 78 ? 'CONDITIONAL_MODERATE' : 'HIGHLY_SUITABLE'));
+        if (predictedClass === 'HIGH_RISK' || finalScore < 55) {
             decision = "NOT RECOMMENDED / HIGH RISK";
             badgeColor = "#D32F2F";
-            verdictText = `NOT RECOMMENDED! ${vInfo.name} faces severe clashing in ${district}, ${state}. Crop selection represents a high financial risk.`;
-        } else if (finalScore < 78) {
+            verdictText = `NOT RECOMMENDED! ${vInfo.name} faces severe clashing in ${district}, ${state} (${finalScore}% ML match).${mlTag}`;
+        } else if (predictedClass === 'CONDITIONAL_MODERATE' || finalScore < 78) {
             decision = "CONDITIONAL / MODERATE";
             badgeColor = "#F57C00";
-            verdictText = `Conditional Cultivation. Suitable only with micro-irrigation and protection during extreme weather dips.`;
+            verdictText = `Conditional Cultivation (${finalScore}% ML match). Suitable only with micro-irrigation and protection during extreme weather dips.${mlTag}`;
         }
 
         // --- CROP LIFECYCLE STAGE RISK PROJECTIONS ---

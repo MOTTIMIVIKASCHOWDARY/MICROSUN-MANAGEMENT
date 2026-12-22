@@ -1,6 +1,7 @@
 package com.example.microsunmanagement.data
 
 import androidx.compose.ui.graphics.Color
+import com.example.microsunmanagement.ml.PlanterSuitabilityMLModel
 
 data class StateClimate(
     val avgRainfall: String,
@@ -321,32 +322,65 @@ object ClimateEngine {
             }
         }
 
-        // 4. District Micro-Variance
-        var districtHash = 0
-        for (ch in district) {
-            districtHash += ch.code
+        // 4. Multi-Task MLP Neural Network Inference (Microsun-PlanterAI-MultiTaskMLP-v1)
+        val rainMatches = Regex("\\d+").findAll(hClimate.avgRainfall).map { it.value.toDouble() }.toList()
+        val avgRainNum = when {
+            rainMatches.isEmpty() -> 1000.0
+            rainMatches.size == 1 -> rainMatches[0]
+            else -> (rainMatches[0] + rainMatches[1]) / 2.0
         }
-        val districtVariance = (districtHash % 7) - 3
-        score += districtVariance
+        val stateMatchFlag = if (vInfo.states.contains(stateCode)) 1.0 else 0.0
+        val provenDistsList = vInfo.districts[stateCode] ?: emptyList()
+        val distMatchFlag = if (stateMatchFlag == 1.0 && provenDistsList.any { d ->
+                district.contains(d, ignoreCase = true) || d.contains(district, ignoreCase = true)
+            }) 1.0 else 0.0
+        val adaptVal = when {
+            adaptableKeys.contains(vKey) -> 2.0
+            endemicKeys.contains(vKey) -> 0.0
+            else -> 1.0
+        }
+        val heatSensFlag = if (vKey == "red_banana" || vKey == "matti" || vKey == "kaveri_sugantham") 1.0 else 0.0
+        val humDepFlag = if (vKey == "red_banana" || vKey == "nendran" || vKey == "robusta") 1.0 else 0.0
 
-        val finalScore = score.coerceIn(30, 98)
+        val mlFeatures = doubleArrayOf(
+            avgRainNum,
+            hClimate.maxTempNum,
+            hClimate.minTempNum,
+            hClimate.dryMonths.size.toDouble(),
+            if (isAridState) 1.0 else 0.0,
+            monthNum.toDouble(),
+            if (seasonMatch) 1.0 else 0.0,
+            stateMatchFlag,
+            distMatchFlag,
+            adaptVal,
+            heatSensFlag,
+            humDepFlag
+        )
+        val mlPred = PlanterSuitabilityMLModel.predict(mlFeatures)
+        val finalScore = mlPred.predictedScore
+        val mlTag = String.format(
+            java.util.Locale.ENGLISH,
+            " [ML: 12-24-[3+1] MLP • %.1f%% conf • %.1fms]",
+            mlPred.classConfidencePct,
+            mlPred.inferenceTimeMs
+        )
 
         val decision = when {
-            finalScore >= 78 -> "HIGHLY SUITABLE"
-            finalScore >= 55 -> "CONDITIONAL MATCH"
-            else -> "HIGH RISK"
+            mlPred.predictedClass == "HIGH_RISK" || finalScore < 55 -> "HIGH RISK"
+            mlPred.predictedClass == "CONDITIONAL_MODERATE" || finalScore < 78 -> "CONDITIONAL MATCH"
+            else -> "HIGHLY SUITABLE"
         }
 
         val badgeColor = when {
-            finalScore >= 78 -> Color(0xFF2E7D32)
-            finalScore >= 55 -> Color(0xFFF57C00)
+            decision == "HIGHLY SUITABLE" -> Color(0xFF2E7D32)
+            decision == "CONDITIONAL MATCH" -> Color(0xFFF57C00)
             else -> Color(0xFFD32F2F)
         }
 
         val verdictText = when {
-            finalScore >= 78 -> "Highly Recommended! ${vInfo.name} is ideally suited for $district, $state with $finalScore% compatibility."
-            finalScore >= 55 -> "Conditional Cultivation. Suitable only with micro-irrigation and protection during extreme weather dips."
-            else -> "NOT RECOMMENDED! ${vInfo.name} faces severe clashing in $district, $state. Crop selection represents a high financial risk."
+            decision == "HIGHLY SUITABLE" -> "Highly Recommended! ${vInfo.name} is ideally suited for $district, $state with $finalScore% ML compatibility.$mlTag"
+            decision == "CONDITIONAL MATCH" -> "Conditional Cultivation ($finalScore% ML match). Suitable only with micro-irrigation and protection during extreme weather dips.$mlTag"
+            else -> "NOT RECOMMENDED! ${vInfo.name} faces severe clashing in $district, $state ($finalScore% ML match).$mlTag"
         }
 
         // Downstream Milestones
