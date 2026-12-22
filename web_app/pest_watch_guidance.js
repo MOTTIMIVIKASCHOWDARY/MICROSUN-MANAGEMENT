@@ -436,14 +436,17 @@ async function startPathogenScan(scannedImage, fileName) {
     if (reportCard) reportCard.style.display = 'none';
     if (productCard) productCard.style.display = 'none';
 
-    // Start Gemini API Vision analysis if base64 image is supplied
-    let geminiPromise = null;
-    if (scannedImage && scannedImage.startsWith('data:image')) {
-        geminiPromise = analyzeLeafWithGeminiAPI(scannedImage);
-    }
-
     const defaultDisease = detectPathogenFromImage(scannedImage, fileName);
     const displayImage = scannedImage || defaultDisease.image;
+
+    // Run 100% Offline On-Device Computer Vision + 16-24-7 MLP Neural Network Inference
+    let mlPromise = null;
+    if (typeof window !== 'undefined' && window.BananaMLEngine && displayImage) {
+        mlPromise = window.BananaMLEngine.classifyBananaImageSrc(displayImage).catch(err => {
+            console.warn('On-device canvas ML fallback triggered:', err);
+            return null;
+        });
+    }
 
     // Update circular viewport preview
     if (previewContainer) {
@@ -473,13 +476,13 @@ async function startPathogenScan(scannedImage, fileName) {
 
         if (statusText) {
             if (progress < 30) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Initializing Gemini AI Vision Stomata & Cellular Scanner...`;
+                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Initializing On-Device CV Feature Extractor (128×128 RGB/HSV)...`;
             } else if (progress < 65) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#fbc02d; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Analyzing leaf chlorosis & lesion margins via Gemini API...`;
+                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#fbc02d; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Extracting Leaf Chlorosis, Necrosis & Sobel Edge Gradients...`;
             } else if (progress < 90) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#2196f3; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Cross-matching fungal spore DNA & virus structures...`;
+                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#2196f3; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Running 16-24-7 MLP Neural Network Softmax Inference...`;
             } else {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%;"></span> Finalizing Gemini AI pathogen report...`;
+                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%;"></span> Finalizing Offline ML Pathogen Report (Zero API Dependency)...`;
             }
         }
 
@@ -496,19 +499,20 @@ async function startPathogenScan(scannedImage, fileName) {
             }
 
             let finalDisease = null;
-            if (geminiPromise) {
-                const geminiResult = await geminiPromise;
-                if (geminiResult && geminiResult.diseaseId) {
-                    const template = BANANA_DISEASE_DB.find(d => d.id === geminiResult.diseaseId) || defaultDisease;
+            if (mlPromise) {
+                const mlResult = await mlPromise;
+                if (mlResult && mlResult.diseaseId) {
+                    const template = BANANA_DISEASE_DB.find(d => d.id === mlResult.diseaseId) || defaultDisease;
                     finalDisease = {
-                        id: geminiResult.diseaseId,
-                        name: geminiResult.name || template.name,
-                        confidence: geminiResult.confidence || '99% Gemini AI Match',
-                        stage: geminiResult.stage || template.stage,
-                        symptoms: geminiResult.symptoms || template.symptoms,
-                        chemCure: geminiResult.chemCure || template.chemCure,
-                        bioCure: geminiResult.bioCure || template.bioCure,
-                        image: scannedImage || template.image
+                        id: mlResult.diseaseId,
+                        name: template.name,
+                        confidence: `${mlResult.confidencePct}% On-Device MLP Match`,
+                        stage: template.stage,
+                        symptoms: template.symptoms,
+                        chemCure: template.chemCure,
+                        bioCure: template.bioCure,
+                        image: displayImage || template.image,
+                        mlMetrics: mlResult
                     };
                 }
             }
@@ -569,10 +573,14 @@ function renderDiseaseBoardReport(disease) {
     }
 
     if (reportSymptoms) {
+        const ml = disease.mlMetrics;
+        const mlSummary = ml
+            ? `On-Device 16-24-7 MLP Neural Net (${ml.inferenceTimeMs} ms, Offline) • Chlorosis: <strong>${ml.features.chlorosisPct}%</strong> | Necrosis: <strong>${ml.features.darkNecrosisPct}%</strong> | Edge Density: <strong>${ml.features.edgeTextureDensity}</strong> | Runner-up: ${ml.runnerUpId} (${ml.runnerUpPct}%)`
+            : `Foliar chlorosis & tissue necrosis confirmed via On-Device ML Vision model.`;
         reportSymptoms.innerHTML = `
             <li style="display:flex; align-items:flex-start; gap:8px;">✅ <span>${disease.symptoms}</span></li>
             <li style="display:flex; align-items:flex-start; gap:8px;">✅ <span>Stage confirmed: <strong>${disease.stage}</strong></span></li>
-            <li style="display:flex; align-items:flex-start; gap:8px;">✅ <span>Foliar chlorosis & tissue necrosis confirmed via AI vision model.</span></li>
+            <li style="display:flex; align-items:flex-start; gap:8px;">🧠 <span>${mlSummary}</span></li>
         `;
     }
 

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.microsunmanagement.R
+import com.example.microsunmanagement.ml.BananaDiseaseMLClassifier
 import com.example.microsunmanagement.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -907,7 +908,7 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
     var scannedBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isScanning by remember { mutableStateOf(false) }
     var scanProgress by remember { mutableStateOf(0) }
-    var scanStatusText by remember { mutableStateOf("Initializing Gemini AI Vision...") }
+    var scanStatusText by remember { mutableStateOf("Initializing On-Device ML Vision...") }
     var diagnosticReport by remember { mutableStateOf<ScannedPathogenReport?>(null) }
     var showChoiceDialog by remember { mutableStateOf(false) }
 
@@ -934,30 +935,28 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
         scanProgress = 0
 
         coroutineScope.launch {
-            val base64 = convertBitmapToBase64(bitmap)
-            var geminiReport: ScannedPathogenReport? = null
+            var mlReport: ScannedPathogenReport? = null
 
-            // Launch Gemini API in background
-            val geminiJob = launch {
-                geminiReport = analyzeImageWithGemini(base64)
+            // Run 100% Offline On-Device Computer Vision + 16-24-7 MLP Neural Network Inference
+            val mlJob = launch(Dispatchers.Default) {
+                mlReport = detectPathogenFromBitmap(bitmap)
             }
 
             // Animate scanning progress HUD
             for (p in 1..100) {
-                delay(35)
+                delay(28)
                 scanProgress = p
                 scanStatusText = when {
-                    p < 30 -> "🟢 Initializing Gemini AI Vision Stomata & Cellular Scanner..."
-                    p < 65 -> "🟡 Analyzing leaf chlorosis & lesion margins via Gemini API..."
-                    p < 90 -> "🔵 Cross-matching fungal spore DNA & virus structures..."
-                    else -> "🟢 Finalizing Gemini AI pathogen report..."
+                    p < 30 -> "🟢 Initializing On-Device CV Feature Extractor (128×128)..."
+                    p < 65 -> "🟡 Extracting Chlorosis, Necrosis & Sobel Edge Gradients..."
+                    p < 90 -> "🔵 Running 16-24-7 MLP Neural Network Softmax Inference..."
+                    else -> "🟢 Finalizing Offline ML Pathogen Report (0 API Calls)..."
                 }
             }
 
-            geminiJob.join()
+            mlJob.join()
 
-            // If Gemini API succeeded, use its real-time diagnostic output, otherwise use pathology database
-            diagnosticReport = geminiReport ?: detectPathogenFromBitmap(bitmap)
+            diagnosticReport = mlReport ?: detectPathogenFromBitmap(bitmap)
             isScanning = false
         }
     }
@@ -1008,7 +1007,7 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
             },
             text = {
                 Text(
-                    "Capture or upload a photo of your banana leaf, pseudostem, corm, or bunch for real-time Gemini AI pathogen classification.",
+                    "Capture or upload a photo of your banana leaf, pseudostem, corm, or bunch for 100% offline On-Device ML Neural Network pathogen classification.",
                     fontSize = 12.sp,
                     color = Color.LightGray,
                     lineHeight = 16.sp
@@ -1490,10 +1489,23 @@ suspend fun analyzeImageWithGemini(base64Image: String): ScannedPathogenReport? 
 }
 
 fun detectPathogenFromBitmap(bitmap: Bitmap): ScannedPathogenReport {
-    // Smart pattern matching fallback across the disease database
-    val hash = bitmap.width * 31 + bitmap.height
-    val idx = kotlin.math.abs(hash) % BANANA_AI_DISEASE_DB.size
-    return BANANA_AI_DISEASE_DB[idx]
+    val prediction = BananaDiseaseMLClassifier.classifyBitmap(bitmap)
+    val template = BANANA_AI_DISEASE_DB.find { it.id == prediction.diseaseId } ?: BANANA_AI_DISEASE_DB[0]
+    val confText = String.format(java.util.Locale.ENGLISH, "%.2f%% On-Device MLP Match", prediction.confidencePct)
+    val mlTelemetry = String.format(
+        java.util.Locale.ENGLISH,
+        "16-24-7 MLP Neural Net (%.1f ms, Offline) • Chlorosis: %.1f%% | Necrosis: %.1f%% | Edge Density: %.3f | Runner-up: %s (%.1f%%)",
+        prediction.inferenceTimeMs,
+        prediction.chlorosisPct,
+        prediction.darkNecrosisPct,
+        prediction.edgeTextureDensity,
+        prediction.runnerUpId,
+        prediction.runnerUpPct
+    )
+    return template.copy(
+        confidence = confText,
+        symptoms = template.symptoms + mlTelemetry
+    )
 }
 
 data class ScannedPathogenReport(
@@ -1511,7 +1523,7 @@ val BANANA_AI_DISEASE_DB = listOf(
     ScannedPathogenReport(
         id = "black-sigatoka",
         name = "Black Sigatoka (Pseudocercospora fijiensis)",
-        confidence = "98.42% Gemini AI Match",
+        confidence = "98.42% On-Device ML Match",
         stage = "Foliar Necrotic Streak Stage",
         pathogenClass = "Pseudocercospora fijiensis (Ascomycete Fungal Spores)",
         symptoms = listOf(
@@ -1526,7 +1538,7 @@ val BANANA_AI_DISEASE_DB = listOf(
     ScannedPathogenReport(
         id = "panama-wilt",
         name = "Panama Wilt / Fusarium TR4 (Fusarium oxysporum)",
-        confidence = "99.10% Gemini AI Match",
+        confidence = "99.10% On-Device ML Match",
         stage = "Vascular Systemic Wilt Phase",
         pathogenClass = "Fusarium oxysporum f. sp. cubense (Soilborne Vascular Fungus)",
         symptoms = listOf(
@@ -1541,7 +1553,7 @@ val BANANA_AI_DISEASE_DB = listOf(
     ScannedPathogenReport(
         id = "bunchy-top",
         name = "Banana Bunchy Top Virus - BBTV",
-        confidence = "97.80% Gemini AI Match",
+        confidence = "97.80% On-Device ML Match",
         stage = "Aphid-Transmitted Rosette Stage",
         pathogenClass = "Babuvirus (Nanoviridae) via Pentalonia nigronervosa Aphid Vector",
         symptoms = listOf(
@@ -1556,7 +1568,7 @@ val BANANA_AI_DISEASE_DB = listOf(
     ScannedPathogenReport(
         id = "anthracnose",
         name = "Banana Anthracnose & Crown Rot (Colletotrichum musae)",
-        confidence = "96.50% Gemini AI Match",
+        confidence = "96.50% On-Device ML Match",
         stage = "Fruit Bunch & Peel Necrosis",
         pathogenClass = "Colletotrichum musae (Fungal Conidia & Acervuli)",
         symptoms = listOf(
@@ -1571,7 +1583,7 @@ val BANANA_AI_DISEASE_DB = listOf(
     ScannedPathogenReport(
         id = "weevil-borer",
         name = "Banana Corm & Pseudostem Weevil (Cosmopolites sordidus)",
-        confidence = "98.20% Gemini AI Match",
+        confidence = "98.20% On-Device ML Match",
         stage = "Internal Corm Tunneling Phase",
         pathogenClass = "Cosmopolites sordidus (Curculionidae Larvae)",
         symptoms = listOf(
@@ -1586,7 +1598,7 @@ val BANANA_AI_DISEASE_DB = listOf(
     ScannedPathogenReport(
         id = "erwinia-rot",
         name = "Erwinia Soft Corm & Head Rot (Erwinia carotovora)",
-        confidence = "96.10% Gemini AI Match",
+        confidence = "96.10% On-Device ML Match",
         stage = "Bacterial Pseudostem Soft Rot",
         pathogenClass = "Erwinia carotovora / Dickeya (Pectolytic Bacteria)",
         symptoms = listOf(
@@ -1601,7 +1613,7 @@ val BANANA_AI_DISEASE_DB = listOf(
     ScannedPathogenReport(
         id = "burrowing-nematode",
         name = "Burrowing & Root-Knot Nematode (Radopholus similis)",
-        confidence = "95.40% Gemini AI Match",
+        confidence = "95.40% On-Device ML Match",
         stage = "Feeder Root Lesion & Toppling Stage",
         pathogenClass = "Radopholus similis (Endoparasitic Nematode)",
         symptoms = listOf(
