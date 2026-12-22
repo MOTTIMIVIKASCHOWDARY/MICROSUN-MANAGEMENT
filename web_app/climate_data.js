@@ -417,7 +417,15 @@ const climateData = {
             }
         }
 
-        // 4. Multi-Task MLP Neural Network Inference (Microsun-PlanterAI-MultiTaskMLP-v1)
+        // 4. Hybrid Engine: Both Rule-Based Agronomic Score AND Tabular Multi-Task MLP Neural Network
+        let districtHash = 0;
+        for (let i = 0; i < district.length; i++) {
+            districtHash += district.charCodeAt(i);
+        }
+        const districtVariance = (districtHash % 7) - 3;
+        const ruleScore = Math.min(Math.max(score + districtVariance, 30), 98);
+        const ruleClass = ruleScore < 55 ? 'HIGH_RISK' : (ruleScore < 78 ? 'CONDITIONAL_MODERATE' : 'HIGHLY_SUITABLE');
+
         const rainNums = (hClimate.avgRainfall || '').match(/\d+/g);
         const avgRainNum = (!rainNums || rainNums.length === 0)
             ? 1000
@@ -431,49 +439,60 @@ const climateData = {
         const heatSensFlag = ["red_banana", "matti", "kaveri_sugantham"].includes(vKey) ? 1 : 0;
         const humDepFlag = ["red_banana", "nendran", "robusta"].includes(vKey) ? 1 : 0;
 
-        let finalScore = Math.min(Math.max(score, 30), 98);
-        let mlPred = null;
+        let finalScore = ruleScore;
+        let predictedClass = ruleClass;
+        let engineNote = `[Hybrid: Rule Engine ${ruleScore}% Fallback]`;
+
         if (typeof window !== 'undefined' && window.PlanterMLEngine && window.PlanterMLEngine.predict) {
-            const mlFeatures = [
-                avgRainNum,
-                maxTempNum,
-                minTempNum,
-                (hClimate.dryMonths || []).length,
-                isAridState ? 1 : 0,
-                monthIdx + 1,
-                seasonMatch ? 1 : 0,
-                stateMatchFlag,
-                distMatchFlag,
-                adaptVal,
-                heatSensFlag,
-                humDepFlag
-            ];
-            mlPred = window.PlanterMLEngine.predict(mlFeatures);
-            finalScore = mlPred.score;
-        } else {
-            let districtHash = 0;
-            for (let i = 0; i < district.length; i++) {
-                districtHash += district.charCodeAt(i);
+            try {
+                const mlFeatures = [
+                    avgRainNum,
+                    maxTempNum,
+                    minTempNum,
+                    (hClimate.dryMonths || []).length,
+                    isAridState ? 1 : 0,
+                    monthIdx + 1,
+                    seasonMatch ? 1 : 0,
+                    stateMatchFlag,
+                    distMatchFlag,
+                    adaptVal,
+                    heatSensFlag,
+                    humDepFlag
+                ];
+                const mlPred = window.PlanterMLEngine.predict(mlFeatures);
+                const mlAgreesClass = (mlPred.predictedClass === ruleClass);
+                const mlScoreDiff = Math.abs(mlPred.score - ruleScore);
+
+                if (mlPred.classConfidencePct >= 80.0 && mlAgreesClass && mlScoreDiff <= 8) {
+                    // Both ML and Rule Engine agree with high confidence -> Weighted Ensemble Consensus
+                    finalScore = Math.min(98, Math.max(30, Math.round(0.6 * mlPred.score + 0.4 * ruleScore)));
+                    predictedClass = mlPred.predictedClass;
+                    engineNote = `[Hybrid Consensus: ML ${mlPred.score}% (${mlPred.classConfidencePct}% conf) + Rules ${ruleScore}% • ${mlPred.inferenceTimeMs}ms]`;
+                } else {
+                    // Safety cross-check: if ML confidence is low or diverges from hard agronomic rules, Rule Verifier takes responsibility
+                    finalScore = ruleScore;
+                    predictedClass = ruleClass;
+                    engineNote = `[Hybrid Rule-Guard Verified: Rules ${ruleScore}% overrode ML ${mlPred.score}% (${mlPred.classConfidencePct}% conf)]`;
+                }
+            } catch (_) {
+                finalScore = ruleScore;
+                predictedClass = ruleClass;
             }
-            const districtVariance = (districtHash % 7) - 3;
-            finalScore = Math.min(Math.max(score + districtVariance, 30), 98);
         }
 
-        // Verdict & Decision driven by ML Classifier + Score Regressor
-        const mlTag = mlPred ? ` [ML: 12-24-[3+1] MLP • ${mlPred.classConfidencePct}% conf • ${mlPred.inferenceTimeMs}ms]` : '';
+        // Verdict & Decision from Hybrid Consensus / Rule-Guard
         let decision = "HIGHLY SUITABLE TO GROW";
         let badgeColor = "#2E7D32";
-        let verdictText = `Highly Recommended! ${vInfo.name} is ideally suited for ${district}, ${state} with ${finalScore}% ML compatibility.${mlTag}`;
+        let verdictText = `Highly Recommended! ${vInfo.name} is ideally suited for ${district}, ${state} with ${finalScore}% compatibility. ${engineNote}`;
 
-        const predictedClass = mlPred ? mlPred.predictedClass : (finalScore < 55 ? 'HIGH_RISK' : (finalScore < 78 ? 'CONDITIONAL_MODERATE' : 'HIGHLY_SUITABLE'));
         if (predictedClass === 'HIGH_RISK' || finalScore < 55) {
             decision = "NOT RECOMMENDED / HIGH RISK";
             badgeColor = "#D32F2F";
-            verdictText = `NOT RECOMMENDED! ${vInfo.name} faces severe clashing in ${district}, ${state} (${finalScore}% ML match).${mlTag}`;
+            verdictText = `NOT RECOMMENDED! ${vInfo.name} faces severe clashing in ${district}, ${state} (${finalScore}% score). ${engineNote}`;
         } else if (predictedClass === 'CONDITIONAL_MODERATE' || finalScore < 78) {
             decision = "CONDITIONAL / MODERATE";
             badgeColor = "#F57C00";
-            verdictText = `Conditional Cultivation (${finalScore}% ML match). Suitable only with micro-irrigation and protection during extreme weather dips.${mlTag}`;
+            verdictText = `Conditional Cultivation (${finalScore}% score). Suitable only with micro-irrigation and protection during extreme weather dips. ${engineNote}`;
         }
 
         // --- CROP LIFECYCLE STAGE RISK PROJECTIONS ---

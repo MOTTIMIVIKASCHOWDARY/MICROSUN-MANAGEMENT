@@ -15,11 +15,26 @@ const cases = [
     ['Nendran', 'Kerala', 'Thrissur', '8']
 ];
 
+console.log('--- 1. Hybrid Consensus Test (ML + Rule Engine) ---');
 cases.forEach(([v, s, d, m]) => {
     const res = cd.getSuitability(v, s, d, m);
-    console.log(`${v.padEnd(18)} | ${s.padEnd(15)} | ${d.padEnd(10)} | score=${res.score}% | ${res.decision}`);
-    if (!res.verdict.includes('[ML:')) {
-        throw new Error('Expected ML tag in verdict!');
-    }
+    console.log(`${v.padEnd(18)} | ${s.padEnd(15)} | score=${res.score}% | ${res.verdict}`);
+    if (!res.verdict.includes('[Hybrid')) throw new Error('Expected Hybrid tag');
 });
-console.log('WEB_PLANTER_ML_PASS=4/4');
+
+console.log('\n--- 2. Fault-Tolerance Test: Corrupted/Wrong ML Guess -> Rule-Guard Override ---');
+const realPredict = sandbox.window.PlanterMLEngine.predict;
+sandbox.window.PlanterMLEngine.predict = () => ({
+    predictedClass: 'HIGHLY_SUITABLE',
+    classConfidencePct: 62.0,
+    score: 96,
+    inferenceTimeMs: 0.1
+});
+const guarded = cd.getSuitability('Matti', 'Maharashtra', 'Pune', '4');
+console.log(`Faulty ML predicted 96% HIGHLY_SUITABLE for Matti in Pune -> Final verified result: score=${guarded.score}% | ${guarded.decision} | ${guarded.verdict}`);
+if (guarded.decision !== 'NOT RECOMMENDED / HIGH RISK' || !guarded.verdict.includes('Rule-Guard Verified')) {
+    throw new Error('Rule-Guard failed to catch wrong ML guess!');
+}
+sandbox.window.PlanterMLEngine.predict = realPredict;
+
+console.log('\nHYBRID_PLANTER_PASS=ALL');
