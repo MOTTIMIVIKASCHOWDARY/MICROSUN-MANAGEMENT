@@ -935,11 +935,16 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
         scanProgress = 0
 
         coroutineScope.launch {
-            var mlReport: ScannedPathogenReport? = null
+            var mlPrediction: com.example.microsunmanagement.ml.BananaMLPrediction? = null
+            var geminiReport: ScannedPathogenReport? = null
 
-            // Run 100% Offline On-Device Computer Vision + 16-24-8 MLP Neural Network Inference
+            // Hybrid Dual-Engine Scan: Run BOTH Offline 16-24-8 MLP Neural Net AND Gemini Vision API in parallel
             val mlJob = launch(Dispatchers.Default) {
-                mlReport = detectPathogenFromBitmap(bitmap)
+                mlPrediction = BananaDiseaseMLClassifier.classifyBitmap(bitmap)
+            }
+            val geminiJob = launch {
+                val base64 = convertBitmapToBase64(bitmap)
+                geminiReport = analyzeImageWithGemini(base64)
             }
 
             // Animate scanning progress HUD
@@ -949,14 +954,48 @@ fun DiseaseScanInteractiveView(onTakePhoto: () -> Unit = {}) {
                 scanStatusText = when {
                     p < 30 -> "🟢 Initializing On-Device CV Feature Extractor (128×128)..."
                     p < 65 -> "🟡 Extracting Chlorosis, Necrosis & Sobel Edge Gradients..."
-                    p < 90 -> "🔵 Running 16-24-8 MLP Neural Network Softmax Inference..."
-                    else -> "🟢 Finalizing Offline ML Pathogen Report (0 API Calls)..."
+                    p < 90 -> "🔵 Cross-Checking 16-24-8 MLP Neural Net + Gemini Vision AI..."
+                    else -> "🟢 Finalizing Hybrid AI + ML Pathogen Diagnosis..."
                 }
             }
 
             mlJob.join()
+            geminiJob.join()
 
-            diagnosticReport = mlReport ?: detectPathogenFromBitmap(bitmap)
+            val mlPred = mlPrediction
+            val gemRep = geminiReport
+            val mlTelemetry = mlPred?.let {
+                String.format(
+                    java.util.Locale.ENGLISH,
+                    "16-24-8 MLP Neural Net (%.1f ms, Offline, Z=%.2f) • Chlorosis: %.1f%% | Necrosis: %.1f%% | Edge Density: %.3f | Runner-up: %s (%.1f%%)",
+                    it.inferenceTimeMs,
+                    it.oodRmsZ,
+                    it.chlorosisPct,
+                    it.darkNecrosisPct,
+                    it.edgeTextureDensity,
+                    it.runnerUpId,
+                    it.runnerUpPct
+                )
+            }
+
+            diagnosticReport = if (gemRep != null) {
+                val hybridConfidence = when {
+                    mlPred != null && mlPred.diseaseId == gemRep.id ->
+                        String.format(java.util.Locale.ENGLISH, "%.2f%% Hybrid Consensus (Gemini AI + Local MLP Agree)", mlPred.confidencePct)
+                    mlPred != null && (mlPred.isOutOfDistribution || mlPred.confidencePct < 75.0) ->
+                        String.format(java.util.Locale.ENGLISH, "Gemini Vision Verified (Local MLP Low-Conf %.1f%% Overridden)", mlPred.confidencePct)
+                    mlPred != null ->
+                        String.format(java.util.Locale.ENGLISH, "Hybrid Cross-Check: Gemini Vision + Local MLP (%s %.1f%%)", mlPred.diseaseId, mlPred.confidencePct)
+                    else -> gemRep.confidence
+                }
+                gemRep.copy(
+                    confidence = hybridConfidence,
+                    symptoms = if (mlTelemetry != null) gemRep.symptoms + mlTelemetry else gemRep.symptoms
+                )
+            } else {
+                // Gemini API offline / no key / failed -> On-Device MLP takes full responsibility
+                detectPathogenFromBitmap(bitmap)
+            }
             isScanning = false
         }
     }
@@ -1410,6 +1449,7 @@ suspend fun analyzeImageWithGemini(base64Image: String): ScannedPathogenReport? 
             5. "weevil-borer" - Banana Corm/Pseudostem Weevil Borer (Cosmopolites sordidus)
             6. "erwinia-rot" - Erwinia Soft Head/Corm Rot (Erwinia carotovora / Dickeya)
             7. "burrowing-nematode" - Burrowing Nematode (Radopholus similis)
+            8. "healthy-banana" - Healthy Banana Leaf / Canopy (No Disease)
 
             Respond ONLY in strict raw JSON format without markdown code fences:
             {

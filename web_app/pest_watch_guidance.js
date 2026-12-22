@@ -358,6 +358,7 @@ Classify the pathogen into ONE of these exact disease IDs:
 5. "weevil-borer" - Banana Corm/Pseudostem Weevil Borer (Cosmopolites sordidus - larval tunneling, jelly exudate)
 6. "erwinia-rot" - Erwinia Soft Head/Corm Rot (Erwinia carotovora / Dickeya - water-soaked rotting corm, foul odor)
 7. "burrowing-nematode" - Burrowing Nematode (Radopholus similis - reddish-black root lesions, toppling plant)
+8. "healthy-banana" - Healthy Banana Leaf / Canopy (uniform healthy green chlorophyll with no disease lesions)
 
 Respond ONLY in strict raw JSON format without markdown code fences:
 {
@@ -452,13 +453,17 @@ async function startPathogenScan(scannedImage, fileName) {
     const defaultDisease = detectPathogenFromImage(scannedImage, fileName);
     const displayImage = scannedImage || defaultDisease.image;
 
-    // Run 100% Offline On-Device Computer Vision + 16-24-8 MLP Neural Network Inference
+    // Hybrid Dual-Engine Scan: Run BOTH Offline 16-24-8 MLP Neural Network AND Gemini Vision API in parallel
     let mlPromise = null;
     if (typeof window !== 'undefined' && window.BananaMLEngine && displayImage) {
         mlPromise = window.BananaMLEngine.classifyBananaImageSrc(displayImage).catch(err => {
             console.warn('On-device canvas ML fallback triggered:', err);
             return null;
         });
+    }
+    let geminiPromise = null;
+    if (scannedImage && scannedImage.startsWith('data:image')) {
+        geminiPromise = analyzeLeafWithGeminiAPI(scannedImage).catch(() => null);
     }
 
     // Update circular viewport preview
@@ -493,9 +498,9 @@ async function startPathogenScan(scannedImage, fileName) {
             } else if (progress < 65) {
                 statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#fbc02d; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Extracting Leaf Chlorosis, Necrosis & Sobel Edge Gradients...`;
             } else if (progress < 90) {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#2196f3; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Running 16-24-8 MLP Neural Network Softmax Inference...`;
+                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#2196f3; border-radius:50%; animation: pulseGlow 1.2s infinite alternate;"></span> Cross-Checking 16-24-8 MLP Neural Net + Gemini Vision AI...`;
             } else {
-                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%;"></span> Finalizing Offline ML Pathogen Report (Zero API Dependency)...`;
+                statusText.innerHTML = `<span style="display:inline-block; width:8px; height:8px; background:#4caf50; border-radius:50%;"></span> Finalizing Hybrid AI + ML Pathogen Diagnosis...`;
             }
         }
 
@@ -511,24 +516,56 @@ async function startPathogenScan(scannedImage, fileName) {
                 scanBtn.style.opacity = '1';
             }
 
+            const [mlResult, geminiResult] = await Promise.all([
+                mlPromise || Promise.resolve(null),
+                geminiPromise || Promise.resolve(null)
+            ]);
+
             let finalDisease = null;
-            if (mlPromise) {
-                const mlResult = await mlPromise;
-                if (mlResult && mlResult.diseaseId) {
-                    const template = BANANA_DISEASE_DB.find(d => d.id === mlResult.diseaseId) || defaultDisease;
-                    const oodFlag = mlResult.isOutOfDistribution;
-                    finalDisease = {
-                        id: mlResult.diseaseId,
-                        name: oodFlag ? `Atypical / Unclassified Symptom (Closest: ${template.name})` : template.name,
-                        confidence: oodFlag ? `${mlResult.confidencePct}% Low-Confidence OOD Match` : `${mlResult.confidencePct}% On-Device MLP Match`,
-                        stage: oodFlag ? 'Out-of-Distribution / Unfamiliar Symptom — Agronomist Verification Advised' : template.stage,
-                        symptoms: template.symptoms,
-                        chemCure: template.chemCure,
-                        bioCure: template.bioCure,
-                        image: displayImage || template.image,
-                        mlMetrics: mlResult
-                    };
+            const mlConfNum = mlResult ? parseFloat(mlResult.confidencePct) : 0;
+
+            if (geminiResult && geminiResult.diseaseId) {
+                const gemTemplate = BANANA_DISEASE_DB.find(d => d.id === geminiResult.diseaseId) || defaultDisease;
+                let hybridBadge = `${geminiResult.confidence || '99% Gemini Vision Match'} (Hybrid: Gemini Primary)`;
+
+                if (mlResult && mlResult.diseaseId === geminiResult.diseaseId) {
+                    hybridBadge = `${mlResult.confidencePct}% Hybrid Consensus (Gemini AI + Local MLP Agree)`;
+                } else if (mlResult && (mlResult.isOutOfDistribution || mlConfNum < 75)) {
+                    hybridBadge = `Gemini Vision Verified (Local MLP Low-Conf ${mlResult.confidencePct}% Overridden)`;
+                } else if (mlResult) {
+                    hybridBadge = `Hybrid Cross-Check: Gemini Vision + Local MLP (${mlResult.diseaseId} ${mlResult.confidencePct}%)`;
                 }
+
+                finalDisease = {
+                    id: geminiResult.diseaseId,
+                    name: geminiResult.name || gemTemplate.name,
+                    confidence: hybridBadge,
+                    stage: geminiResult.stage || gemTemplate.stage,
+                    symptoms: geminiResult.symptoms || gemTemplate.symptoms,
+                    chemCure: geminiResult.chemCure || gemTemplate.chemCure,
+                    bioCure: geminiResult.bioCure || gemTemplate.bioCure,
+                    image: displayImage || gemTemplate.image,
+                    mlMetrics: mlResult,
+                    hybridSource: 'gemini+ml'
+                };
+            } else if (mlResult && mlResult.diseaseId) {
+                // Gemini offline / no key / quota stopped -> On-Device MLP takes full responsibility
+                const template = BANANA_DISEASE_DB.find(d => d.id === mlResult.diseaseId) || defaultDisease;
+                const oodFlag = mlResult.isOutOfDistribution;
+                finalDisease = {
+                    id: mlResult.diseaseId,
+                    name: oodFlag ? `Atypical / Unclassified Symptom (Closest: ${template.name})` : template.name,
+                    confidence: oodFlag
+                        ? `${mlResult.confidencePct}% Low-Confidence OOD (Local MLP)`
+                        : `${mlResult.confidencePct}% On-Device MLP Match (Offline Hybrid Active)`,
+                    stage: oodFlag ? 'Out-of-Distribution / Unfamiliar Symptom — Agronomist Verification Advised' : template.stage,
+                    symptoms: template.symptoms,
+                    chemCure: template.chemCure,
+                    bioCure: template.bioCure,
+                    image: displayImage || template.image,
+                    mlMetrics: mlResult,
+                    hybridSource: 'ml-only'
+                };
             }
 
             if (!finalDisease) {
